@@ -1390,8 +1390,9 @@ const driveId=u=>{const m=String(u||'').match(/\/d\/([\w-]{10,})|[?&]id=([\w-]{1
 const UP={},UPI={};
 const pathUsed=path=>S.posts.some(q=>(q.slides||[]).some(x=>x.path===path)||(q.video&&q.video.path===path));
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const M=1440,k=Math.min(1,M/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);c.toBlob(b=>b?res(b):rej(new Error('img')),'image/jpeg',.86)};img.onerror=()=>rej(new Error('Imagem inválida'));img.src=URL.createObjectURL(file)})}
+const byName=(a,b)=>String(a||'').localeCompare(String(b||''),'pt-BR',{numeric:true,sensitivity:'base'});
 async function addImages(p,files){
- files=[...files].filter(f=>f.type.startsWith('image/'));if(!files.length){toast('Escolha imagens (JPG ou PNG).');return}
+ files=[...files].filter(f=>f.type.startsWith('image/')).sort((x,y)=>byName(x.name,y.name));if(!files.length){toast('Escolha imagens (JPG ou PNG).');return}
  p.slides=p.slides||[];UPI[p.id]={done:0,total:files.length};if(ui.modal===p.id)renderModal();
  let fail=0;
  for(const f of files){try{const b=await shrink(f);let url;
@@ -1457,7 +1458,7 @@ function upHtml(p){
  const sl=p.slides||[];
  if(IMG_FMT.includes(p.format)){
   const st=UPI[p.id];
-  return`${sl.length?`<div class="slides">${sl.map((x,i)=>`<div class="slide"><img src="${esc(x.url)}" alt=""><span class="si">${i+1}</span><div class="sx"><button data-act="slMove" data-i="${i}" data-d="-1" aria-label="Mover para a esquerda">‹</button><button data-act="slDel" data-i="${i}" aria-label="Remover">✕</button><button data-act="slMove" data-i="${i}" data-d="1" aria-label="Mover para a direita">›</button></div></div>`).join('')}</div>`:''}
+  return`${sl.length?`<div class="slides">${sl.map((x,i)=>`<div class="slide"><img src="${esc(x.url)}" alt=""><span class="si">${i+1}</span><div class="sx"><button data-act="slMove" data-i="${i}" data-d="-1" aria-label="Mover para a esquerda">‹</button><button data-act="slDel" data-i="${i}" aria-label="Remover">✕</button><button data-act="slMove" data-i="${i}" data-d="1" aria-label="Mover para a direita">›</button></div></div>`).join('')}</div>${sl.length>1?`<div class="row" style="margin:6px 0 2px"><button class="btn ghost sm" data-act="slSort" title="Coloca as imagens na ordem do nome do arquivo (01, 02, 03…)">Ordenar pelo nome do arquivo</button></div>`:''}`:''}
   ${st?`<div class="upbox"><div class="nm">Enviando ${st.done} de ${st.total} imagens…</div><div class="upbar"><i style="width:${Math.round(st.done/st.total*100)}%"></i></div></div>`
    :`<label class="dz" data-filedrop>${ic('upload')}<b>${sl.length?'Adicionar mais imagens':'Arraste as imagens aqui'}</b><span>ou clique para escolher · pode selecionar várias</span><small>JPG ou PNG · a ordem é a do carrossel</small><input type="file" accept="image/*" multiple data-chg="media"></label>`}`}
  const u=UP[p.id];
@@ -2459,6 +2460,7 @@ const A={
  dlShareV:async el=>{const k=el.dataset.id+':v';const f=DLR[k];if(!(f instanceof File))return;try{await navigator.share({files:[f],title:'Vídeo do post'});delete DLR[k]}catch(e){if(e&&e.name!=='AbortError')toast('O celular não deixou salvar. Tente de novo.')}renderModal()},
  dlShare:async el=>{const files=DLR[el.dataset.id];if(!Array.isArray(files))return;try{await navigator.share({files,title:'Imagens do post'});delete DLR[el.dataset.id]}catch(e){if(e&&e.name!=='AbortError')toast('O celular não deixou salvar. Tente de novo.')}renderModal();render()},
  slDel:el=>{const p=S.posts.find(x=>x.id===ui.modal);const [r]=p.slides.splice(Number(el.dataset.i),1);if(r&&r.path&&sb&&!pathUsed(r.path))sb.storage.from('media').remove([r.path]).catch(()=>{});save();renderModal();render()},
+ slSort:()=>{const p=S.posts.find(x=>x.id===ui.modal);if(!p||!p.slides)return;p.slides.sort((a,b)=>byName(a.name,b.name));save();renderModal();render();toast('Imagens ordenadas pelo nome do arquivo.')},
  slMove:el=>{const p=S.posts.find(x=>x.id===ui.modal);const i=Number(el.dataset.i),j=i+Number(el.dataset.d);if(j<0||j>=p.slides.length)return;[p.slides[i],p.slides[j]]=[p.slides[j],p.slides[i]];save();renderModal();render()},
  carNav:el=>{const t=el.closest('.car').querySelector('.car-t');t.scrollBy({left:Number(el.dataset.d)*t.clientWidth,behavior:'smooth'})},
  copyPortal:async el=>{const c=S.clients.find(x=>x.id===el.dataset.id);if(!c)return;if(!c.token){c.token=newTok();save()}
