@@ -3021,11 +3021,12 @@ async function clientBoot(){
  }catch(e){showAuth('erro',String(e.message||e))}};
  sc.onerror=()=>showAuth('erro');document.head.appendChild(sc)}
 /* ---------- novidades: aparece uma vez por versão ---------- */
-const NEWS={id:'2026-12-03b',title:'Novidades no Baseus',sub:'Ajustes no visual para deixar o dia a dia mais leve.',items:[
- {perm:null,icon:'moon',c:'#8B5CF6',t:'Modo escuro mais suave',d:'Saiu o preto pesado e entrou um cinza-grafite com cores em tons pastel. Mais confortável para trabalhar à noite.'},
- {perm:null,icon:'list',c:'#2F7FD8',t:'Menu lateral reorganizado',d:'Em Gestão ficam Agenda e Leads. Cofre de senhas, Automações, Financeiro, Clientes e Equipe estão em “Administração”, que abre e fecha com um clique.'},
- {perm:'clientes',icon:'users',c:'#16A34A',t:'Tela de Clientes arrumada',d:'Cards alinhados, com os botões Calendário, Portal e Produção sempre dentro do card.'},
- {perm:null,icon:'sun',c:'#E0A100',t:'Seletor de tema corrigido',d:'Os botões Auto, Claro e Escuro agora cabem certinho na barra lateral.'}
+const NEWS={id:'2026-12-03c',title:'Novidades no Baseus',sub:'Mudanças para nada passar batido: avisos, alertas e telas mais rápidas.',items:[
+ {perm:null,icon:'bell',c:'#E0A100',t:'Aviso antes de agendar',d:'A tarefa tem um campo “Aviso para quem for agendar” (ex.: colocar a música X). Quando preenchido, o card mostra a etiqueta amarela “Aviso” e, antes de marcar como Agendado, aparece uma janela que só libera depois de confirmar “Já fiz o que o aviso pede”.'},
+ {perm:null,icon:'bolt',c:'#E5484D',t:'Alerta de urgentes e atrasados',d:'Ao abrir o app, aparece um alerta com suas tarefas marcadas como Urgente e seus conteúdos atrasados em Gestão de publicação. Ele volta toda vez que você abrir o app até resolver, e só dá para fechar depois de 6 segundos.'},
+ {perm:null,icon:'plus',c:'#1A3FF5',t:'Nova tarefa mais rápida',d:'Escolha “Um cliente” ou “Vários clientes” no topo, marque os clientes como etiquetas e veja como o título vai ficar antes de criar.'},
+ {perm:null,icon:'list',c:'#16A34A',t:'Títulos padronizados',d:'Todo título começa com [Cliente] e fica com maiúscula só no começo e depois de cada “-” ou “|”, por exemplo: [Dra. Fulana] Reel 05 - Por que dói?'},
+ {perm:'portal',icon:'check',c:'#8B5CF6',t:'Portal do cliente com etiquetas',d:'Troque de cliente clicando nas etiquetas no topo. O número amarelo mostra quantos posts estão aguardando aprovação.'}
 ]};
 /* ---------- aviso de tarefa urgente: aparece ao abrir o app até a tarefa ser concluída ---------- */
 const urgList=()=>myTodos().filter(t=>!t.done&&t.urg==='urgente').sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
