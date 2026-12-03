@@ -302,6 +302,15 @@ textarea.in{min-height:250px;resize:vertical;line-height:1.6}
 /* campanhas, clientes, financeiro */
 .camp{padding:16px 18px;display:flex;flex-direction:column;gap:13px;cursor:pointer;text-align:left;color:var(--fg)}
 .camp:hover{border-color:var(--line-2)}
+.full{grid-column:1/-1}
+.opt-line{display:flex;align-items:flex-start;gap:6px;font-size:12.5px;color:var(--muted);line-height:1.45}
+.opt-line>.i{flex:none;width:14px;height:14px;margin-top:2px}
+.opt-card{padding:16px 18px;display:flex;flex-direction:column;gap:12px;text-align:left}
+.opt-card textarea.in{min-height:96px}
+.opt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.opt-hist{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.opt-hist .h{border-left:2px solid var(--line-2);padding:2px 0 2px 10px;font-size:12.5px}
+.opt-hist .h p{margin:3px 0 0;white-space:pre-wrap;color:var(--fg)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .stat .v{font-weight:650;font-variant-numeric:tabular-nums;font-size:15px}
 .stat .k{font-size:11.5px;color:var(--faint)}
@@ -986,8 +995,8 @@ function seed(){
  P('p20').campaign='k1';P('p18').campaign='k1';P('p14').campaign='k2';P('p15').campaign='k2';
  const d=n=>iso(addDays(TODAY,n));
  const campaigns=[
-  {id:'k1',client:'c4',name:'Dia Mundial do Diabetes',objetivo:'Conscientização e agendamentos',start:d(-14),end:d(5),budget:1500,spent:1120,leads:38,reach:42000,status:'Ativa'},
-  {id:'k2',client:'c3',name:'Captação — ultrassom morfológico',objetivo:'Leads no WhatsApp',start:d(-7),end:d(23),budget:2000,spent:640,leads:21,reach:18500,status:'Ativa'},
+  {id:'k1',client:'c4',name:'Dia Mundial do Diabetes',objetivo:'Conscientização e agendamentos',start:d(-14),end:d(5),budget:1500,spent:1120,leads:38,reach:42000,status:'Ativa',platform:'Meta Ads',audience:'Adultos 40+ na região',optDays:7,nextOpt:d(0),optLog:[{date:d(-7),notes:'Pausei o criativo de vídeo, CPL alto.',by:'Matheus',budgetFrom:1500,budgetTo:1500}]},
+  {id:'k2',client:'c3',name:'Captação — ultrassom morfológico',objetivo:'Leads no WhatsApp',start:d(-7),end:d(23),budget:2000,spent:640,leads:21,reach:18500,status:'Ativa',platform:'Google Ads',audience:'Gestantes, raio de 15 km',optDays:10,nextOpt:d(3),optLog:[]},
   {id:'k3',client:'c1',name:'Consultas online',objetivo:'Divulgar a teleconsulta',start:d(10),end:d(40),budget:1200,spent:0,leads:0,reach:0,status:'Planejada'},
   {id:'k4',client:'c2',name:'Volta às corridas',objetivo:'Autoridade em medicina esportiva',start:d(-45),end:d(-15),budget:900,spent:900,leads:17,reach:26000,status:'Encerrada'}
  ];
@@ -1022,7 +1031,7 @@ const ME=()=>S.team.find(u=>u.id===ui.as)||S.team[0];
 const PERMS=[['inicio','Início'],['calendario','Calendário'],['portal','Portal do cliente'],['campanhas','Campanhas'],['financeiro','Financeiro'],['clientes','Clientes'],['banco','Banco de posts'],['senhas','Cofre de senhas'],['anuncios','Anúncios']];
 const isAdmin=u=>u.role==='admin';
 function allowedStages(){const u=ME();return isAdmin(u)?STAGES.map(s=>s.id):((u.perms&&u.perms.stages)||[])}
-function can(view){if(view==='tarefas')return true;const u=ME();if(isAdmin(u))return true;if(view==='equipe'||view==='automacoes'||view==='leads'||view==='agenda')return false;if(view==='producao')return allowedStages().length>0;if(view.startsWith('etapa-'))return allowedStages().includes(view.slice(6));return!!(u.perms&&u.perms[view])}
+function can(view){if(view==='tarefas')return true;const u=ME();if(isAdmin(u))return true;if(view==='equipe'||view==='automacoes'||view==='leads'||view==='agenda')return false;if(view==='producao')return allowedStages().length>0;if(view.startsWith('etapa-'))return allowedStages().includes(view.slice(6));if(view==='otimizacao')view='campanhas';return!!(u.perms&&u.perms[view])}
 function firstAllowed(){return['inicio','producao',...STAGES.map(s=>'etapa-'+s.id),'calendario','portal','banco','campanhas','anuncios','financeiro','clientes'].find(can)||'equipe'}
 
 /* ---------- estado da interface ---------- */
@@ -1049,7 +1058,7 @@ const themeSeg=()=>[['system','monitor','Auto'],['light','sun','Claro'],['dark',
 
 /* ---------- navegação ---------- */
 const NAV_TOP=[['inicio','home','Início'],['tarefas','todo','Minhas tarefas'],['calendario','cal','Calendário'],['portal','check','Portal do cliente']];
-const NAV_ADS=[['campanhas','mega','Campanhas'],['anuncios','target','Anúncios']];
+const NAV_ADS=[['campanhas','mega','Campanhas'],['otimizacao','bolt','Em otimização'],['anuncios','target','Anúncios']];
 const NAV_GES=[['agenda','cal','Agenda'],['leads','bell','Leads'],['senhas','lock','Cofre de senhas'],['automacoes','bolt','Automações'],['financeiro','wallet','Financeiro'],['clientes','users','Clientes'],['equipe','sliders','Equipe e aparência']];
 const STAGE_DOT={ideia:'gray',copy:'blue',criacao:'amber',design:'accent',edicao:'red',aprov:'amber',pub:'green',ads:'accent'};
 const curStage=()=>ui.view.startsWith('etapa-')?ui.view.slice(6):null;
@@ -1065,7 +1074,7 @@ function renderNav(){
   +STAGES.filter(s=>allowedStages().includes(s.id)).map(s=>a('etapa-'+s.id,`<span class="sdot t-${STAGE_DOT[s.id]}"></span>`,s.name,n(active(s.id)))).join(''):'')
   +(can('banco')?a('banco',ic('archive'),'Banco de posts',n(S.posts.filter(p=>p.archived).length)):'')
   +(NAV_ADS.some(x=>can(x[0]))?'<div class="nav-h">Tráfego pago</div>':'')
-  +NAV_ADS.filter(x=>can(x[0])).map(x=>a(x[0],ic(x[1]),x[2],x[0]==='anuncios'?n(S.posts.filter(p=>p.stage==='ads'&&p.status!=='Encerrado').length):'')).join('')
+  +NAV_ADS.filter(x=>can(x[0])).map(x=>a(x[0],ic(x[1]),x[2],x[0]==='anuncios'?n(S.posts.filter(p=>p.stage==='ads'&&p.status!=='Encerrado').length):x[0]==='otimizacao'&&optList().length?`<span class="count">${optList().length}</span>`:'')).join('')
   +(NAV_GES.some(x=>can(x[0]))?'<div class="nav-h">Gestão</div>':'')
   +NAV_GES.filter(x=>can(x[0])).map(x=>a(x[0],ic(x[1]),x[2]==='Equipe e aparência'?'Equipe e acessos':x[2],x[0]==='leads'&&leadsNew()?`<span class="count">${leadsNew()}</span>`:x[0]==='agenda'&&bookNew()?`<span class="count">${bookNew()}</span>`:'')).join('');
 }
@@ -1344,9 +1353,9 @@ function vAnuncios(){
  <div class="toolbar" style="margin-bottom:14px"><select class="sel" data-chg="adF" data-k="client">${opt('all','Todos os clientes',f.client)}${S.clients.map(c=>opt(c.id,c.name,f.client)).join('')}</select><select class="sel" data-chg="adF" data-k="camp">${opt('all','Campanha: todas',f.camp)}${opt('','Sem campanha',f.camp)}${S.campaigns.map(c=>opt(c.id,c.name,f.camp)).join('')}</select><select class="sel" data-chg="adF" data-k="st">${opt('ativos','Ativos (sem encerrados)',f.st)}${opt('todos','Todos',f.st)}${AD_ST.map(x=>opt(x,x,f.st)).join('')}</select></div>
  ${Object.keys(G).sort((a,b)=>cl(a).name.localeCompare(cl(b).name)).map(k=>`<section class="todo-g"><div class="grp-h"><span class="gtag lg" style="--c:${cl(k).color}">${esc(cl(k).name)}</span><span class="faint">${G[k].length}</span></div><div class="cri-grid">${G[k].map(card).join('')}</div></section>`).join('')||'<div class="empty">Nenhum anúncio aqui. Crie um anúncio pelo botão “Novo anúncio”: ele começa em Design gráfico e, quando for aprovado, aparece nesta tela.</div>'}`;
 }
-const VIEWS={agenda:vAgenda,leads:vLeads,anuncios:vAnuncios,senhas:vSenhas,tarefas:vTarefas,automacoes:vAuto,banco:vBanco,inicio:vInicio,producao:vTodas,calendario:vCalendario,portal:vPortal2,campanhas:vCampanhas,financeiro:vFinanceiro,clientes:vClientes,equipe:vEquipe};
-const LABELS={anuncios:'Anúncios',senhas:'Cofre de senhas',tarefas:'Minhas tarefas',banco:'Banco de posts',automacoes:'Automações',inicio:'Início',producao:'Todas as tarefas',calendario:'Calendário',portal:'Portal do cliente',campanhas:'Campanhas',financeiro:'Financeiro',clientes:'Clientes',equipe:'Equipe e aparência'};
-const FAB={anuncios:['newAd','Novo anúncio'],senhas:['credNew','Nova senha'],tarefas:['todoFocus','Nova tarefa pessoal'],campanhas:['editCamp','Nova campanha'],clientes:['editClient','Novo cliente'],equipe:['addUser','Adicionar pessoa'],automacoes:['ruleNew','Nova automação'],financeiro:['finFocus','Novo lançamento'],banco:null,portal:null,agenda:null,leads:null};
+const VIEWS={agenda:vAgenda,leads:vLeads,anuncios:vAnuncios,senhas:vSenhas,tarefas:vTarefas,automacoes:vAuto,banco:vBanco,inicio:vInicio,producao:vTodas,calendario:vCalendario,portal:vPortal2,campanhas:vCampanhas,otimizacao:vOtimizacao,financeiro:vFinanceiro,clientes:vClientes,equipe:vEquipe};
+const LABELS={anuncios:'Anúncios',senhas:'Cofre de senhas',tarefas:'Minhas tarefas',banco:'Banco de posts',automacoes:'Automações',inicio:'Início',producao:'Todas as tarefas',calendario:'Calendário',portal:'Portal do cliente',campanhas:'Campanhas',otimizacao:'Em otimização',financeiro:'Financeiro',clientes:'Clientes',equipe:'Equipe e aparência'};
+const FAB={anuncios:['newAd','Novo anúncio'],senhas:['credNew','Nova senha'],tarefas:['todoFocus','Nova tarefa pessoal'],campanhas:['editCamp','Nova campanha'],otimizacao:null,clientes:['editClient','Novo cliente'],equipe:['addUser','Adicionar pessoa'],automacoes:['ruleNew','Nova automação'],financeiro:['finFocus','Novo lançamento'],banco:null,portal:null,agenda:null,leads:null};
 function fabSync(){const v=ui.view;const cfg=v in FAB?FAB[v]:(allowedStages().length?['newPost','Nova tarefa']:null);
  [document.getElementById('fab'),document.getElementById('mtPlus')].forEach(b=>{if(!b)return;b.hidden=!!ui.clientMode||!cfg;if(cfg){b.dataset.act=cfg[0];b.title=cfg[1];b.setAttribute('aria-label',cfg[1]);const sp=b.querySelector('span');if(sp)sp.textContent=cfg[1]}})}
 function render(){try{fabSync()}catch(e){}
@@ -1978,25 +1987,56 @@ function pMsgs(c){
 
 /* ---------- CAMPANHAS ---------- */
 const CST={Planejada:'gray',Ativa:'green',Pausada:'amber',Encerrada:'blue'};
+const PLATS=['Meta Ads','Google Ads','TikTok Ads','LinkedIn Ads','YouTube Ads','Outra'];
+const daysTo=s=>Math.round((parse(s)-parse(TODAY_ISO))/864e5);
+const inOpt=k=>!['Pausada','Encerrada'].includes(k.status)&&!!k.nextOpt&&k.nextOpt<=TODAY_ISO;
+const optList=()=>S.campaigns.filter(inOpt).sort((a,b)=>a.nextOpt<b.nextOpt?-1:1);
+const nextOptCalc=(start,days,log)=>{const last=(log||[]).length?log[log.length-1].date:start;return last?iso(addDays(parse(last),Math.max(1,Number(days)||7))):''};
+function optInfo(k){
+ if(!k.nextOpt&&k.status==='Encerrada')return'';
+ if(!k.nextOpt)return`<div class="opt-line">${ic('bolt')}<span class="faint">Sem ciclo de otimização. Edite a campanha para definir.</span></div>`;
+ if(['Pausada','Encerrada'].includes(k.status))return`<div class="opt-line">${ic('bolt')}Ciclo de ${k.optDays} dias · parado (${k.status.toLowerCase()})</div>`;
+ const d=daysTo(k.nextOpt);
+ return`<div class="opt-line">${ic('bolt')}<span>Próxima otimização <b>${fmtD(k.nextOpt)}</b> · ${d===1?'amanhã':'em '+d+' dias'} <span class="faint">· a cada ${k.optDays} dias</span></span></div>`;
+}
 function vCampanhas(){
  const order={Ativa:0,Planejada:1,Pausada:2,Encerrada:3};
- const L=[...S.campaigns].sort((a,b)=>order[a.status]-order[b.status]);
+ const L=S.campaigns.filter(k=>!inOpt(k)).sort((a,b)=>order[a.status]-order[b.status]||String(a.nextOpt||'z').localeCompare(String(b.nextOpt||'z')));
  const act=S.campaigns.filter(k=>k.status==='Ativa');
  const tot=(k)=>act.reduce((a,x)=>a+Number(x[k]||0),0);
- return`<div class="page-head"><div><h1>Campanhas</h1><div class="sub">Verba, período, posts ligados e resultados. Os números são lançados à mão.</div></div>
+ const nOpt=optList().length;
+ return`<div class="page-head"><div><h1>Campanhas</h1><div class="sub">Uma campanha por cliente, com verba, público, plataforma e ciclo de otimização. Quando chega a data, ela vai sozinha para Em otimização.</div></div>
   <div class="actions"><button class="btn pri" data-act="editCamp">${ic('plus')}Nova campanha</button></div></div>
+  ${nOpt?`<a class="banner" href="#otimizacao" style="text-decoration:none">${ic('bolt')}<span>${nOpt} campanha${nOpt>1?'s':''} em otimização agora</span><span class="grow"></span><span>Abrir ${ic('chevR')}</span></a>`:''}
   <div class="kpis" style="margin-bottom:16px">
    <div class="kpi t-green"><span class="l"><span class="dot"></span>Ativas</span><span class="n">${act.length}</span></div>
    <div class="kpi"><span class="l">Verba das ativas</span><span class="n" style="font-size:24px">${brl(tot('budget'))}</span></div>
    <div class="kpi"><span class="l">Investido</span><span class="n" style="font-size:24px">${brl(tot('spent'))}</span></div>
    <div class="kpi"><span class="l">Leads</span><span class="n">${tot('leads')}</span><span class="s">CPL médio ${tot('leads')?brl(tot('spent')/tot('leads')):'—'}</span></div>
   </div>
-  <div class="cgrid">${L.map(k=>{const posts=S.posts.filter(p=>p.campaign===k.id).length;return`<button class="box camp" data-act="editCamp" data-id="${k.id}">
+  ${L.length?'':`<div class="empty">${S.campaigns.length?'Todas as campanhas estão em otimização.':'Nenhuma campanha ainda. Clique em Nova campanha.'}</div>`}
+  <div class="cgrid">${L.map(k=>{const posts=S.posts.filter(p=>p.campaign===k.id).length;const nl=(k.optLog||[]).length;return`<button class="box camp" data-act="editCamp" data-id="${k.id}">
    <div class="row between">${cchip(k.client)}<span class="pill t-${CST[k.status]}">${k.status}</span></div>
-   <div><h2>${esc(k.name)}</h2><div class="meta" style="margin-top:3px">${esc(k.objetivo)}</div></div>
+   <div><h2>${esc(k.name)}</h2><div class="meta" style="margin-top:3px">${[k.platform,k.objetivo].filter(Boolean).map(esc).join(' · ')}</div>${k.audience?`<div class="meta" style="margin-top:2px">Público: ${esc(k.audience)}</div>`:''}</div>
    <div><div class="row between meta" style="margin-bottom:5px"><span>${fmtD(k.start)} → ${fmtD(k.end)}</span><span class="num">${brl(k.spent)} / ${brl(k.budget)}</span></div><div class="bar"><i style="width:${k.budget?Math.min(100,k.spent/k.budget*100):0}%"></i></div></div>
+   ${optInfo(k)}
    <div class="stats"><div class="stat"><div class="v">${k.leads}</div><div class="k">Leads</div></div><div class="stat"><div class="v">${k.leads?brl(k.spent/k.leads):'—'}</div><div class="k">CPL</div></div><div class="stat"><div class="v">${Number(k.reach||0).toLocaleString('pt-BR')}</div><div class="k">Alcance</div></div></div>
-   <div class="meta">${posts} post${posts===1?'':'s'} ligado${posts===1?'':'s'}</div></button>`}).join('')}</div>`;
+   <div class="meta">${posts} post${posts===1?'':'s'} ligado${posts===1?'':'s'}${nl?` · ${nl} otimizaç${nl===1?'ão':'ões'} feita${nl===1?'':'s'}`:''}</div></button>`}).join('')}</div>`;
+}
+function optHist(k,max){const L=(k.optLog||[]).slice().reverse().slice(0,max||99);return L.length?`<div class="opt-hist">${L.map(h=>`<div class="h"><span class="meta"><b>${fmtD(h.date)}</b>${h.by?' · '+esc(h.by):''}${h.budgetTo!=null&&h.budgetTo!==h.budgetFrom?` · verba ${brl(h.budgetFrom)} → ${brl(h.budgetTo)}`:''}</span>${h.notes?`<p>${esc(h.notes)}</p>`:''}</div>`).join('')}</div>`:''}
+function vOtimizacao(){
+ const L=optList();
+ return`<div class="page-head"><div><h1>Em otimização</h1><div class="sub">Campanhas que chegaram na data de otimização. Anote o que mudou e finalize: ela volta para Campanhas com a próxima data já marcada.</div></div></div>
+ ${L.length?`<div class="opt-grid">${L.map(k=>{const late=-daysTo(k.nextOpt);return`<div class="box opt-card">
+  <div class="row between">${cchip(k.client)}<span class="pill t-${late>0?'red':'amber'}">${late>0?`Atrasada ${late} dia${late>1?'s':''}`:'Otimizar hoje'}</span></div>
+  <div><h2 style="margin:0">${esc(k.name)}</h2><div class="meta" style="margin-top:3px">${[k.platform,k.objetivo].filter(Boolean).map(esc).join(' · ')||'—'}</div>${k.audience?`<div class="meta" style="margin-top:2px">Público: ${esc(k.audience)}</div>`:''}</div>
+  <div class="meta">Prevista para ${fmtD(k.nextOpt)} · ciclo de ${k.optDays} dias · ${brl(k.spent)} de ${brl(k.budget)} · ${k.leads} leads${k.leads?' · CPL '+brl(k.spent/k.leads):''}</div>
+  ${k.notes?`<div class="meta" style="white-space:pre-wrap">${esc(k.notes)}</div>`:''}
+  <div class="field"><label for="on-${k.id}">O que foi alterado nesta otimização</label><textarea class="in" id="on-${k.id}" data-inp="optDraft" data-id="${k.id}" placeholder="Ex.: troquei o público, pausei o criativo 2, subi a verba…">${esc(k.optDraft||'')}</textarea></div>
+  <div class="form-grid"><div class="field"><label for="ob-${k.id}">Verba (R$)</label><input class="in" id="ob-${k.id}" type="number" min="0" value="${esc(k.budget)}"></div><div class="field"><label for="od-${k.id}">Próximo ciclo (dias)</label><input class="in" id="od-${k.id}" type="number" min="1" value="${esc(k.optDays)}"></div></div>
+  <div class="row between wrap" style="gap:8px"><button class="btn ghost sm" data-act="editCamp" data-id="${k.id}">Ver campanha</button><button class="btn pri" data-act="finishOpt" data-id="${k.id}">${ic('check')}Finalizar otimização</button></div>
+  ${(k.optLog||[]).length?`<details><summary class="meta" style="cursor:pointer">Otimizações anteriores (${k.optLog.length})</summary>${optHist(k,5)}</details>`:''}
+ </div>`}).join('')}</div>`:`<div class="empty">Nenhuma campanha para otimizar agora. Quando chegar a data de alguma, ela aparece aqui sozinha.</div>`}`;
 }
 
 /* ---------- FINANCEIRO ---------- */
@@ -2362,7 +2402,7 @@ function createPost(){
 /* ---------- formulários (campanha e cliente) ---------- */
 function campForm(id){
  if(!id&&!needClient())return;
- const k=S.campaigns.find(x=>x.id===id)||{id:'',client:S.clients[0].id,name:'',objetivo:'',start:TODAY_ISO,end:iso(addDays(TODAY,30)),budget:1000,spent:0,leads:0,reach:0,status:'Planejada'};
+ const k=Object.assign({platform:'Meta Ads',audience:'',notes:'',optDays:7},S.campaigns.find(x=>x.id===id)||{id:'',client:S.clients[0].id,name:'',objetivo:'',start:TODAY_ISO,end:iso(addDays(TODAY,30)),budget:1000,spent:0,leads:0,reach:0,status:'Planejada'});
  const f=(lab,key,type='text',extra='')=>`<div class="field"><label for="cf-${key}">${lab}</label><input class="in" id="cf-${key}" type="${type}" value="${esc(k[key])}" ${extra}></div>`;
  const m=document.getElementById('modal');
  m.innerHTML=`<div class="backdrop" data-act="closeModal"></div><div class="sheet narrow" role="dialog" aria-modal="true" aria-label="Campanha">
@@ -2371,9 +2411,14 @@ function campForm(id){
    ${f('Nome','name')}
    <div class="field"><label for="cf-client">Cliente</label><select class="in" id="cf-client">${S.clients.map(c=>opt(c.id,c.name,k.client)).join('')}</select></div>
    ${f('Objetivo','objetivo')}
+   <div class="field"><label for="cf-platform">Plataforma</label><select class="in" id="cf-platform">${[...new Set([...PLATS,k.platform].filter(Boolean))].map(x=>opt(x,x,k.platform)).join('')}</select></div>
+   ${f('Tipo de público','audience','text','placeholder="Ex.: mulheres 25–45, raio de 10 km, interesse em estética"')}
    <div class="field"><label for="cf-status">Status</label><select class="in" id="cf-status">${Object.keys(CST).map(s=>opt(s,s,k.status)).join('')}</select></div>
    ${f('Início','start','date')}${f('Fim','end','date')}${f('Verba (R$)','budget','number','min="0"')}${f('Investido (R$)','spent','number','min="0"')}${f('Leads','leads','number','min="0"')}${f('Alcance','reach','number','min="0"')}
-  </div>${id?(()=>{const P=S.posts.filter(p=>p.campaign===id).sort(sortDate);return`<div style="margin-top:18px"><div class="row between" style="margin-bottom:10px"><b>Criativos desta campanha</b><span class="faint">${P.length}</span></div>${P.length?`<div class="cr-grid">${P.map(p=>`<button class="cr-item" data-act="open" data-id="${p.id}">${media(p,'sm')}<b class="ell">${esc(p.title)}</b><span class="row wrap">${ftag(p.format)}${pill(p)}</span></button>`).join('')}</div>`:'<div class="empty">Nenhuma tarefa ligada ainda. Abra uma tarefa e escolha esta campanha no campo Campanha.</div>'}</div>`})():''}</div>
+   <div class="field"><label for="cf-optDays">Otimizar a cada (dias)</label><input class="in" id="cf-optDays" type="number" min="1" value="${esc(k.optDays)}"><div class="row wrap" style="gap:6px;margin-top:6px">${[7,10,14,21,30].map(n=>`<button type="button" class="chip" data-act="optPreset" data-v="${n}">${n} dias</button>`).join('')}</div></div>
+   <div class="field"><label>Próxima otimização</label><div class="meta" style="padding-top:8px">${k.nextOpt?`${fmtD(k.nextOpt)} (recalculada ao salvar: ${(k.optLog||[]).length?'última otimização':'início'} + ciclo)`:'Calculada ao salvar: início + ciclo'}</div></div>
+   <div class="field full"><label for="cf-notes">Outras informações</label><textarea class="in" id="cf-notes" style="min-height:90px" placeholder="Criativos, segmentação, link da conta, observações…">${esc(k.notes)}</textarea></div>
+  </div>${(k.optLog||[]).length?`<div style="margin-top:18px"><div class="row between"><b>Histórico de otimizações</b><span class="faint">${k.optLog.length}</span></div>${optHist(k)}</div>`:''}${id&&!inOpt(k)&&!['Pausada','Encerrada'].includes(k.status)?`<div style="margin-top:14px"><button type="button" class="btn ghost sm" data-act="startOpt" data-id="${id}">${ic('bolt')}Otimizar agora</button></div>`:''}${id?(()=>{const P=S.posts.filter(p=>p.campaign===id).sort(sortDate);return`<div style="margin-top:18px"><div class="row between" style="margin-bottom:10px"><b>Criativos desta campanha</b><span class="faint">${P.length}</span></div>${P.length?`<div class="cr-grid">${P.map(p=>`<button class="cr-item" data-act="open" data-id="${p.id}">${media(p,'sm')}<b class="ell">${esc(p.title)}</b><span class="row wrap">${ftag(p.format)}${pill(p)}</span></button>`).join('')}</div>`:'<div class="empty">Nenhuma tarefa ligada ainda. Abra uma tarefa e escolha esta campanha no campo Campanha.</div>'}</div>`})():''}</div>
   <div class="sheet-f">${id?`<button class="btn danger" data-act="delCamp" data-id="${id}">Excluir</button>`:''}<span class="grow"></span><button class="btn ghost" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="saveCamp" data-id="${id||''}">Salvar</button></div></div>`;
  m.hidden=false;
 }
@@ -2544,8 +2589,19 @@ const A={
  delPost:el=>{if(!el.classList.contains('armed')){el.classList.add('armed');el.textContent='Clique de novo para excluir';setTimeout(()=>{if(el.isConnected){el.classList.remove('armed');el.textContent='Excluir'}},3000);return}
   S.posts=S.posts.filter(x=>x.id!==ui.modal);save();toast('Conteúdo excluído.');closeModal()},
  editCamp:el=>campForm(el.dataset.id),
- saveCamp:el=>{const id=el.dataset.id;const d={client:val('cf-client'),name:val('cf-name').trim()||'Campanha sem nome',objetivo:val('cf-objetivo'),status:val('cf-status'),start:val('cf-start'),end:val('cf-end'),budget:Number(val('cf-budget'))||0,spent:Number(val('cf-spent'))||0,leads:Number(val('cf-leads'))||0,reach:Number(val('cf-reach'))||0};
-  if(id)Object.assign(S.campaigns.find(k=>k.id===id),d);else S.campaigns.push({id:uid('k'),...d});save();toast('Campanha salva.');closeModal()},
+ saveCamp:el=>{const id=el.dataset.id;const d={client:val('cf-client'),name:val('cf-name').trim()||'Campanha sem nome',objetivo:val('cf-objetivo'),status:val('cf-status'),start:val('cf-start'),end:val('cf-end'),budget:Number(val('cf-budget'))||0,spent:Number(val('cf-spent'))||0,leads:Number(val('cf-leads'))||0,reach:Number(val('cf-reach'))||0,platform:val('cf-platform'),audience:val('cf-audience').trim(),notes:val('cf-notes').trim(),optDays:Math.max(1,Math.round(Number(val('cf-optDays'))||7))};
+  const old=id&&S.campaigns.find(k=>k.id===id);const log=(old&&old.optLog)||[];
+  if(!old||old.start!==d.start||old.optDays!==d.optDays||!old.nextOpt)d.nextOpt=nextOptCalc(d.start,d.optDays,log);
+  if(old)Object.assign(old,d);else S.campaigns.push({id:uid('k'),optLog:[],...d});save();toast(inOpt(old||d)?'Campanha salva. Já está na data: foi para Em otimização.':`Campanha salva. Próxima otimização: ${fmtD(d.nextOpt||old.nextOpt)}.`);closeModal()},
+ optPreset:el=>{document.getElementById('cf-optDays').value=el.dataset.v},
+ startOpt:el=>{const k=S.campaigns.find(x=>x.id===el.dataset.id);if(!k)return;k.nextOpt=TODAY_ISO;if(!k.optDays)k.optDays=7;save();closeModal();go('otimizacao')},
+ finishOpt:el=>{const k=S.campaigns.find(x=>x.id===el.dataset.id);if(!k)return;
+  const notes=(document.getElementById('on-'+k.id).value||'').trim();
+  const b=Number(document.getElementById('ob-'+k.id).value);const days=Math.max(1,Math.round(Number(document.getElementById('od-'+k.id).value)||k.optDays||7));
+  const from=Number(k.budget)||0,to=isNaN(b)?from:b;
+  k.optLog=k.optLog||[];k.optLog.push({date:TODAY_ISO,due:k.nextOpt,notes,by:myName(),budgetFrom:from,budgetTo:to});
+  k.budget=to;k.optDays=days;k.nextOpt=iso(addDays(TODAY,days));k.optDraft='';
+  save();toast(`Otimização finalizada. Próxima em ${fmtD(k.nextOpt)} (${days} dias).`);render()},
  delCamp:el=>{if(!el.classList.contains('armed')){el.classList.add('armed');el.textContent='Clique de novo para excluir';return}
   S.campaigns=S.campaigns.filter(k=>k.id!==el.dataset.id);S.posts.forEach(p=>{if(p.campaign===el.dataset.id)p.campaign=''});save();closeModal()},
  editClient:el=>clientForm(el.dataset.id),
@@ -2619,7 +2675,8 @@ const I={
  rte:el=>{const p=S.posts.find(x=>x.id===ui.modal);if(!p)return;p.copyText=hasRich(el.innerHTML)?cleanRich(el.innerHTML):'';clearTimeout(I._rt);I._rt=setTimeout(save,500)},
  accent:el=>{S.settings.accent=el.value;save();applyTheme();const h=document.getElementById('accentHex');if(h)h.value=el.value},
  teamName:el=>{const u=S.team.find(x=>x.id===el.dataset.id);u.name=el.value||'Sem nome';save();applyTheme()},
- teamEmail:el=>{const u=S.team.find(x=>x.id===el.dataset.id);u.email=el.value.trim();save()}
+ teamEmail:el=>{const u=S.team.find(x=>x.id===el.dataset.id);u.email=el.value.trim();save()},
+ optDraft:el=>{const k=S.campaigns.find(x=>x.id===el.dataset.id);if(!k)return;k.optDraft=el.value;clearTimeout(I._od);I._od=setTimeout(save,600)}
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=A[el.dataset.act];if(f){if(el.dataset.act!=='stop')e.preventDefault();f(el,e)}});
 document.addEventListener('change',e=>{const el=e.target.closest('[data-chg]');if(el&&C[el.dataset.chg])C[el.dataset.chg](el,e)});
