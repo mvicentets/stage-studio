@@ -577,6 +577,29 @@ select.csel option{background:var(--surface);color:var(--fg);font-weight:500}
 .dz-sm{padding:10px;margin-top:8px}
 .sub-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin-top:12px}
 .cri-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.ad-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.ad-tab{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;font-weight:550;cursor:pointer}
+.ad-tab b{font-variant-numeric:tabular-nums;color:var(--fg);font-weight:650}
+.ad-tab .sdot{width:7px;height:7px}
+.ad-tab.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}.ad-tab.on b{color:var(--bg)}
+.ad-client{margin-bottom:30px}
+.ad-client>.grp-h{margin-bottom:6px}
+.ad-camp{margin:14px 0 10px;display:flex;align-items:baseline;gap:8px;min-width:0}
+.ad-camp .nm{font-size:12px;font-weight:600;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ad-camp .nm .i{width:13px;height:13px;vertical-align:-2px;margin-right:4px}
+.ad-camp .ln{flex:1;height:1px;background:var(--line);min-width:20px}
+.ad-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.adc{display:flex;flex-direction:column;overflow:hidden;padding:0}
+.adc .ad-m{position:relative;display:block;border:0;padding:0;background:none;cursor:pointer;width:100%}
+.adc .ad-m .media{border-radius:0;aspect-ratio:4/5!important}
+.adc .ad-m .code-tag{position:absolute;left:8px;top:8px;z-index:3;background:rgba(0,0,0,.55);color:#fff;backdrop-filter:blur(4px)}
+.adc .ad-m .ad-st{position:absolute;right:8px;top:8px;z-index:3}
+.adc .ad-b{padding:10px 12px 12px;display:flex;flex-direction:column;gap:9px;flex:1}
+.adc .ad-t{font-weight:600;font-size:13.5px;line-height:1.35;color:var(--fg);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;min-height:2.7em}
+.adc .ad-f{display:flex;flex-direction:column;gap:7px;margin-top:auto}
+.adc .ad-f .isel{max-width:none;width:100%}
+.adc .ad-f .btn{width:100%;justify-content:center}
+.adc .ad-f .row{display:flex;flex-direction:column;gap:6px;margin:0!important}
 .cri-card{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:12px}.cri-card .media{width:92px}
 .cri-b{display:flex;flex-direction:column;gap:8px;min-width:0}.cri-t{font-weight:600;color:var(--fg);text-decoration:none;cursor:pointer}
 .code-tag{display:inline-flex;align-items:center;font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:600;color:var(--muted);background:var(--hover);border-radius:6px;padding:1px 6px;white-space:nowrap;letter-spacing:.02em}
@@ -1342,16 +1365,22 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('[data-vau
  if(e.target.closest('[data-cred-form]')){e.preventDefault();credSave(document.querySelector('[data-act=credSave]').dataset.id)}},true);
 function vAnuncios(){
  ui.ad=ui.ad||{client:'all',camp:'all',st:'ativos'};const f=ui.ad;
- const L=S.posts.filter(p=>p.stage==='ads'&&(f.client==='all'||p.client===f.client)&&(f.camp==='all'||(p.campaign||'')===f.camp)&&(f.st==='todos'||(f.st==='ativos'?p.status!=='Encerrado':p.status===f.st))).sort(sortDate);
- const G={};L.forEach(p=>{(G[p.client]=G[p.client]||[]).push(p)});
+ const base=S.posts.filter(p=>p.stage==='ads'&&(f.client==='all'||p.client===f.client)&&(f.camp==='all'||(p.campaign||'')===f.camp));
+ const L=base.filter(p=>f.st==='todos'||(f.st==='ativos'?p.status!=='Encerrado':p.status===f.st)).sort(sortDate);
  const tone2={'Pronto para subir':'amber','No ar':'green','Pausado':'gray','Encerrado':'gray'};
- const card=p=>`<article class="box cri-card">${media(p,'sm')}<div class="cri-b"><div class="row between" style="gap:6px;align-items:flex-start"><a class="cri-t" data-act="open" data-id="${p.id}">${esc(p.title)}</a>${codeTag(p)}</div>
-  <div class="row wrap" style="gap:6px">${ftag(p.format)}${camptag(p)}</div>
-  <div class="row wrap" style="gap:6px;margin-top:auto"><select class="isel t-${tone2[p.status]||'gray'}" data-chg="adStatus" data-id="${p.id}" aria-label="Status do anúncio">${AD_ST.map(x=>opt(x,x,p.status)).join('')}</select>${dlBtn(p).replace('class="row wrap" style="margin-top:10px"','class="row"')}</div></div></article>`;
+ const cnt=st=>base.filter(p=>st==='todos'||(st==='ativos'?p.status!=='Encerrado':p.status===st)).length;
+ const tab=(v,l,dot)=>`<button class="ad-tab ${f.st===v?'on':''}" data-act="adTab" data-v="${esc(v)}">${dot?`<span class="sdot t-${dot}"></span>`:''}${l}<b>${cnt(v)}</b></button>`;
+ const card=p=>`<article class="box adc"><button class="ad-m" data-act="open" data-id="${p.id}" aria-label="Abrir ${esc(p.title)}">${media(p,'sm')}${codeTag(p)}</button>
+  <div class="ad-b"><a class="ad-t" data-act="open" data-id="${p.id}" title="${esc(p.title)}">${esc(p.title)}</a>
+  <div class="ad-f"><select class="isel t-${tone2[p.status]||'gray'}" data-chg="adStatus" data-id="${p.id}" aria-label="Status do anúncio">${AD_ST.map(x=>opt(x,x,p.status)).join('')}</select>${dlBtn(p)}</div></div></article>`;
+ const G={};L.forEach(p=>{(G[p.client]=G[p.client]||[]).push(p)});
+ const byCamp=arr=>{const M={};arr.forEach(p=>{const k=p.campaign&&S.campaigns.find(x=>x.id===p.campaign)?p.campaign:'';(M[k]=M[k]||[]).push(p)});return Object.keys(M).sort((a,b)=>(a?0:1)-(b?0:1)).map(k=>[k,M[k]])};
  const nPend=S.posts.filter(p=>p.stage==='ads'&&p.status==='Pronto para subir').length;
- return`<div class="page-head"><div><h1>Anúncios</h1><div class="sub">Criativos de anúncio aprovados, separados por cliente. Não passam pela Gestão de publicação e não precisam de campanha.${nPend?` <b>${nPend} pronto${nPend>1?'s':''} para subir.</b>`:''}</div></div><div class="actions"><button class="btn pri" data-act="newAd">${ic('plus')}Novo anúncio</button></div></div>
- <div class="toolbar" style="margin-bottom:14px"><select class="sel" data-chg="adF" data-k="client">${opt('all','Todos os clientes',f.client)}${S.clients.map(c=>opt(c.id,c.name,f.client)).join('')}</select><select class="sel" data-chg="adF" data-k="camp">${opt('all','Campanha: todas',f.camp)}${opt('','Sem campanha',f.camp)}${S.campaigns.map(c=>opt(c.id,c.name,f.camp)).join('')}</select><select class="sel" data-chg="adF" data-k="st">${opt('ativos','Ativos (sem encerrados)',f.st)}${opt('todos','Todos',f.st)}${AD_ST.map(x=>opt(x,x,f.st)).join('')}</select></div>
- ${Object.keys(G).sort((a,b)=>cl(a).name.localeCompare(cl(b).name)).map(k=>`<section class="todo-g"><div class="grp-h"><span class="gtag lg" style="--c:${cl(k).color}">${esc(cl(k).name)}</span><span class="faint">${G[k].length}</span></div><div class="cri-grid">${G[k].map(card).join('')}</div></section>`).join('')||'<div class="empty">Nenhum anúncio aqui. Crie um anúncio pelo botão “Novo anúncio”: ele começa em Design gráfico e, quando for aprovado, aparece nesta tela.</div>'}`;
+ return`<div class="page-head"><div><h1>Anúncios</h1><div class="sub">Criativos de anúncio aprovados, por cliente e campanha.${nPend?` <b>${nPend} pronto${nPend>1?'s':''} para subir.</b>`:''}</div></div><div class="actions"><button class="btn pri" data-act="newAd">${ic('plus')}Novo anúncio</button></div></div>
+ <div class="toolbar" style="margin-bottom:12px"><select class="sel" data-chg="adF" data-k="client">${opt('all','Todos os clientes',f.client)}${S.clients.map(c=>opt(c.id,c.name,f.client)).join('')}</select><select class="sel" data-chg="adF" data-k="camp" style="max-width:320px">${opt('all','Campanha: todas',f.camp)}${opt('','Sem campanha',f.camp)}${S.campaigns.filter(c=>f.client==='all'||c.client===f.client).map(c=>opt(c.id,c.name,f.camp)).join('')}</select></div>
+ <div class="ad-tabs">${tab('ativos','Ativos')}${tab('Pronto para subir','Pronto para subir','amber')}${tab('No ar','No ar','green')}${tab('Pausado','Pausados','gray')}${tab('Encerrado','Encerrados','gray')}${tab('todos','Todos')}</div>
+ ${Object.keys(G).sort((a,b)=>cl(a).name.localeCompare(cl(b).name)).map(k=>`<section class="ad-client"><div class="grp-h"><span class="gtag lg" style="--c:${cl(k).color}">${esc(cl(k).name)}</span><span class="faint">${G[k].length} anúncio${G[k].length>1?'s':''}</span></div>
+  ${byCamp(G[k]).map(([cid,arr])=>{const c=cid&&S.campaigns.find(x=>x.id===cid);return`<div class="ad-camp"><span class="nm" title="${esc(c?c.name:'Sem campanha')}">${ic('mega')}${esc(c?c.name:'Sem campanha')} · ${arr.length}</span><span class="ln"></span></div><div class="ad-grid">${arr.map(card).join('')}</div>`}).join('')}</section>`).join('')||'<div class="empty">Nenhum anúncio aqui. Crie um anúncio pelo botão “Novo anúncio”: ele começa em Design gráfico e, quando for aprovado, aparece nesta tela.</div>'}`;
 }
 const VIEWS={agenda:vAgenda,leads:vLeads,anuncios:vAnuncios,senhas:vSenhas,tarefas:vTarefas,automacoes:vAuto,banco:vBanco,inicio:vInicio,producao:vTodas,calendario:vCalendario,portal:vPortal2,campanhas:vCampanhas,otimizacao:vOtimizacao,financeiro:vFinanceiro,clientes:vClientes,equipe:vEquipe};
 const LABELS={anuncios:'Anúncios',senhas:'Cofre de senhas',tarefas:'Minhas tarefas',banco:'Banco de posts',automacoes:'Automações',inicio:'Início',producao:'Todas as tarefas',calendario:'Calendário',portal:'Portal do cliente',campanhas:'Campanhas',otimizacao:'Em otimização',financeiro:'Financeiro',clientes:'Clientes',equipe:'Equipe e aparência'};
@@ -2451,6 +2480,7 @@ let tt;function toast(t){const el=document.getElementById('toast');el.textConten
 
 /* ---------- ações ---------- */
 const A={
+ adTab:el=>{ui.ad=ui.ad||{client:'all',camp:'all',st:'ativos'};ui.ad.st=el.dataset.v;render()},
  profile:()=>profileSheet(),
  sysNotifOn:async()=>{try{const p=await Notification.requestPermission();if(p==='granted'){ui.sysNotif=true;try{localStorage.setItem('baseus-sysnotif','1')}catch(e){}toast('Avisos do sistema ligados.')}else toast('O navegador bloqueou os avisos.')}catch(e){toast('Este navegador não aceita avisos.')}profileSheet()},
  sysNotifOff:()=>{ui.sysNotif=false;try{localStorage.removeItem('baseus-sysnotif')}catch(e){}profileSheet()},
