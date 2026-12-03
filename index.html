@@ -650,6 +650,14 @@ select.csel option{background:var(--surface);color:var(--fg);font-weight:500}
 .code-tag.linky{border:0;cursor:pointer;flex:none}.code-tag.linky:hover{color:var(--accent-ink)}
 .plan-add{display:flex;gap:6px}.plan-add .in{height:34px}.plan-add input{flex:1;min-width:0}.plan-add select{width:110px;flex:none}
 .plan-missing{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:14px}
+.ref-list{display:flex;flex-wrap:wrap;gap:6px}
+.ref{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 6px 4px 9px;border-radius:999px;background:color-mix(in srgb,var(--rc) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--rc) 35%,var(--line));font-size:12.5px;font-weight:600;color:var(--ink);text-decoration:none}
+.ref:hover{border-color:var(--rc)}.ref .i{width:13px;height:13px;color:var(--rc);flex:none}.ref span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ref-x{border:0;background:none;color:var(--faint);cursor:pointer;padding:0 2px;font-size:15px;line-height:1}.ref-x:hover{color:var(--ink)}
+.ref-add{display:flex;gap:6px}.ref-add input{flex:1;min-width:0;height:32px;font-size:13px}
+.ref-addbtn{border:1px dashed var(--line-2);background:none;border-radius:999px;padding:4px 10px;font-size:12.5px;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:4px}.ref-addbtn:hover{color:var(--ink);border-color:var(--ink)}.ref-addbtn .i{width:12px;height:12px}
+.plan-refs{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:10px;background:var(--surface-2)}
+.plan-refs textarea{min-height:64px;font-size:13.5px;resize:vertical;background:var(--surface)}
 .idea-new{padding:14px;display:flex;flex-direction:column;gap:10px}.idea-new textarea{min-height:70px}
 .idea-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px}
 .idea-card{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
@@ -1821,8 +1829,9 @@ function planHtml(){
  const card=k=>{const c=cl(k.client);const its=k.items||[];const nT=its.filter(planPost).length;return`<article class="box plan-card" style="--c:${c.color}">
   <div class="row between">${cchip(k.client)}<button class="icon-btn" data-act="planEdit" data-id="${k.id}" aria-label="Editar planejamento">${ic('sliders')}</button></div>
   <div><div class="lbl" style="margin:0 0 2px">Tema do mês</div><h2 class="plan-theme">${k.theme?esc(k.theme):'<span class="faint">Sem tema definido</span>'}</h2>${k.notes?`<div class="meta" style="white-space:pre-wrap;margin-top:4px">${esc(k.notes)}</div>`:''}</div>
+  <div class="plan-refs"><div class="lbl" style="margin:0">Referências e anotações do mês</div><textarea class="in" placeholder="Escreva aqui as referências que trouxe, ideias soltas, pedidos do cliente…" data-chg="planRefTxt" data-id="${k.id}">${esc(k.refTxt||'')}</textarea>${refBox('plan',k.id,k.links)}</div>
   <div><div class="row between meta" style="margin-bottom:5px"><span>${its.length} conteúdo${its.length===1?'':'s'} planejado${its.length===1?'':'s'}</span><span>${nT} virou tarefa</span></div><div class="bar"><i style="width:${its.length?nT/its.length*100:0}%"></i></div></div>
-  <div class="plan-list">${its.map(it=>{const po=planPost(it);return`<div class="plan-it ${it.done?'done':''}"><input type="checkbox" ${it.done?'checked':''} data-chg="planItDone" data-plan="${k.id}" data-it="${it.id}" aria-label="Marcar"><span class="txt">${esc(it.text)}</span>${it.format?ftag(it.format):''}${po?`<button class="code-tag linky" data-act="open" data-id="${po.id}" title="Abrir tarefa">#${esc(po.code||'')}</button>`:`<button class="btn sm ghost" data-act="planItTask" data-plan="${k.id}" data-it="${it.id}">${ic('plus')}Tarefa</button>`}<button class="icon-btn sm" data-act="planItDel" data-plan="${k.id}" data-it="${it.id}" aria-label="Remover">${ic('x')}</button></div>`}).join('')||'<div class="faint" style="font-size:13px;padding:4px 0">Nenhum conteúdo ainda. Adicione abaixo.</div>'}</div>
+  <div class="plan-list">${its.map(it=>{const po=planPost(it);return`<div class="plan-it ${it.done?'done':''}"><input type="checkbox" ${it.done?'checked':''} data-chg="planItDone" data-plan="${k.id}" data-it="${it.id}" aria-label="Marcar"><span class="txt">${esc(it.text)}</span>${(it.links||[]).map(u=>`<a class="icon-btn sm" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(refInfo(u)[0])}">${ic(refInfo(u)[1])}</a>`).join('')}${it.format?ftag(it.format):''}${po?`<button class="code-tag linky" data-act="open" data-id="${po.id}" title="Abrir tarefa">#${esc(po.code||'')}</button>`:`<button class="btn sm ghost" data-act="planItTask" data-plan="${k.id}" data-it="${it.id}">${ic('plus')}Tarefa</button>`}<button class="icon-btn sm" data-act="planItDel" data-plan="${k.id}" data-it="${it.id}" aria-label="Remover">${ic('x')}</button></div>`}).join('')||'<div class="faint" style="font-size:13px;padding:4px 0">Nenhum conteúdo ainda. Adicione abaixo.</div>'}</div>
   <div class="plan-add"><input class="in" id="pi-${k.id}" placeholder="Adicionar conteúdo (Enter)" data-enter="planItAdd" data-plan="${k.id}"><select class="in" id="pf-${k.id}" aria-label="Formato">${opt('','Formato')}${Object.keys(FMT).filter(x=>x!=='anuncio').map(x=>opt(x,FMT[x])).join('')}</select><button class="btn sm" data-act="planItAdd" data-plan="${k.id}" aria-label="Adicionar">${ic('plus')}</button></div>
  </article>`};
  return`<section class="plan-wrap"><div class="row between wrap" style="gap:10px;margin-bottom:12px"><div class="row" style="gap:6px"><button class="icon-btn" data-act="planYm" data-d="-1" aria-label="Mês anterior">${ic('chevL')}</button><h2 class="plan-month">Planejamento · ${ymLabel(ym)}</h2><button class="icon-btn" data-act="planYm" data-d="1" aria-label="Próximo mês">${ic('chevR')}</button></div><button class="btn pri" data-act="planEdit">${ic('plus')}Novo planejamento</button></div>
@@ -1847,12 +1856,25 @@ function planForm(id,client){
 }
 function planFor(client,ym){let k=S.plans.find(x=>x.client===client&&x.month===ym);if(!k){k={id:uid('pl'),client,month:ym,theme:'',notes:'',items:[]};S.plans.push(k)}return k}
 /* ---------- banco de ideias ---------- */
+const urlsIn=t=>[...new Set(((t||'').match(/(https?:\/\/|www\.)[^\s<>"']+/gi)||[]).map(u=>(/^https?:/i.test(u)?u:'https://'+u).replace(/[).,;]+$/,'')))];
+function refInfo(u){let h='';try{h=new URL(u).hostname.replace(/^www\./,'')}catch(e){h=u}
+ if(/instagram\.com/.test(h))return /\/reels?\//.test(u)?['Reel do Instagram','play','#E1306C']:/\/stories\//.test(u)?['Story do Instagram','play','#E1306C']:['Post do Instagram','link','#E1306C'];
+ if(/tiktok\.com/.test(h))return['TikTok','play','#111'];
+ if(/youtu\.?be/.test(h))return[/shorts/.test(u)?'YouTube Shorts':'YouTube','play','#FF0000'];
+ if(/drive\.google|docs\.google/.test(h))return['Google Drive','link','#1A73E8'];
+ if(/pinterest\./.test(h))return['Pinterest','link','#E60023'];
+ return[h||'Link','link','var(--accent)']}
+function refChips(L,del){return(L||[]).map((u,i)=>{const[r,icn,c]=refInfo(u);return`<a class="ref" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(u)}" style="--rc:${c}">${ic(icn)}<span>${esc(r)}</span>${del?`<button class="ref-x" data-act="${del.act}" data-id="${del.id}" data-i="${i}" aria-label="Remover link" title="Remover">×</button>`:''}</a>`}).join('')}
+function refBox(kind,id,L){const open=ui.refOpen===kind+id;return`<div class="ref-list">${refChips(L,{act:kind+'LinkDel',id})}${open?'':`<button class="ref-addbtn" data-act="refOpen" data-id="${kind+id}">${ic('link')}${(L||[]).length?'Mais um link':'Colar link (reels, TikTok…)'}</button>`}</div>${open?`<div class="ref-add"><input class="in" id="rf-${kind+id}" placeholder="Cole o link do reels, TikTok, YouTube…" data-enter="${kind}LinkAdd" data-id="${id}"><button class="btn sm pri" data-act="${kind}LinkAdd" data-id="${id}">Adicionar</button></div>`:''}`}
+function refsTxt(L){return(L||[]).length?'Referências:\n'+L.join('\n'):''}
+function addLinksTo(o,kind,id){const i=document.getElementById('rf-'+kind+id);const L=urlsIn(i&&i.value);if(!L.length){toast('Cole um link válido (começando com https://).');i&&i.focus();return false}o.links=[...new Set([...(o.links||[]),...L])];ui.refOpen=null;save();return true}
 function ideaListHtml(){
  const f=ui.ideaF||(ui.ideaF={cli:'all',q:'',used:false});const q=f.q.trim().toLowerCase();
- const L=S.ideas.filter(x=>(f.cli==='all'||(x.client||'')===(f.cli==='geral'?'':f.cli))&&(f.used||(!x.postId&&!x.planId))&&(!q||(x.text||'').toLowerCase().includes(q))).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));
+ const L=S.ideas.filter(x=>(f.cli==='all'||(x.client||'')===(f.cli==='geral'?'':f.cli))&&(f.used||(!x.postId&&!x.planId))&&(!q||((x.text||'')+' '+(x.links||[]).join(' ')).toLowerCase().includes(q))).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));
  if(!L.length)return`<div class="empty">${S.ideas.length?'Nenhuma ideia com esse filtro.':'Nenhuma ideia ainda. Anote a primeira acima.'}</div>`;
  return`<div class="idea-grid">${L.map(x=>{const po=x.postId&&S.posts.find(p=>p.id===x.postId);const pl=x.planId&&S.plans.find(k=>k.id===x.planId);return`<article class="box idea-card ${po||pl?'used':''}">
   <div class="idea-txt">${esc(x.text)}</div>
+  ${refBox('idea',x.id,x.links)}
   <div class="row wrap" style="gap:6px">${x.client?cchip(x.client):'<span class="tag">Geral</span>'}${x.format?ftag(x.format):''}${po?`<button class="code-tag linky" data-act="open" data-id="${po.id}">Virou tarefa #${esc(po.code||'')}</button>`:''}${pl?`<span class="tag">No planejamento · ${esc(ymLabel(pl.month))}</span>`:''}</div>
   <div class="meta">${esc(x.by||'')}${x.at?' · '+fmtD(x.at):''}</div>
   <div class="idea-act"><button class="btn sm" data-act="ideaTask" data-id="${x.id}">${ic('plus')}Criar tarefa</button><select class="in sm" data-chg="ideaToPlan" data-id="${x.id}" aria-label="Levar ao planejamento"><option value="">Levar ao planejamento…</option>${S.clients.map(c=>opt(c.id,`${c.name} · ${MES[Number((ui.planYm||ymOf(TODAY)).slice(5))-1]}`,'')).join('')}</select><button class="icon-btn" data-act="ideaDel" data-id="${x.id}" aria-label="Excluir ideia">${ic('x')}</button></div>
@@ -1863,6 +1885,7 @@ function vIdeias(){
  const cnt=id=>S.ideas.filter(x=>(id==='all'||(x.client||'')===(id==='geral'?'':id))&&(f.used||(!x.postId&&!x.planId))).length;
  return`<div class="page-head"><div><h1>Banco de ideias</h1><div class="sub">Anote qualquer ideia de conteúdo. Depois transforme em tarefa ou leve para o planejamento do mês de um cliente.</div></div></div>
  <div class="box idea-new"><textarea class="in" id="idn-text" placeholder="Nova ideia… ex.: Reel mostrando o antes e depois do tratamento" data-enter-ctrl="ideaAdd"></textarea>
+  <input class="in" id="idn-links" placeholder="Links de referência (opcional): cole um ou mais reels, TikTok, YouTube…" autocomplete="off">
   <div class="row wrap" style="gap:8px"><select class="in" id="idn-cli" style="max-width:240px">${opt('','Geral (qualquer cliente)')}${S.clients.map(c=>opt(c.id,c.name,f.cli!=='all'&&f.cli!=='geral'?f.cli:'')).join('')}</select><select class="in" id="idn-fmt" style="max-width:160px">${opt('','Formato livre')}${Object.keys(FMT).map(x=>opt(x,FMT[x])).join('')}</select><span class="grow"></span><button class="btn pri" data-act="ideaAdd">${ic('plus')}Guardar ideia</button></div></div>
  <div class="pc-tags" style="margin:18px 0 12px">${[['all','Todas','var(--accent)'],['geral','Geral','#888']].map(([id,l,c])=>`<button class="pc-tag ${f.cli===id?'on':''}" data-act="ideaCli" data-id="${id}" style="--c:${c}"><span>${l}</span><b class="n0">${cnt(id)}</b></button>`).join('')}${S.clients.filter(c=>cnt(c.id)).map(c=>`<button class="pc-tag ${f.cli===c.id?'on':''}" data-act="ideaCli" data-id="${c.id}" style="--c:${c.color}"><i></i><span>${esc(c.name)}</span><b class="n0">${cnt(c.id)}</b></button>`).join('')}</div>
  <div class="toolbar" style="margin-bottom:14px"><label class="search">${ic('search')}<input class="in" placeholder="Buscar ideia" value="${esc(f.q)}" data-inp="ideaQ"></label><label class="np-ck" style="margin-left:auto"><input type="checkbox" ${f.used?'checked':''} data-chg="ideaUsed"> Mostrar ideias já usadas</label></div>
@@ -2638,7 +2661,7 @@ function createPost(){
  const made=ids.map(cid=>{const p={id:uid('p'),code:newCode(),client:cid,title:withClient(title,cid,multi),format:v('np-format'),stage:stg,status:ST[stg].statuses[0],
   date:v('np-date')||iso(addDays(TODAY,7)),time:v('np-time')||'11:00',owner:v('np-owner')||ME().id,caption:'',briefing:'',campaign:'',funnel:'Topo',link:'',comments:[],history:[{t:nowStamp(),who:ME().name,txt:multi?`Criou o conteúdo (junto com mais ${ids.length-1} cliente${ids.length===2?'':'s'})`:'Criou o conteúdo'}]};
   S.posts.push(p);return p});
- const lk=ui.npLink;ui.npLink=null;if(lk&&made[0]){if(lk.plan){const k=S.plans.find(x=>x.id===lk.plan);const it=k&&(k.items||[]).find(x=>x.id===lk.it);if(it)it.postId=made[0].id}if(lk.idea){const x=S.ideas.find(i=>i.id===lk.idea);if(x)x.postId=made[0].id}}
+ const lk=ui.npLink;ui.npLink=null;if(lk&&made[0]){if(lk.plan){const k=S.plans.find(x=>x.id===lk.plan);const it=k&&(k.items||[]).find(x=>x.id===lk.it);if(it)it.postId=made[0].id}if(lk.idea){const x=S.ideas.find(i=>i.id===lk.idea);if(x)x.postId=made[0].id}if((lk.refs||[]).length)made.forEach(p=>{p.briefing=refsTxt(lk.refs);p.refs=lk.refs.slice()})}
  save();
  if(made.length===1){toast('Tarefa criada.');ui.mtab='briefing';openPost(made[0].id);render()}
  else{closeModal();render();toast(`${made.length} tarefas criadas, uma para cada cliente.`)}
@@ -2706,12 +2729,17 @@ const A={
  planItAdd:el=>{const id=el.dataset.plan;const k=S.plans.find(x=>x.id===id);const i=document.getElementById('pi-'+id),f=document.getElementById('pf-'+id);const t=(i.value||'').trim();if(!k||!t){i&&i.focus();return}
   (k.items=k.items||[]).push({id:uid('it'),text:t,format:f.value,done:false});save();render();setTimeout(()=>{const n=document.getElementById('pi-'+id);if(n)n.focus()},30)},
  planItDel:el=>{const k=S.plans.find(x=>x.id===el.dataset.plan);if(!k)return;k.items=(k.items||[]).filter(x=>x.id!==el.dataset.it);save();render()},
- planItTask:el=>{const k=S.plans.find(x=>x.id===el.dataset.plan);const it=k&&(k.items||[]).find(x=>x.id===el.dataset.it);if(!it)return;newPost('',{title:it.text,client:k.client,format:it.format||'',stage:allowedStages().includes('copy')?'copy':'',link:{plan:k.id,it:it.id}})},
- ideaAdd:()=>{const t=val('idn-text').trim();if(!t){toast('Escreva a ideia.');document.getElementById('idn-text').focus();return}
-  S.ideas.push({id:uid('id'),text:t,client:val('idn-cli'),format:val('idn-fmt'),by:myName(),at:TODAY_ISO});save();render();toast('Ideia guardada.');setTimeout(()=>{const n=document.getElementById('idn-text');if(n)n.focus()},30)},
+ planItTask:el=>{const k=S.plans.find(x=>x.id===el.dataset.plan);const it=k&&(k.items||[]).find(x=>x.id===el.dataset.it);if(!it)return;newPost('',{title:it.text,client:k.client,format:it.format||'',stage:allowedStages().includes('copy')?'copy':'',link:{plan:k.id,it:it.id,refs:it.links||[]}})},
+ ideaAdd:()=>{let t=val('idn-text').trim();if(!t&&urlsIn(val('idn-links')).length)t='Referência';if(!t){toast('Escreva a ideia.');document.getElementById('idn-text').focus();return}
+  const lk=urlsIn(val('idn-links'));S.ideas.push({id:uid('id'),text:t,links:lk,client:val('idn-cli'),format:val('idn-fmt'),by:myName(),at:TODAY_ISO});save();render();toast('Ideia guardada.');setTimeout(()=>{const n=document.getElementById('idn-text');if(n)n.focus()},30)},
+ refOpen:el=>{ui.refOpen=el.dataset.id;render();setTimeout(()=>{const i=document.getElementById('rf-'+el.dataset.id);if(i)i.focus()},30)},
+ ideaLinkAdd:el=>{const x=S.ideas.find(i=>i.id===el.dataset.id);if(x&&addLinksTo(x,'idea',x.id)){render();toast('Link adicionado à ideia.')}},
+ ideaLinkDel:(el,e)=>{e&&e.preventDefault();const x=S.ideas.find(i=>i.id===el.dataset.id);if(!x)return;x.links=(x.links||[]).filter((_,i)=>i!==+el.dataset.i);save();render()},
+ planLinkAdd:el=>{const k=S.plans.find(i=>i.id===el.dataset.id);if(k&&addLinksTo(k,'plan',k.id)){render();toast('Referência adicionada ao planejamento.')}},
+ planLinkDel:(el,e)=>{e&&e.preventDefault();const k=S.plans.find(i=>i.id===el.dataset.id);if(!k)return;k.links=(k.links||[]).filter((_,i)=>i!==+el.dataset.i);save();render()},
  ideaDel:el=>{if(!el.classList.contains('armed')){el.classList.add('armed');toast('Clique de novo para excluir a ideia.');setTimeout(()=>el.classList.remove('armed'),3000);return}S.ideas=S.ideas.filter(x=>x.id!==el.dataset.id);save();render()},
  ideaCli:el=>{(ui.ideaF=ui.ideaF||{cli:'all',q:'',used:false}).cli=el.dataset.id;render()},
- ideaTask:el=>{const x=S.ideas.find(i=>i.id===el.dataset.id);if(!x)return;newPost('',{title:x.text.split('\n')[0].slice(0,120),client:x.client||'',format:x.format||'',stage:allowedStages().includes('copy')?'copy':'',link:{idea:x.id}})},
+ ideaTask:el=>{const x=S.ideas.find(i=>i.id===el.dataset.id);if(!x)return;newPost('',{title:x.text.split('\n')[0].slice(0,120),client:x.client||'',format:x.format||'',stage:allowedStages().includes('copy')?'copy':'',link:{idea:x.id,refs:x.links||[]}})},
  portalPick:el=>{ui.portalClient=el.dataset.id;ui.adjOpen=null;ui.pPost=null;render()},
  admToggle:()=>{ui.admOpen=!ui.admOpen;try{localStorage.setItem('baseus-adm-open',ui.admOpen?'1':'0')}catch(e){}renderNav()},
  adTab:el=>{ui.ad=ui.ad||{client:'all',camp:'all',st:'ativos'};ui.ad.st=el.dataset.v;render()},
@@ -2896,8 +2924,9 @@ const A={
 };
 const C={
  planItDone:el=>{const k=S.plans.find(x=>x.id===el.dataset.plan);const it=k&&(k.items||[]).find(x=>x.id===el.dataset.it);if(!it)return;it.done=el.checked;save();render()},
+ planRefTxt:el=>{const k=S.plans.find(i=>i.id===el.dataset.id);if(!k)return;k.refTxt=el.value;save()},
  ideaUsed:el=>{(ui.ideaF=ui.ideaF||{cli:'all',q:'',used:false}).used=el.checked;render()},
- ideaToPlan:el=>{const x=S.ideas.find(i=>i.id===el.dataset.id);if(!x||!el.value)return;const ym=ui.planYm||ymOf(TODAY);const k=planFor(el.value,ym);(k.items=k.items||[]).push({id:uid('it'),text:x.text.split('\n')[0].slice(0,160),format:x.format||'',done:false});x.planId=k.id;save();render();toast(`Levada ao planejamento de ${cl(el.value).name} · ${ymLabel(ym)}.`)},
+ ideaToPlan:el=>{const x=S.ideas.find(i=>i.id===el.dataset.id);if(!x||!el.value)return;const ym=ui.planYm||ymOf(TODAY);const k=planFor(el.value,ym);(k.items=k.items||[]).push({id:uid('it'),text:x.text.split('\n')[0].slice(0,160),format:x.format||'',done:false,links:x.links||[]});x.planId=k.id;save();render();toast(`Levada ao planejamento de ${cl(el.value).name} · ${ymLabel(ym)}.`)},
  campCli:el=>{ui.campCli=el.value;render()},
  titleFix:el=>{const p=S.posts.find(x=>x.id===ui.modal);if(!p)return;const v=fixTitle(el.value);if(!v)return;p.title=v;el.value=v;save();render()},
  npMulti:()=>npSync(),
@@ -3130,10 +3159,9 @@ async function clientBoot(){
  }catch(e){showAuth('erro',String(e.message||e))}};
  sc.onerror=()=>showAuth('erro');document.head.appendChild(sc)}
 /* ---------- novidades: aparece uma vez por versão ---------- */
-const NEWS={id:'2026-12-03d',title:'Novidades no Baseus',sub:'Agora dá para planejar o mês de cada cliente e guardar ideias.',items:[
- {perm:null,icon:'cal',c:'#1A3FF5',t:'Planejamento do mês na Idealização',d:'Em Idealização, crie o planejamento de cada cliente por mês: o tema (ex.: BMA) e um checklist com os conteúdos que vão ser feitos. Cada item vira tarefa com um clique em “+ Tarefa”, e o card mostra quantos já viraram tarefa.'},
- {perm:null,icon:'star',c:'#E0A100',t:'Banco de ideias',d:'Novo item no menu, em Produção de conteúdo. Anote qualquer ideia (geral ou de um cliente) e depois transforme em tarefa ou leve para o planejamento do mês de um cliente.'},
- {perm:null,icon:'check',c:'#16A34A',t:'Listas mais limpas',d:'Saiu a bolinha de status do começo das linhas. O status continua na coluna de status.'}
+const NEWS={id:'2026-12-03e',title:'Novidades no Baseus',sub:'Agora dá para guardar links de referência nas ideias e no planejamento.',items:[
+ {perm:null,icon:'play',c:'#E1306C',t:'Links nas ideias',d:'No Banco de ideias, cole links de reels, TikTok ou YouTube junto com a ideia, ou clique em “Colar link” numa ideia já guardada. Ao virar tarefa, os links vão para o briefing.'},
+ {perm:null,icon:'cal',c:'#1A3FF5',t:'Referências do mês na Idealização',d:'Cada planejamento do mês tem um espaço para escrever as referências e anotações que você trouxe, além de guardar links.'}
 ]};
 /* ---------- aviso de tarefa urgente: aparece ao abrir o app até a tarefa ser concluída ---------- */
 const urgList=()=>myTodos().filter(t=>!t.done&&t.urg==='urgente').sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
