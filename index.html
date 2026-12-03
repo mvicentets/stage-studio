@@ -610,11 +610,15 @@ select.csel option{background:var(--surface);color:var(--fg);font-weight:500}
 .news-ic{flex:none;width:44px;height:44px;border-radius:13px;background:linear-gradient(140deg,var(--nc),color-mix(in srgb,var(--nc) 65%,#000));color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px color-mix(in srgb,var(--nc) 35%,transparent)}
 .news-ic .i{width:22px;height:22px;stroke:#fff}
 .news-f{padding:14px 20px 18px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--line)}
+.pw-hero{background:radial-gradient(120% 140% at 100% 0%,#FFE08A66 0,transparent 50%),linear-gradient(135deg,#E0A100,#C2620A)}
+.pw-note{font-size:15px;line-height:1.55;white-space:pre-wrap;padding:14px 16px;border-radius:14px;background:var(--amber-bg);color:var(--fg);border:1px solid color-mix(in srgb,var(--amber) 35%,var(--line));font-weight:550}
+.pw-ck{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:550;cursor:pointer;padding:4px 2px}.pw-ck input{width:18px;height:18px;accent-color:var(--accent)}
 .urg-hero{background:radial-gradient(120% 140% at 100% 0%,#F6B23A66 0,transparent 50%),linear-gradient(135deg,#E5484D,#B4232A)}
 .urg-hero .news-spark{animation:ring 1.2s ease 0.4s 2}
 .urg-card .news-i{align-items:center}.urg-card .news-i p{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .urg-card .urg-notes{display:block;white-space:pre-wrap;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .urg-open{flex:none}
+.urg-sec{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin:4px 2px -2px}
 .news-f .btn.ghost{min-width:0}
 @keyframes ring{0%,100%{transform:rotate(8deg)}25%{transform:rotate(-10deg)}50%{transform:rotate(14deg)}75%{transform:rotate(-6deg)}}
 .news-f .btn{min-width:140px;justify-content:center;padding:9px 16px}.news-f .btn:disabled{opacity:.55;cursor:not-allowed}
@@ -872,6 +876,8 @@ button.me:hover{background:var(--hover)}
 .bk-month h2{font-size:16px;margin:0}
 .camp-tag{display:inline-flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--accent-ink);font-weight:600}
 .camp-tag svg{width:12px;height:12px}
+.note-tag{display:inline-flex;align-items:center;gap:4px;background:var(--amber-bg);color:var(--amber);font-weight:650}.note-tag svg{width:12px;height:12px}
+.pubnote-f label .i{width:12px;height:12px;vertical-align:-1px}
 .cr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
 .cr-item{background:none;border:0;padding:0;text-align:left;cursor:pointer;color:inherit;font:inherit;display:flex;flex-direction:column;gap:6px;min-width:0}
 .cr-item b{font-size:12.5px;font-weight:600}
@@ -1483,7 +1489,7 @@ const FMT_COLOR={reels:BRAND.semi,carrossel:BRAND.orange,estatico:BRAND.yellow,s
 const TEAM_COLOR={u1:'#1A3FF5',u2:'#F07C2A',u3:'#EE4A2B'};
 const FUN_TONE={Topo:'blue',Meio:'amber',Fundo:'green'};
 const ftag=f=>`<span class="tag ftag" style="--c:${FMT_COLOR[f]||'#888'}"><i></i>${FMT[f]}</span>`;
-const camptag=p=>{const k=p.campaign&&S.campaigns.find(x=>x.id===p.campaign);return k?`<span class="tag camp-tag" title="Campanha: ${esc(k.name)}">${ic('mega')}${esc(k.name)}</span>`:''};
+const camptag=p=>{const k=p.campaign&&S.campaigns.find(x=>x.id===p.campaign);return(k?`<span class="tag camp-tag" title="Campanha: ${esc(k.name)}">${ic('mega')}${esc(k.name)}</span>`:'')+((p.pubNote||'').trim()&&!['Agendado','Postado'].includes(p.status)?`<span class="tag note-tag" title="${esc(p.pubNote)}">${ic('bell')}Aviso</span>`:'')};
 const UPAL=['#3E63DD','#12A594','#D6409F','#F76B15','#8E4EC6','#0090FF','#E5484D','#30A46C'];
 const ucolor=id=>TEAM_COLOR[id]||UPAL[[...String(id)].reduce((a,ch)=>a+ch.charCodeAt(0),0)%UPAL.length];
 const avImg=id=>{const a=(S.avatars||[]).find(x=>x.id===id);return a&&a.img||''};
@@ -2400,7 +2406,21 @@ function actionsFor(p){
  return A;
 }
 function move(p,stage,status){if(stage==='pub'&&p.format==='anuncio'){stage='ads';status='Pronto para subir'}p.stage=stage;p.status=status||ST[stage].statuses[0];hist(p,`Moveu para ${ST[stage].name}`);}
-function setStatus(p,s,txt){p.status=s;hist(p,txt||`Mudou o status para ${s}`);autoFlow(p)}
+function setStatus(p,s,txt,force){
+ if(!force&&s==='Agendado'&&p.status!=='Agendado'&&(p.pubNote||'').trim()){pubWarn(p,()=>{setStatus(p,s,txt,true);save();if(ui.modal===p.id)renderModal();render();toast('Marcado como agendado.')});return false}
+ p.status=s;hist(p,txt||`Mudou o status para ${s}`);autoFlow(p);return true}
+const PW=[];
+function pubWarn(p,ok){PW.push([p,ok]);if(document.getElementById('pubw'))return;pubWarnNext()}
+function pubWarnNext(){const it=PW.shift();if(!it)return;const[p,ok]=it;
+ const d=document.createElement('div');d.id='pubw';d.className='news-wrap';
+ d.innerHTML=`<div class="news-card pw-card" role="alertdialog" aria-modal="true" aria-labelledby="pwT"><div class="news-hero pw-hero"><div class="news-spark">${ic('bell')}</div><span class="news-badge">Antes de agendar</span><h2 id="pwT">Confira o aviso deste conteúdo</h2><p>${esc(p.title)}</p></div>
+  <div class="news-l"><div class="pw-note">${esc(p.pubNote)}</div><label class="pw-ck"><input type="checkbox" id="pwCk"> Já fiz o que o aviso pede</label></div>
+  <div class="news-f"><button class="btn ghost" id="pwNo">Cancelar</button><button class="btn pri" id="pwOk" disabled>Marcar como agendado</button></div></div>`;
+ document.body.appendChild(d);
+ const ck=d.querySelector('#pwCk'),okB=d.querySelector('#pwOk');ck.addEventListener('change',()=>{okB.disabled=!ck.checked});
+ const done=()=>{d.remove();render();if(ui.modal===p.id)renderModal();setTimeout(pubWarnNext,50)};
+ d.querySelector('#pwNo').addEventListener('click',done);
+ okB.addEventListener('click',()=>{d.remove();ok();setTimeout(pubWarnNext,50)});ck.focus()}
 const IMG_FMT=['carrossel','estatico','stories'];
 function DEFAULT_RULES(){return[
  {id:'r1',name:'Copy aprovada de imagem vai para Design',on:true,when:{stage:'copy',status:'Copy aprovada',formats:['carrossel','estatico','stories','anuncio'],client:'all'},then:{stage:'design',status:'Para fazer',owner:''}},
@@ -2466,6 +2486,7 @@ function renderModal(){
      <div class="field"><label for="m-date">Data de publicação</label><input class="in" type="date" id="m-date" value="${p.date||''}" data-chg="pf" data-k="date"></div>
      <div class="field"><label for="m-time">Horário</label><input class="in" type="time" id="m-time" value="${p.time||''}" data-chg="pf" data-k="time"></div>
      <div class="field"><label for="m-camp">Campanha</label><select class="in ${p.campaign?'csel t-accent':''}" id="m-camp" data-chg="pf" data-k="campaign">${opt('','Nenhuma',p.campaign)}${S.campaigns.filter(k=>k.client===p.client).map(k=>opt(k.id,k.name,p.campaign)).join('')}</select></div>
+     <div class="field pubnote-f" style="grid-column:1/-1"><label for="m-pubnote">${ic('bell')} Aviso para quem for agendar</label><textarea class="in" id="m-pubnote" rows="2" style="min-height:58px" data-inp="pf" data-k="pubNote" placeholder="Ex.: colocar a música “Nome da música” antes de agendar">${esc(p.pubNote||'')}</textarea><div class="meta" style="margin-top:4px">Se preenchido, aparece um aviso antes de marcar como Agendado.</div></div>
      <div class="field"><label for="m-funnel">Etapa do funil</label><select class="in csel t-${FUN_TONE[p.funnel]||'gray'}" id="m-funnel" data-chg="pf" data-k="funnel">${['Topo','Meio','Fundo'].map(f=>opt(f,f,p.funnel)).join('')}</select></div>
      ${p.stage==='pub'?`<div class="field" style="grid-column:1/-1"><label for="m-link">Link do post publicado</label><input class="in" id="m-link" value="${esc(p.link)}" placeholder="https://instagram.com/p/…" data-inp="pf" data-k="link"></div>`:''}
     </div>
@@ -2705,7 +2726,7 @@ const A={
   p.comments.push({who:c.name,client:true,t:nowStamp(),txt:t});p.status=p.stage==='copy'?'Ajuste de copy':'Ajuste';hist(p,'Pediu ajuste',c.name);ui.adjOpen=null;toast('Pedido de ajuste enviado para a equipe.');render()},
  mtab:el=>{ui.mtab=el.dataset.v;renderModal()},
  mNav:el=>{const ids=navList().map(x=>x.id);const i=ids.indexOf(ui.modal)+Number(el.dataset.d);if(ids[i]){ui.modal=ids[i];renderModal()}},
- doAct:el=>{const a=ui.acts[Number(el.dataset.i)];const p=S.posts.find(x=>x.id===ui.modal);if(a&&a[1]){a[1]();save();toast(`${p.title.slice(0,40)}${p.title.length>40?'…':''} → ${ST[p.stage].name} · ${p.status}`);renderModal();render()}},
+ doAct:el=>{const a=ui.acts[Number(el.dataset.i)];const p=S.posts.find(x=>x.id===ui.modal);if(a&&a[1]){a[1]();save();if(!document.getElementById('pubw'))toast(`${p.title.slice(0,40)}${p.title.length>40?'…':''} → ${ST[p.stage].name} · ${p.status}`);renderModal();render()}},
  addCmt:()=>{const p=S.posts.find(x=>x.id===ui.modal);const t=document.getElementById('m-cmt').value.trim();if(!t)return;p.comments.push({who:ME().name,client:false,t:nowStamp(),txt:t});save();renderModal()},
  rte:el=>{const ed=document.getElementById('m-copytext');if(!ed)return;ed.focus();const c=el.dataset.cmd;
   if(c==='h3'||c==='p')document.execCommand('formatBlock',false,c==='h3'?'<h3>':'<p>');
@@ -2851,7 +2872,7 @@ document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.clo
 document.addEventListener('drop',e=>{const z=e.target.closest('[data-filedrop]');if(!z)return;e.preventDefault();e.stopPropagation();z.classList.remove('over');const fs=e.dataTransfer.files;if(!fs||!fs.length||!ui.modal)return;const p=S.posts.find(x=>x.id===ui.modal);if(!p)return;const arr=[...fs],imgs=arr.filter(f=>f.type.startsWith('image/')),vids=arr.filter(f=>f.type.startsWith('video/'));if(imgs.length&&(IMG_FMT.includes(p.format)||p.format==='anuncio'))addImages(p,imgs);if(vids.length){if(GDRIVE)driveQueue(p,vids);else startUpload(p,vids[0])}},true);
 document.addEventListener('dragover',e=>{const t=e.target.closest('[data-drop],[data-dropdate],[data-dropstatus]');if(!t)return;e.preventDefault();document.querySelectorAll('.over').forEach(x=>x!==t&&x.classList.remove('over'));t.classList.add('over')});
 document.addEventListener('drop',e=>{const t=e.target.closest('[data-drop],[data-dropdate],[data-dropstatus]');if(!t)return;e.preventDefault();const p=S.posts.find(x=>x.id===e.dataTransfer.getData('text/plain'));if(!p)return;
- if(t.dataset.dropstatus){if(p.status!==t.dataset.dropstatus){setStatus(p,t.dataset.dropstatus);toast(`Status: ${p.status}`)}}
+ if(t.dataset.dropstatus){if(p.status!==t.dataset.dropstatus&&setStatus(p,t.dataset.dropstatus)){toast(`Status: ${p.status}`)}}
  else if(t.dataset.drop){if(p.stage!==t.dataset.drop){move(p,t.dataset.drop);toast(`Movido para ${ST[p.stage].name}`)}}
  else if(t.dataset.dropdate&&p.date!==t.dataset.dropdate){p.date=t.dataset.dropdate;hist(p,`Mudou a data para ${fmtD(p.date)}`);toast(`Data alterada para ${fmtD(p.date)}`)}
  save();render()});
@@ -2975,7 +2996,7 @@ let subbed=false;function subscribe(){if(subbed)return;subbed=true;
    const obj=Object.assign(r.data,Object.fromEntries(Object.entries(keep).filter(([,v])=>v!==undefined)));if(i>=0)arr[i]=obj;else arr.push(obj);if(r.coll==='posts')applyRules(obj,true)}
   if(r.coll==='team'||r.coll==='avatars'){if(r.coll==='team'&&!S.team.find(u=>u.id===realId)){showAuth('semacesso');return}applyTheme()}
   if(ui.modal&&ui.modal===r.id&&del){closeModal();toast('Este conteúdo foi excluído por outra pessoa.')}
-  liveRender(ui.modal===r.id);if(r.coll==='todos')setTimeout(()=>showUrgent(),400);
+  liveRender(ui.modal===r.id);if(r.coll==='todos'||r.coll==='posts')setTimeout(()=>showUrgent(),400);
  }).subscribe();
 }
 function liveRender(modalToo){const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)&&!a.closest('#auth')){pendingRender=true;if(modalToo)pendingRender='modal';return}render();if(modalToo&&ui.modal)renderModal()}
@@ -3009,22 +3030,27 @@ const NEWS={id:'2026-12-03b',title:'Novidades no Baseus',sub:'Ajustes no visual 
 /* ---------- aviso de tarefa urgente: aparece ao abrir o app até a tarefa ser concluída ---------- */
 const urgList=()=>myTodos().filter(t=>!t.done&&t.urg==='urgente').sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
 ui.urgSeen=new Set();
+const latePubs=()=>S.posts.filter(p=>p.stage==='pub'&&!p.archived&&p.owner===meId()&&isLate(p)).sort(sortDate);
 function showUrgent(next){
- const L=urgList();const fresh=L.filter(t=>!ui.urgSeen.has(t.id));
+ const T=urgList(),P=latePubs();const keys=[...T.map(t=>'t:'+t.id),...P.map(p=>'p:'+p.id)];const fresh=keys.filter(k=>!ui.urgSeen.has(k));
  if(ui.clientMode||document.getElementById('news')||document.getElementById('urg')||!fresh.length){if(next&&!document.getElementById('urg'))next();return}
- L.forEach(t=>ui.urgSeen.add(t.id));
+ keys.forEach(k=>ui.urgSeen.add(k));
  const due=t=>{if(!t.due)return'Sem prazo';const d=daysTo(t.due);return d<0?`Atrasada ${-d} dia${d<-1?'s':''}`:d===0?'Vence hoje':d===1?'Vence amanhã':`Vence ${fmtD(t.due)}`};
+ const tItem=(t,i)=>{const late=t.due&&daysTo(t.due)<0;return`<div class="news-i" style="--nc:#E5484D;animation-delay:${.07*i+.1}s"><span class="news-ic">${ic('bolt')}</span><div style="flex:1;min-width:0"><b>${esc(t.title)}</b><p><span class="pill t-${late?'red':'amber'}">${due(t)}</span>${t.owner!==meId()?` · de ${esc(user(t.owner).name)}`:''}</p>${t.notes?`<p class="urg-notes">${esc(t.notes)}</p>`:''}</div><button class="btn sm urg-open" data-urg-todo="${t.id}" disabled>Abrir</button></div>`};
+ const pItem=(p,i)=>{const d=-daysTo(p.date);return`<div class="news-i" style="--nc:#E07A1F;animation-delay:${.07*(i+T.length)+.1}s"><span class="news-ic">${ic('cal')}</span><div style="flex:1;min-width:0"><b>${esc(p.title)}</b><p><span class="pill t-red">Atrasado ${d} dia${d>1?'s':''}</span><span>${fmtD(p.date)}${p.time?' · '+esc(p.time):''} · ${esc(p.status)}</span></p>${p.pubNote?`<p class="urg-notes">⚠ ${esc(p.pubNote)}</p>`:''}</div><button class="btn sm urg-open" data-urg-post="${p.id}" disabled>Abrir</button></div>`};
+ const title=[T.length?`${T.length} tarefa${T.length>1?'s':''} urgente${T.length>1?'s':''}`:'',P.length?`${P.length} publicaç${P.length>1?'ões':'ão'} atrasada${P.length>1?'s':''}`:''].filter(Boolean).join(' e ');
  const d=document.createElement('div');d.id='urg';d.className='news-wrap';
- d.innerHTML=`<div class="news-card urg-card" role="alertdialog" aria-modal="true" aria-labelledby="urgT"><div class="news-hero urg-hero"><div class="news-spark">${ic('bell')}</div><span class="news-badge">Atenção</span><h2 id="urgT">Você tem ${L.length} tarefa${L.length>1?'s':''} urgente${L.length>1?'s':''}</h2><p>Este aviso aparece toda vez que você abrir o app, até a tarefa ser concluída.</p></div>
-  <div class="news-l">${L.map((t,i)=>{const late=t.due&&daysTo(t.due)<0;return`<div class="news-i" style="--nc:#E5484D;animation-delay:${.08*i+.1}s"><span class="news-ic">${ic('bolt')}</span><div style="flex:1;min-width:0"><b>${esc(t.title)}</b><p><span class="pill t-${late?'red':'amber'}">${due(t)}</span>${t.owner!==meId()?` · de ${esc(user(t.owner).name)}`:''}</p>${t.notes?`<p class="urg-notes">${esc(t.notes)}</p>`:''}</div><button class="btn sm urg-open" data-urg-open="${t.id}" disabled>Abrir</button></div>`}).join('')}</div>
-  <div class="news-f"><button class="btn ghost" id="urgAll" disabled>Ver Minhas tarefas</button><button class="btn pri" id="urgOk" disabled>Aguarde 6s…</button></div></div>`;
+ d.innerHTML=`<div class="news-card urg-card" role="alertdialog" aria-modal="true" aria-labelledby="urgT"><div class="news-hero urg-hero"><div class="news-spark">${ic('bell')}</div><span class="news-badge">Atenção</span><h2 id="urgT">Você tem ${title}</h2><p>Este aviso aparece toda vez que você abrir o app, até resolver.</p></div>
+  <div class="news-l">${T.length?`<div class="urg-sec">Tarefas urgentes</div>${T.map(tItem).join('')}`:''}${P.length?`<div class="urg-sec">Publicações atrasadas</div>${P.map(pItem).join('')}`:''}</div>
+  <div class="news-f"><button class="btn ghost" id="urgAll" disabled>${T.length?'Ver Minhas tarefas':'Ver Gestão de publicação'}</button><button class="btn pri" id="urgOk" disabled>Aguarde 6s…</button></div></div>`;
  document.body.appendChild(d);
  const ok=d.querySelector('#urgOk');let n=6;
  const t=setInterval(()=>{n--;if(n>0){ok.textContent=`Aguarde ${n}s…`;return}clearInterval(t);d.querySelectorAll('button').forEach(b=>b.disabled=false);ok.textContent='Fechar';ok.focus()},1000);
  const close=after=>{d.remove();if(after)after();else if(next)next()};
  ok.addEventListener('click',()=>close());
- d.querySelector('#urgAll').addEventListener('click',()=>close(()=>go('tarefas')));
- d.querySelectorAll('[data-urg-open]').forEach(b=>b.addEventListener('click',()=>close(()=>todoSheet(b.dataset.urgOpen))));
+ d.querySelector('#urgAll').addEventListener('click',()=>close(()=>go(T.length?'tarefas':'etapa-pub')));
+ d.querySelectorAll('[data-urg-todo]').forEach(b=>b.addEventListener('click',()=>close(()=>todoSheet(b.dataset.urgTodo))));
+ d.querySelectorAll('[data-urg-post]').forEach(b=>b.addEventListener('click',()=>close(()=>openPost(b.dataset.urgPost))));
 }
 function showNews(){
  if(ui.clientMode||document.getElementById('news')||document.getElementById('urg'))return;
