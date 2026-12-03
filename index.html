@@ -582,6 +582,15 @@ select.csel option{background:var(--surface);color:var(--fg);font-weight:500}
 .np-ck input{width:16px;height:16px;accent-color:var(--accent);flex:none}
 .np-ck .sdot{width:8px;height:8px;border-radius:99px;flex:none}
 .linkbtn{border:0;background:none;padding:0;font:inherit;font-size:12.5px;color:var(--accent-ink);cursor:pointer;font-weight:600}
+.news-wrap{position:fixed;inset:0;z-index:9999;background:rgba(10,10,14,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
+.news-card{background:var(--surface);color:var(--fg);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35);width:min(560px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden}
+.news-h{padding:22px 24px 8px}.news-h h2{margin:8px 0 4px;font-size:21px}.news-h p{margin:0;color:var(--muted);font-size:13.5px}
+.news-badge{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent-ink);background:var(--accent-soft);padding:3px 9px;border-radius:99px}
+.news-l{padding:10px 24px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.news-i{display:flex;gap:12px;align-items:flex-start}.news-i b{font-size:14px}.news-i p{margin:3px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+.news-ic{flex:none;width:34px;height:34px;border-radius:10px;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center}.news-ic .i{width:17px;height:17px}
+.news-f{padding:14px 24px 20px;display:flex;justify-content:flex-end;border-top:1px solid var(--line)}
+.news-f .btn{min-width:130px;justify-content:center}.news-f .btn:disabled{opacity:.55;cursor:not-allowed}
 .crv-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
 .crv-tab{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;font-weight:550;cursor:pointer}
 .crv-tab b{font-variant-numeric:tabular-nums;color:var(--fg);font-weight:650}
@@ -2035,12 +2044,17 @@ function optInfo(k){
  const d=daysTo(k.nextOpt);
  return`<div class="opt-line">${ic('bolt')}<span>Próxima otimização <b>${fmtD(k.nextOpt)}</b> · ${d===1?'amanhã':'em '+d+' dias'} <span class="faint">· a cada ${k.optDays} dias</span></span></div>`;
 }
+const campCF=k=>(ui.campCli||'all')==='all'||k.client===ui.campCli;
+function campBar(list){const cur=ui.campCli||'all';const ids=[...new Set(list.map(k=>k.client))];const n=id=>list.filter(k=>k.client===id).length;
+ return`<div class="toolbar" style="margin-bottom:14px"><select class="sel" data-chg="campCli" aria-label="Cliente">${opt('all',`Todos os clientes (${list.length})`,cur)}${S.clients.filter(c=>ids.includes(c.id)||c.id===cur).sort((a,b)=>a.name.localeCompare(b.name)).map(c=>opt(c.id,`${c.name} (${n(c.id)})`,cur)).join('')}</select></div>`}
+function byClient(L,card,grid){const G={};L.forEach(k=>{(G[k.client]=G[k.client]||[]).push(k)});
+ return Object.keys(G).sort((a,b)=>cl(a).name.localeCompare(cl(b).name)).map(c=>`<section style="margin-bottom:26px"><div class="grp-h" style="margin-bottom:10px"><span class="gtag lg" style="--c:${cl(c).color}">${esc(cl(c).name)}</span><span class="faint">${G[c].length} campanha${G[c].length>1?'s':''}</span></div><div class="${grid}">${G[c].map(card).join('')}</div></section>`).join('')}
 function vCampanhas(){
  const order={Ativa:0,Planejada:1,Pausada:2,Encerrada:3};
- const L=S.campaigns.filter(k=>!inOpt(k)).sort((a,b)=>order[a.status]-order[b.status]||String(a.nextOpt||'z').localeCompare(String(b.nextOpt||'z')));
- const act=S.campaigns.filter(k=>k.status==='Ativa');
+ const L=S.campaigns.filter(k=>!inOpt(k)&&campCF(k)).sort((a,b)=>order[a.status]-order[b.status]||String(a.nextOpt||'z').localeCompare(String(b.nextOpt||'z')));
+ const CF=S.campaigns.filter(campCF);const act=CF.filter(k=>k.status==='Ativa');
  const tot=(k)=>act.reduce((a,x)=>a+Number(x[k]||0),0);
- const nOpt=optList().length;
+ const nOpt=optList().filter(campCF).length;
  return`<div class="page-head"><div><h1>Campanhas</h1><div class="sub">Uma campanha por cliente, com verba, público, plataforma e ciclo de otimização. Quando chega a data, ela vai sozinha para Em otimização.</div></div>
   <div class="actions"><button class="btn pri" data-act="editCamp">${ic('plus')}Nova campanha</button></div></div>
   ${nOpt?`<a class="banner" href="#otimizacao" style="text-decoration:none">${ic('bolt')}<span>${nOpt} campanha${nOpt>1?'s':''} em otimização agora</span><span class="grow"></span><span>Abrir ${ic('chevR')}</span></a>`:''}
@@ -2048,21 +2062,23 @@ function vCampanhas(){
    <div class="kpi t-green"><span class="l"><span class="dot"></span>Ativas</span><span class="n">${act.length}</span></div>
    <div class="kpi"><span class="l">Verba das ativas</span><span class="n" style="font-size:24px">${brl(tot('budget'))}</span></div>
    <div class="kpi t-amber"><span class="l"><span class="dot"></span>Em otimização</span><span class="n">${nOpt}</span></div>
-   <div class="kpi"><span class="l">Próximos 7 dias</span><span class="n">${S.campaigns.filter(k=>!inOpt(k)&&!['Pausada','Encerrada'].includes(k.status)&&k.nextOpt&&daysTo(k.nextOpt)<=7).length}</span><span class="s">otimizações chegando</span></div>
+   <div class="kpi"><span class="l">Próximos 7 dias</span><span class="n">${S.campaigns.filter(k=>!inOpt(k)&&!['Pausada','Encerrada'].includes(k.status)&&campCF(k)&&k.nextOpt&&daysTo(k.nextOpt)<=7).length}</span><span class="s">otimizações chegando</span></div>
   </div>
-  ${L.length?'':`<div class="empty">${S.campaigns.length?'Todas as campanhas estão em otimização.':'Nenhuma campanha ainda. Clique em Nova campanha.'}</div>`}
-  <div class="cgrid">${L.map(k=>{const posts=S.posts.filter(p=>p.campaign===k.id).length;const nl=(k.optLog||[]).length;const lo=lastOptOf(k);return`<button class="box camp" data-act="editCamp" data-id="${k.id}">
+  ${campBar(S.campaigns.filter(k=>!inOpt(k)))}
+  ${L.length?'':`<div class="empty">${CF.length?'Todas as campanhas deste filtro estão em otimização.':'Nenhuma campanha ainda. Clique em Nova campanha.'}</div>`}
+  ${byClient(L,k=>{const posts=S.posts.filter(p=>p.campaign===k.id).length;const nl=(k.optLog||[]).length;const lo=lastOptOf(k);return`<button class="box camp" data-act="editCamp" data-id="${k.id}">
    <div class="row between">${cchip(k.client)}<span class="pill t-${CST[k.status]}">${k.status}</span></div>
    <div><h2>${esc(k.name)}</h2><div class="meta" style="margin-top:3px">${[k.platform,k.objetivo].filter(Boolean).map(esc).join(' · ')||'—'}</div></div>
    <div class="stats"><div class="stat"><div class="v">${fmtD(k.start)}</div><div class="k">Início</div></div><div class="stat"><div class="v">${lo?fmtD(lo):'—'}</div><div class="k">Última otimização</div></div><div class="stat"><div class="v">${brl(k.budget)}</div><div class="k">Verba</div></div></div>
    ${optInfo(k)}
-   <div class="meta">${structOf(k)?'Estrutura preenchida':'<span class="faint">Sem estrutura ainda</span>'}${nl?` · ${nl} otimizaç${nl===1?'ão':'ões'}`:''}${posts?` · ${posts} post${posts===1?'':'s'}`:''}</div></button>`}).join('')}</div>`;
+   <div class="meta">${structOf(k)?'Estrutura preenchida':'<span class="faint">Sem estrutura ainda</span>'}${nl?` · ${nl} otimizaç${nl===1?'ão':'ões'}`:''}${posts?` · ${posts} post${posts===1?'':'s'}`:''}</div></button>`},'cgrid')}`;
 }
 function optHist(k,max){const L=(k.optLog||[]).slice().reverse().slice(0,max||99);return L.length?`<div class="opt-hist">${L.map(h=>`<div class="h"><span class="meta"><b>${fmtD(h.date)}</b>${h.by?' · '+esc(h.by):''}${h.budgetTo!=null&&h.budgetTo!==h.budgetFrom?` · verba ${brl(h.budgetFrom)} → ${brl(h.budgetTo)}`:''}</span>${h.notes?`<p>${esc(h.notes)}</p>`:''}</div>`).join('')}</div>`:''}
 function vOtimizacao(){
- const L=optList();
+ const L=optList().filter(campCF);
  return`<div class="page-head"><div><h1>Em otimização</h1><div class="sub">Campanhas que chegaram na data de otimização. Anote o que mudou e finalize: ela volta para Campanhas com a próxima data já marcada.</div></div></div>
- ${L.length?`<div class="opt-grid">${L.map(k=>{const late=-daysTo(k.nextOpt);return`<div class="box opt-card">
+ ${optList().length?campBar(optList()):''}
+ ${L.length?byClient(L,k=>{const late=-daysTo(k.nextOpt);return`<div class="box opt-card">
   <div class="row between">${cchip(k.client)}<span class="pill t-${late>0?'red':'amber'}">${late>0?`Atrasada ${late} dia${late>1?'s':''}`:'Otimizar hoje'}</span></div>
   <div><h2 style="margin:0">${esc(k.name)}</h2><div class="meta" style="margin-top:3px">${[k.platform,k.objetivo].filter(Boolean).map(esc).join(' · ')||'—'}</div></div>
   <div class="meta">Prevista para ${fmtD(k.nextOpt)} · última em ${lastOptOf(k)?fmtD(lastOptOf(k)):'—'} · ciclo de ${k.optDays} dias · verba ${brl(k.budget)}</div>
@@ -2071,7 +2087,7 @@ function vOtimizacao(){
   <div class="form-grid"><div class="field"><label for="ob-${k.id}">Verba (R$)</label><input class="in" id="ob-${k.id}" type="number" min="0" value="${esc(k.budget)}"></div><div class="field"><label for="od-${k.id}">Próximo ciclo (dias)</label><input class="in" id="od-${k.id}" type="number" min="1" value="${esc(k.optDays)}"></div></div>
   <div class="row between wrap" style="gap:8px"><button class="btn ghost sm" data-act="editCamp" data-id="${k.id}">Ver campanha</button><button class="btn pri" data-act="finishOpt" data-id="${k.id}">${ic('check')}Finalizar otimização</button></div>
   ${(k.optLog||[]).length?`<details><summary class="meta" style="cursor:pointer">Otimizações anteriores (${k.optLog.length})</summary>${optHist(k,5)}</details>`:''}
- </div>`}).join('')}</div>`:`<div class="empty">Nenhuma campanha para otimizar agora. Quando chegar a data de alguma, ela aparece aqui sozinha.</div>`}`;
+ </div>`},'opt-grid'):`<div class="empty">Nenhuma campanha para otimizar agora. Quando chegar a data de alguma, ela aparece aqui sozinha.</div>`}`;
 }
 
 /* ---------- FINANCEIRO ---------- */
@@ -2674,6 +2690,7 @@ const A={
   const keep=S.settings;S=seed();S.settings=keep;save();toast('Dados de exemplo restaurados.');render()}
 };
 const C={
+ campCli:el=>{ui.campCli=el.value;render()},
  titleFix:el=>{const p=S.posts.find(x=>x.id===ui.modal);if(!p)return;const v=fixTitle(el.value);if(!v)return;p.title=v;el.value=v;save();render()},
  npMulti:()=>npSync(),
  npCount:()=>npSync(),
@@ -2814,7 +2831,7 @@ async function enter(session){
  if(isAdmin(me)&&S.settings.metricsOwner===undefined){const g=S.team.find(u=>/grazi/i.test(u.name));S.settings.metricsOwner=g?g.id:'';save()}
  S.posts.forEach(p=>applyRules(p,true));ensureCodes();
  setTimeout(()=>{try{const mid=realId;(S.todos||[]).filter(t=>t.auto&&!t.done&&t.owner===mid).slice(0,3).forEach(t=>notify({who:'Lembrete',text:t.title,sub:'Pendente em Minhas tarefas',todo:t.id}))}catch(e){}},1500);
- hideAuth();applyTheme();route();subscribe();
+ hideAuth();applyTheme();route();subscribe();setTimeout(showNews,900);
 }
 function cloudSave(){if(!sb||!realId)return;clearTimeout(syncT);syncT=setTimeout(push,400)}
 async function push(){
@@ -2899,9 +2916,31 @@ async function clientBoot(){
   setInterval(async()=>{if(document.hidden||document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(await portalLoad())render()},60000);
  }catch(e){showAuth('erro',String(e.message||e))}};
  sc.onerror=()=>showAuth('erro');document.head.appendChild(sc)}
+/* ---------- novidades: aparece uma vez por versão ---------- */
+const NEWS={id:'2026-12-03',title:'Novidades no Baseus',items:[
+ {perm:'campanhas',icon:'bolt',t:'Ciclo de otimização nas campanhas',d:'Cada campanha tem data de início, “otimizar a cada X dias”, data da última otimização e um quadro para a estrutura (públicos, conjuntos, criativos). A próxima otimização é calculada sozinha.'},
+ {perm:'campanhas',icon:'mega',t:'Nova aba “Em otimização”',d:'Quando chega a data, a campanha vai sozinha para essa aba. Anote o que mudou e clique em Finalizar otimização: ela volta para Campanhas com a próxima data marcada e fica no histórico.'},
+ {perm:'campanhas',icon:'users',t:'Campanhas separadas por cliente',d:'Em Campanhas e Em otimização, as campanhas aparecem agrupadas por cliente, com um filtro para ver só um cliente.'},
+ {perm:'anuncios',icon:'target',t:'Tela de Anúncios renovada',d:'Criativos em formato de galeria, agrupados por cliente e campanha, com filtros rápidos por status (Pronto para subir, No ar, Pausados…).'},
+ {perm:null,icon:'users',t:'Tarefa para vários clientes de uma vez',d:'Em Nova tarefa, marque “Criar para vários clientes” e escolha quem entra. Ideal para datas como Natal: cria uma tarefa para cada cliente.'},
+ {perm:null,icon:'list',t:'Títulos organizados automaticamente',d:'O nome do cliente entra no começo do título, assim: [Dra. Fulana] Reel 9 – …, e o texto fica com a primeira letra maiúscula e o resto minúsculo, mesmo se for digitado tudo em maiúsculas.'}
+]};
+function showNews(){
+ if(ui.clientMode||document.getElementById('news'))return;
+ const key='baseus-news-'+(CLOUD?(realId||''):'local');let seen='';try{seen=localStorage.getItem(key)||''}catch(e){}
+ if(seen===NEWS.id)return;
+ const L=NEWS.items.filter(x=>!x.perm||can(x.perm));if(!L.length)return;
+ const d=document.createElement('div');d.id='news';d.className='news-wrap';
+ d.innerHTML=`<div class="news-card" role="dialog" aria-modal="true" aria-labelledby="newsT"><div class="news-h"><span class="news-badge">Atualização</span><h2 id="newsT">${esc(NEWS.title)}</h2><p>Leia rapidinho o que mudou no app.</p></div>
+  <div class="news-l">${L.map(x=>`<div class="news-i"><span class="news-ic">${ic(x.icon)}</span><div><b>${esc(x.t)}</b><p>${esc(x.d)}</p></div></div>`).join('')}</div>
+  <div class="news-f"><button class="btn pri" id="newsOk" disabled>Aguarde 3s…</button></div></div>`;
+ document.body.appendChild(d);
+ let n=3;const b=d.querySelector('#newsOk');const t=setInterval(()=>{n--;if(n>0){b.textContent=`Aguarde ${n}s…`;return}clearInterval(t);b.disabled=false;b.textContent='Entendi';b.focus()},1000);
+ b.addEventListener('click',()=>{try{localStorage.setItem(key,NEWS.id)}catch(e){}d.remove()});
+}
 function boot(){
  if(CLOUD){const q=new URLSearchParams(location.search).get('portal');if(q){portalTok=q;clientBoot();return}const mm=location.pathname.match(/^\/conteudos\/([a-z0-9-]+)\/?$/i);if(mm){portalSlug=mm[1].toLowerCase();clientBoot();return}}
- if(!CLOUD){applyTheme();route();autoTick();setInterval(autoTick,30000);return}
+ if(!CLOUD){applyTheme();route();autoTick();setInterval(autoTick,30000);setTimeout(showNews,900);return}
  showAuth('carregando');const isRec=/type=recovery/.test(location.hash);
  const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js';
  sc.onload=async()=>{try{
