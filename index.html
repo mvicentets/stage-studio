@@ -613,6 +613,13 @@ select.csel option{background:var(--surface);color:var(--fg);font-weight:500}
 .news-f .btn{min-width:140px;justify-content:center;padding:9px 16px}.news-f .btn:disabled{opacity:.55;cursor:not-allowed}
 @keyframes nfade{from{opacity:0}}@keyframes npop{from{opacity:0;transform:scale(.94) translateY(10px)}}@keyframes nslide{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){.news-wrap,.news-card,.news-i{animation:none}}
+.pc-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+.pc-tag{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:99px;padding:5px 12px 5px 10px;font:inherit;font-size:13px;font-weight:550;cursor:pointer;max-width:260px}
+.pc-tag span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-tag i{width:8px;height:8px;border-radius:99px;background:var(--c);flex:none}
+.pc-tag b{font-size:11px;font-weight:700;background:var(--amber-bg);color:var(--amber);border-radius:99px;padding:0 6px;line-height:1.6}
+.pc-tag:hover{border-color:var(--line-2);color:var(--fg)}
+.pc-tag.on{background:color-mix(in srgb,var(--c) 14%,var(--surface));border-color:color-mix(in srgb,var(--c) 55%,var(--line));color:var(--fg)}
 .crv-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
 .crv-tab{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;font-weight:550;cursor:pointer}
 .crv-tab b{font-variant-numeric:tabular-nums;color:var(--fg);font-weight:650}
@@ -1974,7 +1981,11 @@ const ptone=p=>PTONE[pph(p)];
 const pLegend=()=>`<div class="p-legend" aria-label="Legenda das cores">${Object.keys(PTONE).map(k=>`<span class="t-${PTONE[k]}"><i></i>${PCL[k]}</span>`).join('')}</div>`;
 function pPosts(){return S.posts.filter(p=>p.format!=='anuncio'&&p.client===ui.portalClient&&(ui.pFmt==='all'||p.format===ui.pFmt)&&(ui.pPh==='all'||pph(p)===ui.pPh))}
 function pQueueList(){return S.posts.filter(p=>p.client===ui.portalClient&&pph(p)==='aprovacao').sort(sortDate)}
-function pBanner(c){if(ui.clientMode)return'';return`<div class="banner">${ic('check')}Prévia: é assim que o cliente vê o portal.<select class="sel" data-chg="portalClient" aria-label="Cliente">${S.clients.map(x=>opt(x.id,x.name,c.id)).join('')}</select>${CLOUD?`<button class="btn sm" data-act="copyPortal" data-id="${c.id}">${ic('link')}Copiar link do cliente</button>`:''}</div>`}
+function pBanner(c){if(ui.clientMode)return'';
+ const L=[...S.clients].sort((a,b)=>{const o=x=>['pausado','encerrado'].includes(x.status)?1:0;return o(a)-o(b)||a.name.localeCompare(b.name)});
+ const pend=id=>S.posts.filter(p=>p.client===id&&pph(p)==='aprovacao').length;
+ return`<div class="banner" style="margin-bottom:12px">${ic('check')}Prévia: é assim que o cliente vê o portal.${CLOUD?`<button class="btn sm" data-act="copyPortal" data-id="${c.id}" style="margin-left:auto">${ic('link')}Copiar link do cliente</button>`:''}</div>
+ <div class="pc-tags" role="tablist" aria-label="Cliente">${L.map(x=>{const n=pend(x.id);return`<button class="pc-tag ${x.id===c.id?'on':''}" role="tab" aria-selected="${x.id===c.id}" data-act="portalPick" data-id="${x.id}" style="--c:${x.color}"><i></i><span>${esc(x.name)}</span>${n?`<b title="${n} aguardando aprovação">${n}</b>`:''}</button>`}).join('')}</div>`}
 function vPortal2(){
  const c=cl(ui.portalClient);
  const open=S.posts.find(p=>p.id===ui.pPost&&p.client===c.id);
@@ -2547,6 +2558,7 @@ let tt;function toast(t){const el=document.getElementById('toast');el.textConten
 
 /* ---------- ações ---------- */
 const A={
+ portalPick:el=>{ui.portalClient=el.dataset.id;ui.adjOpen=null;ui.pPost=null;render()},
  admToggle:()=>{ui.admOpen=!ui.admOpen;try{localStorage.setItem('baseus-adm-open',ui.admOpen?'1':'0')}catch(e){}renderNav()},
  adTab:el=>{ui.ad=ui.ad||{client:'all',camp:'all',st:'ativos'};ui.ad.st=el.dataset.v;render()},
  profile:()=>profileSheet(),
