@@ -1821,10 +1821,12 @@ function vEtapa(sid){
 const ymLabel=ym=>{const[y,m]=ym.split('-').map(Number);return`${MESES[m-1]} ${y}`};
 const ymAdd=(ym,n)=>{const[y,m]=ym.split('-').map(Number);return ymOf(new Date(y,m-1+n,1))};
 const planPost=it=>it.postId&&S.posts.find(p=>p.id===it.postId);
+const planOk=c=>!!c&&(!c.product||['Full service','Social media'].includes(c.product));
+const planCls=()=>S.clients.filter(planOk);
 function planHtml(){
- ui.planYm=ui.planYm||ymOf(TODAY);ui.planCli=ui.planCli||'all';const ym=ui.planYm;
- const P=S.plans.filter(k=>k.month===ym&&(ui.planCli==='all'||k.client===ui.planCli)).sort((a,b)=>cl(a.client).name.localeCompare(cl(b.client).name));
- const act=S.clients.filter(c=>!['pausado','encerrado'].includes(c.status||'ativo'));
+ ui.planYm=ui.planYm||ymOf(TODAY);ui.planCli=ui.planCli||'all';if(ui.planCli!=='all'&&!planOk(S.clients.find(c=>c.id===ui.planCli)))ui.planCli='all';const ym=ui.planYm;
+ const P=S.plans.filter(k=>planOk(S.clients.find(c=>c.id===k.client))&&k.month===ym&&(ui.planCli==='all'||k.client===ui.planCli)).sort((a,b)=>cl(a.client).name.localeCompare(cl(b.client).name));
+ const act=planCls().filter(c=>!['pausado','encerrado'].includes(c.status||'ativo'));
  const without=act.filter(c=>!S.plans.some(k=>k.month===ym&&k.client===c.id)&&(ui.planCli==='all'||c.id===ui.planCli));
  const card=k=>{const c=cl(k.client);const its=k.items||[];const nT=its.filter(planPost).length;return`<article class="box plan-card" style="--c:${c.color}">
   <div class="row between">${cchip(k.client)}<button class="icon-btn" data-act="planEdit" data-id="${k.id}" aria-label="Editar planejamento">${ic('sliders')}</button></div>
@@ -1835,18 +1837,18 @@ function planHtml(){
   <div class="plan-add"><input class="in" id="pi-${k.id}" placeholder="Adicionar conteúdo (Enter)" data-enter="planItAdd" data-plan="${k.id}"><select class="in" id="pf-${k.id}" aria-label="Formato">${opt('','Formato')}${Object.keys(FMT).filter(x=>x!=='anuncio').map(x=>opt(x,FMT[x])).join('')}</select><button class="btn sm" data-act="planItAdd" data-plan="${k.id}" aria-label="Adicionar">${ic('plus')}</button></div>
  </article>`};
  return`<section class="plan-wrap"><div class="row between wrap" style="gap:10px;margin-bottom:12px"><div class="row" style="gap:6px"><button class="icon-btn" data-act="planYm" data-d="-1" aria-label="Mês anterior">${ic('chevL')}</button><h2 class="plan-month">Planejamento · ${ymLabel(ym)}</h2><button class="icon-btn" data-act="planYm" data-d="1" aria-label="Próximo mês">${ic('chevR')}</button></div><button class="btn pri" data-act="planEdit">${ic('plus')}Novo planejamento</button></div>
-  <div class="pc-tags" style="margin-bottom:14px"><button class="pc-tag ${ui.planCli==='all'?'on':''}" data-act="planCli" data-id="all" style="--c:var(--accent)"><span>Todos</span></button>${S.clients.filter(c=>act.includes(c)||S.plans.some(k=>k.client===c.id&&k.month===ym)).sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<button class="pc-tag ${ui.planCli===c.id?'on':''}" data-act="planCli" data-id="${c.id}" style="--c:${c.color}"><i></i><span>${esc(c.name)}</span></button>`).join('')}</div>
+  <div class="pc-tags" style="margin-bottom:14px"><button class="pc-tag ${ui.planCli==='all'?'on':''}" data-act="planCli" data-id="all" style="--c:var(--accent)"><span>Todos</span></button>${planCls().filter(c=>act.includes(c)||S.plans.some(k=>k.client===c.id&&k.month===ym)).sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<button class="pc-tag ${ui.planCli===c.id?'on':''}" data-act="planCli" data-id="${c.id}" style="--c:${c.color}"><i></i><span>${esc(c.name)}</span></button>`).join('')}</div>
   ${P.length?`<div class="plan-grid">${P.map(card).join('')}</div>`:`<div class="empty">Nenhum planejamento em ${ymLabel(ym)}${ui.planCli!=='all'?' para este cliente':''}.</div>`}
   ${without.length?`<div class="plan-missing"><span class="meta">Sem planejamento em ${MESES[Number(ym.slice(5))-1]}:</span>${without.map(c=>`<button class="chip" data-act="planQuick" data-id="${c.id}">${ic('plus')}${esc(c.name)}</button>`).join('')}</div>`:''}
  </section>`;
 }
 function planForm(id,client){
- const k=S.plans.find(x=>x.id===id)||{id:'',client:client||(ui.planCli!=='all'?ui.planCli:S.clients[0].id),month:ui.planYm||ymOf(TODAY),theme:'',notes:'',items:[]};
+ const k=S.plans.find(x=>x.id===id)||{id:'',client:client||(ui.planCli!=='all'?ui.planCli:(planCls()[0]||S.clients[0]).id),month:ui.planYm||ymOf(TODAY),theme:'',notes:'',items:[]};
  const m=document.getElementById('modal');
  m.innerHTML=`<div class="backdrop" data-act="closeModal"></div><div class="sheet narrow" role="dialog" aria-modal="true" aria-label="Planejamento">
   <div class="sheet-h"><h2 class="grow">${id?'Editar planejamento':'Novo planejamento'}</h2><button class="icon-btn" data-act="closeModal" aria-label="Fechar">${ic('x')}</button></div>
   <div class="sheet-b one"><div class="form-grid">
-   <div class="field"><label for="pl-client">Cliente</label><select class="in" id="pl-client">${S.clients.map(c=>opt(c.id,c.name,k.client)).join('')}</select></div>
+   <div class="field"><label for="pl-client">Cliente</label><select class="in" id="pl-client">${planCls().map(c=>opt(c.id,c.name,k.client)).join('')}</select></div>
    <div class="field"><label for="pl-month">Mês</label><input class="in" type="month" id="pl-month" value="${esc(k.month)}"></div>
    <div class="field full"><label for="pl-theme">Tema do mês</label><input class="in" id="pl-theme" value="${esc(k.theme)}" placeholder="Ex.: BMA, Dezembro Laranja, volta às aulas…"></div>
    <div class="field full"><label for="pl-notes">Observações</label><textarea class="in" id="pl-notes" style="min-height:90px" placeholder="Objetivo do mês, datas importantes, pedidos do cliente…">${esc(k.notes)}</textarea></div>
@@ -1877,7 +1879,7 @@ function ideaListHtml(){
   ${refBox('idea',x.id,x.links)}
   <div class="row wrap" style="gap:6px">${x.client?cchip(x.client):'<span class="tag">Geral</span>'}${x.format?ftag(x.format):''}${po?`<button class="code-tag linky" data-act="open" data-id="${po.id}">Virou tarefa #${esc(po.code||'')}</button>`:''}${pl?`<span class="tag">No planejamento · ${esc(ymLabel(pl.month))}</span>`:''}</div>
   <div class="meta">${esc(x.by||'')}${x.at?' · '+fmtD(x.at):''}</div>
-  <div class="idea-act"><button class="btn sm" data-act="ideaTask" data-id="${x.id}">${ic('plus')}Criar tarefa</button><select class="in sm" data-chg="ideaToPlan" data-id="${x.id}" aria-label="Levar ao planejamento"><option value="">Levar ao planejamento…</option>${S.clients.map(c=>opt(c.id,`${c.name} · ${MES[Number((ui.planYm||ymOf(TODAY)).slice(5))-1]}`,'')).join('')}</select><button class="icon-btn" data-act="ideaDel" data-id="${x.id}" aria-label="Excluir ideia">${ic('x')}</button></div>
+  <div class="idea-act"><button class="btn sm" data-act="ideaTask" data-id="${x.id}">${ic('plus')}Criar tarefa</button><select class="in sm" data-chg="ideaToPlan" data-id="${x.id}" aria-label="Levar ao planejamento"><option value="">Levar ao planejamento…</option>${planCls().map(c=>opt(c.id,`${c.name} · ${MES[Number((ui.planYm||ymOf(TODAY)).slice(5))-1]}`,'')).join('')}</select><button class="icon-btn" data-act="ideaDel" data-id="${x.id}" aria-label="Excluir ideia">${ic('x')}</button></div>
  </article>`}).join('')}</div>`;
 }
 function vIdeias(){
