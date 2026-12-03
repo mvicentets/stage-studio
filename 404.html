@@ -995,8 +995,8 @@ function seed(){
  P('p20').campaign='k1';P('p18').campaign='k1';P('p14').campaign='k2';P('p15').campaign='k2';
  const d=n=>iso(addDays(TODAY,n));
  const campaigns=[
-  {id:'k1',client:'c4',name:'Dia Mundial do Diabetes',objetivo:'Conscientização e agendamentos',start:d(-14),end:d(5),budget:1500,spent:1120,leads:38,reach:42000,status:'Ativa',platform:'Meta Ads',audience:'Adultos 40+ na região',optDays:7,nextOpt:d(0),optLog:[{date:d(-7),notes:'Pausei o criativo de vídeo, CPL alto.',by:'Matheus',budgetFrom:1500,budgetTo:1500}]},
-  {id:'k2',client:'c3',name:'Captação — ultrassom morfológico',objetivo:'Leads no WhatsApp',start:d(-7),end:d(23),budget:2000,spent:640,leads:21,reach:18500,status:'Ativa',platform:'Google Ads',audience:'Gestantes, raio de 15 km',optDays:10,nextOpt:d(3),optLog:[]},
+  {id:'k1',client:'c4',name:'Dia Mundial do Diabetes',objetivo:'Conscientização e agendamentos',start:d(-14),end:d(5),budget:1500,spent:1120,leads:38,reach:42000,status:'Ativa',platform:'Meta Ads',structure:'Conjunto 1 — Adultos 40+, raio de 15 km\n  · Vídeo depoimento\n  · Carrossel sintomas',optDays:7,lastOpt:d(-7),nextOpt:d(0),optLog:[{date:d(-7),notes:'Pausei o criativo de vídeo, CPL alto.',by:'Matheus',budgetFrom:1500,budgetTo:1500}]},
+  {id:'k2',client:'c3',name:'Captação — ultrassom morfológico',objetivo:'Leads no WhatsApp',start:d(-7),end:d(23),budget:2000,spent:640,leads:21,reach:18500,status:'Ativa',platform:'Google Ads',structure:'Pesquisa — ultrassom morfológico + cidade',optDays:10,nextOpt:d(3),optLog:[]},
   {id:'k3',client:'c1',name:'Consultas online',objetivo:'Divulgar a teleconsulta',start:d(10),end:d(40),budget:1200,spent:0,leads:0,reach:0,status:'Planejada'},
   {id:'k4',client:'c2',name:'Volta às corridas',objetivo:'Autoridade em medicina esportiva',start:d(-45),end:d(-15),budget:900,spent:900,leads:17,reach:26000,status:'Encerrada'}
  ];
@@ -1652,7 +1652,7 @@ function vInicio(){
     <div class="stat"><div class="v">${brl(prev-desp)}</div><div class="k">Resultado previsto</div></div>
    </div>
    <div style="margin-top:16px" class="lbl">Campanhas ativas</div>
-   ${camps.map(k=>`<div class="li" data-act="editCamp" data-id="${k.id}" style="flex-direction:column;align-items:stretch;gap:6px"><div class="row between"><span class="li-t ell">${esc(k.name)}</span>${cchip(k.client)}</div><div class="bar"><i style="width:${Math.min(100,k.spent/k.budget*100)}%"></i></div><div class="meta num">${brl(k.spent)} de ${brl(k.budget)} · ${k.leads} leads</div></div>`).join('')||'<div class="faint">Nenhuma campanha ativa.</div>'}
+   ${camps.map(k=>`<div class="li" data-act="editCamp" data-id="${k.id}" style="flex-direction:column;align-items:stretch;gap:6px"><div class="row between"><span class="li-t ell">${esc(k.name)}</span>${cchip(k.client)}</div><div class="meta">${inOpt(k)?'<b>Em otimização</b>':k.nextOpt?'Próxima otimização '+fmtD(k.nextOpt):'Sem ciclo de otimização'} · verba ${brl(k.budget)}</div></div>`).join('')||'<div class="faint">Nenhuma campanha ativa.</div>'}
   </div></section>`:''}
  </div>`;
 }
@@ -1991,7 +1991,9 @@ const PLATS=['Meta Ads','Google Ads','TikTok Ads','LinkedIn Ads','YouTube Ads','
 const daysTo=s=>Math.round((parse(s)-parse(TODAY_ISO))/864e5);
 const inOpt=k=>!['Pausada','Encerrada'].includes(k.status)&&!!k.nextOpt&&k.nextOpt<=TODAY_ISO;
 const optList=()=>S.campaigns.filter(inOpt).sort((a,b)=>a.nextOpt<b.nextOpt?-1:1);
-const nextOptCalc=(start,days,log)=>{const last=(log||[]).length?log[log.length-1].date:start;return last?iso(addDays(parse(last),Math.max(1,Number(days)||7))):''};
+const lastOptOf=k=>k.lastOpt||((k.optLog||[]).slice(-1)[0]||{}).date||'';
+const nextOptCalc=(start,days,last)=>{const b=last||start;return b?iso(addDays(parse(b),Math.max(1,Number(days)||7))):''};
+const structOf=k=>k.structure!=null?k.structure:[k.audience&&'Público: '+k.audience,k.notes].filter(Boolean).join('\n\n');
 function optInfo(k){
  if(!k.nextOpt&&k.status==='Encerrada')return'';
  if(!k.nextOpt)return`<div class="opt-line">${ic('bolt')}<span class="faint">Sem ciclo de otimização. Edite a campanha para definir.</span></div>`;
@@ -2011,17 +2013,16 @@ function vCampanhas(){
   <div class="kpis" style="margin-bottom:16px">
    <div class="kpi t-green"><span class="l"><span class="dot"></span>Ativas</span><span class="n">${act.length}</span></div>
    <div class="kpi"><span class="l">Verba das ativas</span><span class="n" style="font-size:24px">${brl(tot('budget'))}</span></div>
-   <div class="kpi"><span class="l">Investido</span><span class="n" style="font-size:24px">${brl(tot('spent'))}</span></div>
-   <div class="kpi"><span class="l">Leads</span><span class="n">${tot('leads')}</span><span class="s">CPL médio ${tot('leads')?brl(tot('spent')/tot('leads')):'—'}</span></div>
+   <div class="kpi t-amber"><span class="l"><span class="dot"></span>Em otimização</span><span class="n">${nOpt}</span></div>
+   <div class="kpi"><span class="l">Próximos 7 dias</span><span class="n">${S.campaigns.filter(k=>!inOpt(k)&&!['Pausada','Encerrada'].includes(k.status)&&k.nextOpt&&daysTo(k.nextOpt)<=7).length}</span><span class="s">otimizações chegando</span></div>
   </div>
   ${L.length?'':`<div class="empty">${S.campaigns.length?'Todas as campanhas estão em otimização.':'Nenhuma campanha ainda. Clique em Nova campanha.'}</div>`}
-  <div class="cgrid">${L.map(k=>{const posts=S.posts.filter(p=>p.campaign===k.id).length;const nl=(k.optLog||[]).length;return`<button class="box camp" data-act="editCamp" data-id="${k.id}">
+  <div class="cgrid">${L.map(k=>{const posts=S.posts.filter(p=>p.campaign===k.id).length;const nl=(k.optLog||[]).length;const lo=lastOptOf(k);return`<button class="box camp" data-act="editCamp" data-id="${k.id}">
    <div class="row between">${cchip(k.client)}<span class="pill t-${CST[k.status]}">${k.status}</span></div>
-   <div><h2>${esc(k.name)}</h2><div class="meta" style="margin-top:3px">${[k.platform,k.objetivo].filter(Boolean).map(esc).join(' · ')}</div>${k.audience?`<div class="meta" style="margin-top:2px">Público: ${esc(k.audience)}</div>`:''}</div>
-   <div><div class="row between meta" style="margin-bottom:5px"><span>${fmtD(k.start)} → ${fmtD(k.end)}</span><span class="num">${brl(k.spent)} / ${brl(k.budget)}</span></div><div class="bar"><i style="width:${k.budget?Math.min(100,k.spent/k.budget*100):0}%"></i></div></div>
+   <div><h2>${esc(k.name)}</h2><div class="meta" style="margin-top:3px">${[k.platform,k.objetivo].filter(Boolean).map(esc).join(' · ')||'—'}</div></div>
+   <div class="stats"><div class="stat"><div class="v">${fmtD(k.start)}</div><div class="k">Início</div></div><div class="stat"><div class="v">${lo?fmtD(lo):'—'}</div><div class="k">Última otimização</div></div><div class="stat"><div class="v">${brl(k.budget)}</div><div class="k">Verba</div></div></div>
    ${optInfo(k)}
-   <div class="stats"><div class="stat"><div class="v">${k.leads}</div><div class="k">Leads</div></div><div class="stat"><div class="v">${k.leads?brl(k.spent/k.leads):'—'}</div><div class="k">CPL</div></div><div class="stat"><div class="v">${Number(k.reach||0).toLocaleString('pt-BR')}</div><div class="k">Alcance</div></div></div>
-   <div class="meta">${posts} post${posts===1?'':'s'} ligado${posts===1?'':'s'}${nl?` · ${nl} otimizaç${nl===1?'ão':'ões'} feita${nl===1?'':'s'}`:''}</div></button>`}).join('')}</div>`;
+   <div class="meta">${structOf(k)?'Estrutura preenchida':'<span class="faint">Sem estrutura ainda</span>'}${nl?` · ${nl} otimizaç${nl===1?'ão':'ões'}`:''}${posts?` · ${posts} post${posts===1?'':'s'}`:''}</div></button>`}).join('')}</div>`;
 }
 function optHist(k,max){const L=(k.optLog||[]).slice().reverse().slice(0,max||99);return L.length?`<div class="opt-hist">${L.map(h=>`<div class="h"><span class="meta"><b>${fmtD(h.date)}</b>${h.by?' · '+esc(h.by):''}${h.budgetTo!=null&&h.budgetTo!==h.budgetFrom?` · verba ${brl(h.budgetFrom)} → ${brl(h.budgetTo)}`:''}</span>${h.notes?`<p>${esc(h.notes)}</p>`:''}</div>`).join('')}</div>`:''}
 function vOtimizacao(){
@@ -2029,9 +2030,9 @@ function vOtimizacao(){
  return`<div class="page-head"><div><h1>Em otimização</h1><div class="sub">Campanhas que chegaram na data de otimização. Anote o que mudou e finalize: ela volta para Campanhas com a próxima data já marcada.</div></div></div>
  ${L.length?`<div class="opt-grid">${L.map(k=>{const late=-daysTo(k.nextOpt);return`<div class="box opt-card">
   <div class="row between">${cchip(k.client)}<span class="pill t-${late>0?'red':'amber'}">${late>0?`Atrasada ${late} dia${late>1?'s':''}`:'Otimizar hoje'}</span></div>
-  <div><h2 style="margin:0">${esc(k.name)}</h2><div class="meta" style="margin-top:3px">${[k.platform,k.objetivo].filter(Boolean).map(esc).join(' · ')||'—'}</div>${k.audience?`<div class="meta" style="margin-top:2px">Público: ${esc(k.audience)}</div>`:''}</div>
-  <div class="meta">Prevista para ${fmtD(k.nextOpt)} · ciclo de ${k.optDays} dias · ${brl(k.spent)} de ${brl(k.budget)} · ${k.leads} leads${k.leads?' · CPL '+brl(k.spent/k.leads):''}</div>
-  ${k.notes?`<div class="meta" style="white-space:pre-wrap">${esc(k.notes)}</div>`:''}
+  <div><h2 style="margin:0">${esc(k.name)}</h2><div class="meta" style="margin-top:3px">${[k.platform,k.objetivo].filter(Boolean).map(esc).join(' · ')||'—'}</div></div>
+  <div class="meta">Prevista para ${fmtD(k.nextOpt)} · última em ${lastOptOf(k)?fmtD(lastOptOf(k)):'—'} · ciclo de ${k.optDays} dias · verba ${brl(k.budget)}</div>
+  <div class="field"><label for="os-${k.id}">Estrutura da campanha</label><textarea class="in" id="os-${k.id}" data-inp="structEdit" data-id="${k.id}" placeholder="Públicos, conjuntos, criativos…">${esc(structOf(k))}</textarea></div>
   <div class="field"><label for="on-${k.id}">O que foi alterado nesta otimização</label><textarea class="in" id="on-${k.id}" data-inp="optDraft" data-id="${k.id}" placeholder="Ex.: troquei o público, pausei o criativo 2, subi a verba…">${esc(k.optDraft||'')}</textarea></div>
   <div class="form-grid"><div class="field"><label for="ob-${k.id}">Verba (R$)</label><input class="in" id="ob-${k.id}" type="number" min="0" value="${esc(k.budget)}"></div><div class="field"><label for="od-${k.id}">Próximo ciclo (dias)</label><input class="in" id="od-${k.id}" type="number" min="1" value="${esc(k.optDays)}"></div></div>
   <div class="row between wrap" style="gap:8px"><button class="btn ghost sm" data-act="editCamp" data-id="${k.id}">Ver campanha</button><button class="btn pri" data-act="finishOpt" data-id="${k.id}">${ic('check')}Finalizar otimização</button></div>
@@ -2402,7 +2403,7 @@ function createPost(){
 /* ---------- formulários (campanha e cliente) ---------- */
 function campForm(id){
  if(!id&&!needClient())return;
- const k=Object.assign({platform:'Meta Ads',audience:'',notes:'',optDays:7},S.campaigns.find(x=>x.id===id)||{id:'',client:S.clients[0].id,name:'',objetivo:'',start:TODAY_ISO,end:iso(addDays(TODAY,30)),budget:1000,spent:0,leads:0,reach:0,status:'Planejada'});
+ const k=Object.assign({platform:'Meta Ads',optDays:7},S.campaigns.find(x=>x.id===id)||{id:'',client:S.clients[0].id,name:'',objetivo:'',start:TODAY_ISO,budget:1000,status:'Planejada'});
  const f=(lab,key,type='text',extra='')=>`<div class="field"><label for="cf-${key}">${lab}</label><input class="in" id="cf-${key}" type="${type}" value="${esc(k[key])}" ${extra}></div>`;
  const m=document.getElementById('modal');
  m.innerHTML=`<div class="backdrop" data-act="closeModal"></div><div class="sheet narrow" role="dialog" aria-modal="true" aria-label="Campanha">
@@ -2412,12 +2413,12 @@ function campForm(id){
    <div class="field"><label for="cf-client">Cliente</label><select class="in" id="cf-client">${S.clients.map(c=>opt(c.id,c.name,k.client)).join('')}</select></div>
    ${f('Objetivo','objetivo')}
    <div class="field"><label for="cf-platform">Plataforma</label><select class="in" id="cf-platform">${[...new Set([...PLATS,k.platform].filter(Boolean))].map(x=>opt(x,x,k.platform)).join('')}</select></div>
-   ${f('Tipo de público','audience','text','placeholder="Ex.: mulheres 25–45, raio de 10 km, interesse em estética"')}
    <div class="field"><label for="cf-status">Status</label><select class="in" id="cf-status">${Object.keys(CST).map(s=>opt(s,s,k.status)).join('')}</select></div>
-   ${f('Início','start','date')}${f('Fim','end','date')}${f('Verba (R$)','budget','number','min="0"')}${f('Investido (R$)','spent','number','min="0"')}${f('Leads','leads','number','min="0"')}${f('Alcance','reach','number','min="0"')}
-   <div class="field"><label for="cf-optDays">Otimizar a cada (dias)</label><input class="in" id="cf-optDays" type="number" min="1" value="${esc(k.optDays)}"><div class="row wrap" style="gap:6px;margin-top:6px">${[7,10,14,21,30].map(n=>`<button type="button" class="chip" data-act="optPreset" data-v="${n}">${n} dias</button>`).join('')}</div></div>
-   <div class="field"><label>Próxima otimização</label><div class="meta" style="padding-top:8px">${k.nextOpt?`${fmtD(k.nextOpt)} (recalculada ao salvar: ${(k.optLog||[]).length?'última otimização':'início'} + ciclo)`:'Calculada ao salvar: início + ciclo'}</div></div>
-   <div class="field full"><label for="cf-notes">Outras informações</label><textarea class="in" id="cf-notes" style="min-height:90px" placeholder="Criativos, segmentação, link da conta, observações…">${esc(k.notes)}</textarea></div>
+   ${f('Data de início','start','date','data-inp="campCalc"')}${f('Verba (R$)','budget','number','min="0"')}
+   <div class="field"><label for="cf-optDays">Otimizar a cada (dias)</label><input class="in" id="cf-optDays" type="number" min="1" value="${esc(k.optDays)}" data-inp="campCalc"><div class="row wrap" style="gap:6px;margin-top:6px">${[7,10,14,21,30].map(n=>`<button type="button" class="chip" data-act="optPreset" data-v="${n}">${n} dias</button>`).join('')}</div></div>
+   <div class="field"><label for="cf-lastOpt">Data da última otimização</label><input class="in" id="cf-lastOpt" type="date" value="${esc(lastOptOf(k))}" data-inp="campCalc"><div class="meta" style="margin-top:6px">Vazio se ainda não otimizou.</div></div>
+   <div class="field"><label>Próxima otimização</label><div class="in" id="cf-next" style="display:flex;align-items:center;background:var(--hover)">${k.nextOpt?fmtD(k.nextOpt):'—'}</div><div class="meta" style="margin-top:6px">Última otimização (ou início) + ciclo.</div></div>
+   <div class="field full"><label for="cf-structure">Estrutura da campanha</label><textarea class="in" id="cf-structure" style="min-height:180px" placeholder="Ex.:&#10;Conjunto 1 — Mulheres 25–45, raio 10 km, interesse em estética&#10;  · Criativo A (vídeo)&#10;  · Criativo B (carrossel)&#10;Conjunto 2 — Público semelhante 1%…">${esc(structOf(k))}</textarea></div>
   </div>${(k.optLog||[]).length?`<div style="margin-top:18px"><div class="row between"><b>Histórico de otimizações</b><span class="faint">${k.optLog.length}</span></div>${optHist(k)}</div>`:''}${id&&!inOpt(k)&&!['Pausada','Encerrada'].includes(k.status)?`<div style="margin-top:14px"><button type="button" class="btn ghost sm" data-act="startOpt" data-id="${id}">${ic('bolt')}Otimizar agora</button></div>`:''}${id?(()=>{const P=S.posts.filter(p=>p.campaign===id).sort(sortDate);return`<div style="margin-top:18px"><div class="row between" style="margin-bottom:10px"><b>Criativos desta campanha</b><span class="faint">${P.length}</span></div>${P.length?`<div class="cr-grid">${P.map(p=>`<button class="cr-item" data-act="open" data-id="${p.id}">${media(p,'sm')}<b class="ell">${esc(p.title)}</b><span class="row wrap">${ftag(p.format)}${pill(p)}</span></button>`).join('')}</div>`:'<div class="empty">Nenhuma tarefa ligada ainda. Abra uma tarefa e escolha esta campanha no campo Campanha.</div>'}</div>`})():''}</div>
   <div class="sheet-f">${id?`<button class="btn danger" data-act="delCamp" data-id="${id}">Excluir</button>`:''}<span class="grow"></span><button class="btn ghost" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="saveCamp" data-id="${id||''}">Salvar</button></div></div>`;
  m.hidden=false;
@@ -2589,18 +2590,18 @@ const A={
  delPost:el=>{if(!el.classList.contains('armed')){el.classList.add('armed');el.textContent='Clique de novo para excluir';setTimeout(()=>{if(el.isConnected){el.classList.remove('armed');el.textContent='Excluir'}},3000);return}
   S.posts=S.posts.filter(x=>x.id!==ui.modal);save();toast('Conteúdo excluído.');closeModal()},
  editCamp:el=>campForm(el.dataset.id),
- saveCamp:el=>{const id=el.dataset.id;const d={client:val('cf-client'),name:val('cf-name').trim()||'Campanha sem nome',objetivo:val('cf-objetivo'),status:val('cf-status'),start:val('cf-start'),end:val('cf-end'),budget:Number(val('cf-budget'))||0,spent:Number(val('cf-spent'))||0,leads:Number(val('cf-leads'))||0,reach:Number(val('cf-reach'))||0,platform:val('cf-platform'),audience:val('cf-audience').trim(),notes:val('cf-notes').trim(),optDays:Math.max(1,Math.round(Number(val('cf-optDays'))||7))};
-  const old=id&&S.campaigns.find(k=>k.id===id);const log=(old&&old.optLog)||[];
-  if(!old||old.start!==d.start||old.optDays!==d.optDays||!old.nextOpt)d.nextOpt=nextOptCalc(d.start,d.optDays,log);
+ saveCamp:el=>{const id=el.dataset.id;const d={client:val('cf-client'),name:val('cf-name').trim()||'Campanha sem nome',objetivo:val('cf-objetivo'),status:val('cf-status'),start:val('cf-start'),budget:Number(val('cf-budget'))||0,platform:val('cf-platform'),structure:val('cf-structure'),lastOpt:val('cf-lastOpt'),optDays:Math.max(1,Math.round(Number(val('cf-optDays'))||7))};
+  const old=id&&S.campaigns.find(k=>k.id===id);
+  if(!old||old.start!==d.start||old.optDays!==d.optDays||lastOptOf(old)!==d.lastOpt||!old.nextOpt)d.nextOpt=nextOptCalc(d.start,d.optDays,d.lastOpt);
   if(old)Object.assign(old,d);else S.campaigns.push({id:uid('k'),optLog:[],...d});save();toast(inOpt(old||d)?'Campanha salva. Já está na data: foi para Em otimização.':`Campanha salva. Próxima otimização: ${fmtD(d.nextOpt||old.nextOpt)}.`);closeModal()},
- optPreset:el=>{document.getElementById('cf-optDays').value=el.dataset.v},
+ optPreset:el=>{const i=document.getElementById('cf-optDays');i.value=el.dataset.v;I.campCalc(i)},
  startOpt:el=>{const k=S.campaigns.find(x=>x.id===el.dataset.id);if(!k)return;k.nextOpt=TODAY_ISO;if(!k.optDays)k.optDays=7;save();closeModal();go('otimizacao')},
  finishOpt:el=>{const k=S.campaigns.find(x=>x.id===el.dataset.id);if(!k)return;
   const notes=(document.getElementById('on-'+k.id).value||'').trim();
   const b=Number(document.getElementById('ob-'+k.id).value);const days=Math.max(1,Math.round(Number(document.getElementById('od-'+k.id).value)||k.optDays||7));
   const from=Number(k.budget)||0,to=isNaN(b)?from:b;
   k.optLog=k.optLog||[];k.optLog.push({date:TODAY_ISO,due:k.nextOpt,notes,by:myName(),budgetFrom:from,budgetTo:to});
-  k.budget=to;k.optDays=days;k.nextOpt=iso(addDays(TODAY,days));k.optDraft='';
+  k.budget=to;k.optDays=days;k.lastOpt=TODAY_ISO;k.nextOpt=iso(addDays(TODAY,days));k.optDraft='';
   save();toast(`Otimização finalizada. Próxima em ${fmtD(k.nextOpt)} (${days} dias).`);render()},
  delCamp:el=>{if(!el.classList.contains('armed')){el.classList.add('armed');el.textContent='Clique de novo para excluir';return}
   S.campaigns=S.campaigns.filter(k=>k.id!==el.dataset.id);S.posts.forEach(p=>{if(p.campaign===el.dataset.id)p.campaign=''});save();closeModal()},
@@ -2676,6 +2677,8 @@ const I={
  accent:el=>{S.settings.accent=el.value;save();applyTheme();const h=document.getElementById('accentHex');if(h)h.value=el.value},
  teamName:el=>{const u=S.team.find(x=>x.id===el.dataset.id);u.name=el.value||'Sem nome';save();applyTheme()},
  teamEmail:el=>{const u=S.team.find(x=>x.id===el.dataset.id);u.email=el.value.trim();save()},
+ campCalc:()=>{const n=nextOptCalc(val('cf-start'),val('cf-optDays'),val('cf-lastOpt'));const e=document.getElementById('cf-next');if(e)e.textContent=n?fmtD(n):'—'},
+ structEdit:el=>{const k=S.campaigns.find(x=>x.id===el.dataset.id);if(!k)return;k.structure=el.value;clearTimeout(I._se);I._se=setTimeout(save,600)},
  optDraft:el=>{const k=S.campaigns.find(x=>x.id===el.dataset.id);if(!k)return;k.optDraft=el.value;clearTimeout(I._od);I._od=setTimeout(save,600)}
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=A[el.dataset.act];if(f){if(el.dataset.act!=='stop')e.preventDefault();f(el,e)}});
