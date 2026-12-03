@@ -2491,7 +2491,8 @@ function newPost(date){if(!needClient())return;
  m.hidden=false;document.body.classList.add('modal-open');setTimeout(()=>{const t=document.getElementById('np-title');if(t)t.focus()},40);
 }
 const sentCase=t=>{const l=t.toLocaleLowerCase('pt-BR');return /^\p{L}/u.test(l)?l[0].toLocaleUpperCase('pt-BR')+l.slice(1):l};
-const fixTitle=t=>{t=(t||'').trim().replace(/\s+/g,' ');const m=t.match(/^(\[[^\]]*\]\s*)(.*)$/);return m?m[1].trimEnd()+' '+sentCase(m[2]):sentCase(t)};
+const fixTitle=t=>{t=(t||'').trim().replace(/\s+/g,' ');const m=t.match(/^(\[[^\]]*\]\s*)(.*)$/);return m?m[1].trimEnd()+' '+sentCase(m[2].replace(/^[-–—:|·]+\s*/,'')):sentCase(t)};
+function migrateTitles(){let n=0;S.posts.forEach(p=>{let t=p.title||'';if(!t.trim())return;if(!t.trim().startsWith('[')&&S.clients.find(c=>c.id===p.client))t=`[${cl(p.client).name}] ${t}`;const nt=fixTitle(t);if(nt!==p.title){if(p.titleBak===undefined)p.titleBak=p.title;p.title=nt;n++}});return n}
 const withClient=(title,cid,force)=>{const t=title.trim();return fixTitle(!force&&t.startsWith('[')?t:`[${cl(cid).name}] ${t}`)};
 function npChecked(){return[...document.querySelectorAll('#np-many input[type=checkbox]:checked')].map(x=>x.value)}
 function npSync(){const multi=document.getElementById('np-multi').checked;document.getElementById('np-one').hidden=multi;document.getElementById('np-many').hidden=!multi;const n=npChecked().length;const b=document.querySelector('#np-ok span');if(b)b.textContent=multi?`Criar ${n} tarefa${n===1?'':'s'}`:'Criar tarefa'}
@@ -2876,6 +2877,7 @@ async function enter(session){
  realId=me.id;ui.as=me.id;if(!S.clients.find(c=>c.id===ui.portalClient)&&S.clients[0])ui.portalClient=S.clients[0].id;
  snapshot();
  if(isAdmin(me)&&!S.rules.length&&!S.settings.rulesSeeded){S.rules=DEFAULT_RULES();S.settings.rulesSeeded=true;save()}
+ if(isAdmin(me)&&!S.settings.titleMig1){const n=migrateTitles();S.settings.titleMig1=true;save();if(n)setTimeout(()=>toast(`${n} títulos de tarefas organizados.`),1200)}
  if(isAdmin(me)&&!S.settings.adsRuleMig){const r=S.rules.find(x=>x.when&&x.when.stage==='copy'&&(x.when.formats||[]).includes('carrossel'));if(r&&!r.when.formats.includes('anuncio'))r.when.formats.push('anuncio');S.settings.adsRuleMig=true;save()}
  if(isAdmin(me)&&S.settings.metricsOwner===undefined){const g=S.team.find(u=>/grazi/i.test(u.name));S.settings.metricsOwner=g?g.id:'';save()}
  S.posts.forEach(p=>applyRules(p,true));ensureCodes();
