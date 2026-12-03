@@ -224,6 +224,7 @@ select.in,.sel{width:auto;border:1px solid var(--line);background:var(--surface)
 .ev.tev .tev-t svg{width:12px;height:12px;flex:none;color:var(--muted)}
 .ev.tev.done{opacity:.55}.ev.tev.done .tev-t span{text-decoration:line-through}
 .legend .tev-l{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--surface-2);border-left:3px solid var(--fg)}
+.ev.tev.grav{--tb:rgba(229,72,77,.13);--tf:#E5484D}.ev.tev.grav .tev-t{font-weight:650}.ev.tev.grav .tev-t svg{color:#E5484D}.legend .tev-l.grav{background:rgba(229,72,77,.13);border-left-color:#E5484D}
 .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)}
 .legend span{display:inline-flex;gap:6px;align-items:center}
 
@@ -320,7 +321,16 @@ textarea.in{min-height:250px;resize:vertical;line-height:1.6}
 .stat .v{font-weight:650;font-variant-numeric:tabular-nums;font-size:15px}
 .stat .k{font-size:11.5px;color:var(--faint)}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
-.client{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.client{padding:16px 18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.cli-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.cli-head{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.cli-head .grow{min-width:0}.cli-head h2{margin:0;font-size:15px}.cli-head .meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cli-head .icon-btn{flex:none;margin:-4px -6px 0 0}
+.client .stats .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cli-sw{margin-top:auto;gap:10px}.cli-sw .muted{font-size:13px}
+.cli-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cli-btns .btn{min-width:0;justify-content:center;padding:6px 4px;gap:5px;overflow:hidden;white-space:nowrap}
+.cli-btns .btn .i{flex:none}
 .agz{display:flex;flex-direction:column;gap:20px}
 .agz .box-h{padding:20px 24px 4px}.agz .box-h h2{font-size:16px}.agz .box-b{padding:14px 24px 24px}
 .agz-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 28px;align-items:center;padding:24px}
@@ -587,15 +597,22 @@ select.csel option{background:var(--surface);color:var(--fg);font-weight:500}
 .np-ck input{width:16px;height:16px;accent-color:var(--accent);flex:none}
 .np-ck .sdot{width:8px;height:8px;border-radius:99px;flex:none}
 .linkbtn{border:0;background:none;padding:0;font:inherit;font-size:12.5px;color:var(--accent-ink);cursor:pointer;font-weight:600}
-.news-wrap{position:fixed;inset:0;z-index:9999;background:rgba(10,10,14,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px}
-.news-card{background:var(--surface);color:var(--fg);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35);width:min(560px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden}
-.news-h{padding:22px 24px 8px}.news-h h2{margin:8px 0 4px;font-size:21px}.news-h p{margin:0;color:var(--muted);font-size:13.5px}
-.news-badge{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent-ink);background:var(--accent-soft);padding:3px 9px;border-radius:99px}
-.news-l{padding:10px 24px;overflow:auto;display:flex;flex-direction:column;gap:14px}
-.news-i{display:flex;gap:12px;align-items:flex-start}.news-i b{font-size:14px}.news-i p{margin:3px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
-.news-ic{flex:none;width:34px;height:34px;border-radius:10px;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center}.news-ic .i{width:17px;height:17px}
-.news-f{padding:14px 24px 20px;display:flex;justify-content:flex-end;border-top:1px solid var(--line)}
-.news-f .btn{min-width:130px;justify-content:center}.news-f .btn:disabled{opacity:.55;cursor:not-allowed}
+.news-wrap{position:fixed;inset:0;z-index:9999;background:rgba(10,10,14,.6);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;animation:nfade .2s ease}
+.news-card{background:var(--surface);color:var(--fg);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.4);width:min(600px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden;animation:npop .28s cubic-bezier(.2,.9,.3,1.2)}
+.news-hero{position:relative;padding:26px 26px 22px;color:#fff;background:radial-gradient(120% 140% at 0% 0%,#5FE88A55 0,transparent 45%),radial-gradient(120% 140% at 100% 0%,#F6B23A66 0,transparent 50%),linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#8B5CF6));overflow:hidden}
+.news-hero h2{margin:10px 0 4px;font-size:23px;letter-spacing:-.01em}.news-hero p{margin:0;opacity:.88;font-size:13.5px}
+.news-spark{position:absolute;right:18px;top:16px;width:64px;height:64px;border-radius:20px;background:rgba(255,255,255,.16);display:grid;place-items:center;transform:rotate(8deg)}
+.news-spark .i{width:32px;height:32px;stroke:#fff}
+.news-badge{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#fff;background:rgba(255,255,255,.2);padding:4px 10px;border-radius:99px}
+.news-l{padding:16px 18px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.news-i{display:flex;gap:14px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--nc) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--nc) 22%,var(--line));animation:nslide .35s ease both}
+.news-i b{font-size:14.5px}.news-i p{margin:3px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+.news-ic{flex:none;width:44px;height:44px;border-radius:13px;background:linear-gradient(140deg,var(--nc),color-mix(in srgb,var(--nc) 65%,#000));color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px color-mix(in srgb,var(--nc) 35%,transparent)}
+.news-ic .i{width:22px;height:22px;stroke:#fff}
+.news-f{padding:14px 20px 18px;display:flex;justify-content:flex-end;border-top:1px solid var(--line)}
+.news-f .btn{min-width:140px;justify-content:center;padding:9px 16px}.news-f .btn:disabled{opacity:.55;cursor:not-allowed}
+@keyframes nfade{from{opacity:0}}@keyframes npop{from{opacity:0;transform:scale(.94) translateY(10px)}}@keyframes nslide{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.news-wrap,.news-card,.news-i{animation:none}}
 .crv-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
 .crv-tab{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;font-weight:550;cursor:pointer}
 .crv-tab b{font-variant-numeric:tabular-nums;color:var(--fg);font-weight:650}
@@ -1872,14 +1889,15 @@ function card(p){
 }
 
 /* ---------- CALENDÁRIO ---------- */
-const teamTodos=di=>(S.todos||[]).filter(t=>t.due===di&&(t.shared||[]).length);
+const teamTodos=di=>(S.todos||[]).filter(t=>t.due===di&&((t.shared||[]).length||t.grav)).sort((a,b)=>(b.grav?1:0)-(a.grav?1:0)||String(a.time||'').localeCompare(String(b.time||'')));
 const todoEv=t=>{const ppl=[t.owner,...(t.shared||[])].filter((x,i,a)=>a.indexOf(x)===i);const names=ppl.map(x=>user(x).name.split(' ')[0]);
+ if(t.grav){const nm=String(t.title).replace(/^Gravação com /,'').replace(/ · \d\d\/\d\d às \d\d:\d\d$/,'');return`<button class="ev tev grav${t.done?' done':''}" data-act="todoOpen" data-id="${t.id}" title="${esc(t.title)}"><span class="tev-t">${ic('play')}<span class="ell">${esc(t.time?t.time+' ':'')}Gravação</span></span><small class="ell">${esc(nm)}</small></button>`}
  return`<button class="ev tev${t.done?' done':''}" data-act="todoOpen" data-id="${t.id}" title="${esc(t.title+' · '+names.join(', '))}"><span class="tev-t">${ic('users')}<span class="ell">${esc(t.title)}</span></span><small>${esc(names.length>2?names.slice(0,2).join(', ')+' +'+(names.length-2):names.join(' e '))}</small></button>`};
 function vCalendario(){
  const m=ui.calMonth,y=m.getFullYear(),mo=m.getMonth();
  const inMonth=S.posts.filter(p=>p.format!=='anuncio'&&p.date&&p.date.slice(0,7)===`${y}-${pad(mo+1)}`&&(ui.calClient==='all'||p.client===ui.calClient));
  const counts=Object.keys(PH).map(k=>[k,inMonth.filter(p=>phase(p)===k).length]);
- const head=`<div class="page-head"><div><h1>Calendário</h1><div class="sub">Datas de postagem e tarefas em equipe (visíveis para todos). Arraste um post para outro dia para mudar a data.</div></div>
+ const head=`<div class="page-head"><div><h1>Calendário</h1><div class="sub">Datas de postagem, gravações e tarefas em equipe (visíveis para todos). Arraste um post para outro dia para mudar a data.</div></div>
   <div class="actions"><button class="btn pri" data-act="newPost">${ic('plus')}Novo conteúdo</button></div></div>
   <div class="cal-head">
    <div class="row wrap" style="gap:10px">
@@ -1904,7 +1922,7 @@ function vCalendario(){
   </div>`;
  }
  return head+`<div class="cal-wrap"><div class="cal">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(d=>`<div class="dow">${d}</div>`).join('')}${cells}</div></div>
-  <div class="legend">${Object.values(PH).map(v=>`<span class="t-${v[1]}"><span class="dot"></span>${v[0]}</span>`).join('')}<span><span class="hol saude" style="padding:0 6px">Data da saúde</span></span><span><span class="tev-l"></span>Tarefa em equipe</span></div>`+agendaHtml(inMonth,'open');
+  <div class="legend">${Object.values(PH).map(v=>`<span class="t-${v[1]}"><span class="dot"></span>${v[0]}</span>`).join('')}<span><span class="hol saude" style="padding:0 6px">Data da saúde</span></span><span><span class="tev-l"></span>Tarefa em equipe</span><span><span class="tev-l grav"></span>Gravação</span></div>`+agendaHtml(inMonth,'open');
 }
 function feedView(){
  if(ui.calClient==='all')return`<div class="empty">Escolha um cliente para ver a prévia do feed dele.</div>`;
@@ -2144,11 +2162,11 @@ function vClientes(){
  const ym=ymOf(TODAY);
  return`<div class="page-head"><div><h1>Clientes</h1><div class="sub">${S.clients.filter(c=>cstat(c)[0]==='ativo').length} clientes ativos · ${brl(S.clients.filter(c=>!['pausado','encerrado'].includes(cstat(c)[0])).reduce((a,c)=>a+Number(c.fee||0),0))} em mensalidades</div></div>
   <div class="actions"><button class="btn pri" data-act="editClient">${ic('plus')}Novo cliente</button></div></div>
-  <div class="cgrid">${S.clients.map(c=>{const P=S.posts.filter(p=>p.client===c.id);const prod=P.filter(p=>phase(p)==='producao').length,ap=P.filter(p=>phase(p)==='aprovacao').length,po=P.filter(p=>phase(p)==='postado'&&p.date.slice(0,7)===ym).length;
-  return`<article class="box client"><div class="row" style="gap:12px">${cavH(c)}<div class="grow"><h2 class="ell">${esc(c.name)}</h2><div class="meta">${esc(c.area)} · ${brl(c.fee)}/mês</div><div class="row wrap" style="gap:6px;margin-top:6px"><span class="pill t-${cstat(c)[2]}">${cstat(c)[1]}</span>${c.product?`<span class="tag prod-tag">${esc(c.product)}</span>`:''}</div>${CLOUD&&c.slug?`<div class="meta ell" style="margin-top:4px">${ic('link')} /conteudos/${esc(c.slug)}${c.portalPin?' · com senha':''}</div>`:''}</div><button class="icon-btn" data-act="editClient" data-id="${c.id}" aria-label="Editar cliente">${ic('sliders')}</button></div>
-   <div class="stats"><div class="stat"><div class="v">${prod}</div><div class="k">Em produção</div></div><div class="stat"><div class="v">${ap}</div><div class="k">Aguardando</div></div><div class="stat"><div class="v">${po}</div><div class="k">Postados no mês</div></div></div>
-   <div class="row between"><span class="muted">Aprova a copy antes da arte</span><button class="sw ${c.approvesCopy?'on':''}" data-act="toggleCopy" data-id="${c.id}" role="switch" aria-checked="${c.approvesCopy}" aria-label="Aprova a copy"></button></div>
-   <div class="row"><button class="btn sm" data-act="clientCal" data-id="${c.id}">${ic('cal')}Calendário</button><button class="btn sm" data-act="clientPortal" data-id="${c.id}">${ic('check')}Portal</button><button class="btn sm" data-act="clientBoard" data-id="${c.id}">${ic('board')}Produção</button></div>
+  <div class="cli-grid">${S.clients.map(c=>{const P=S.posts.filter(p=>p.client===c.id);const prod=P.filter(p=>phase(p)==='producao').length,ap=P.filter(p=>phase(p)==='aprovacao').length,po=P.filter(p=>phase(p)==='postado'&&p.date.slice(0,7)===ym).length;
+  return`<article class="box client"><div class="cli-head">${cavH(c)}<div class="grow"><h2 class="ell" title="${esc(c.name)}">${esc(c.name)}</h2><div class="meta" title="${esc([c.area,brl(c.fee)+'/mês'].filter(Boolean).join(' · '))}">${[c.area?esc(c.area):'',brl(c.fee)+'/mês'].filter(Boolean).join(' · ')}</div><div class="row wrap" style="gap:6px;margin-top:6px"><span class="pill t-${cstat(c)[2]}">${cstat(c)[1]}</span>${c.product?`<span class="tag prod-tag">${esc(c.product)}</span>`:''}</div>${CLOUD&&c.slug?`<div class="meta ell" style="margin-top:4px">${ic('link')} /conteudos/${esc(c.slug)}${c.portalPin?' · com senha':''}</div>`:''}</div><button class="icon-btn" data-act="editClient" data-id="${c.id}" aria-label="Editar cliente">${ic('sliders')}</button></div>
+   <div class="stats"><div class="stat"><div class="v">${prod}</div><div class="k">Em produção</div></div><div class="stat"><div class="v">${ap}</div><div class="k">Aguardando</div></div><div class="stat"><div class="v">${po}</div><div class="k" title="Postados no mês">Postados no mês</div></div></div>
+   <div class="row between cli-sw"><span class="muted">Aprova a copy antes da arte</span><button class="sw ${c.approvesCopy?'on':''}" data-act="toggleCopy" data-id="${c.id}" role="switch" aria-checked="${c.approvesCopy}" aria-label="Aprova a copy"></button></div>
+   <div class="cli-btns"><button class="btn sm" data-act="clientCal" data-id="${c.id}">${ic('cal')}Calendário</button><button class="btn sm" data-act="clientPortal" data-id="${c.id}">${ic('check')}Portal</button><button class="btn sm" data-act="clientBoard" data-id="${c.id}">${ic('board')}Produção</button></div>
   </article>`}).join('')}</div>`;
 }
 
@@ -2936,13 +2954,11 @@ async function clientBoot(){
  }catch(e){showAuth('erro',String(e.message||e))}};
  sc.onerror=()=>showAuth('erro');document.head.appendChild(sc)}
 /* ---------- novidades: aparece uma vez por versão ---------- */
-const NEWS={id:'2026-12-03',title:'Novidades no Baseus',items:[
- {perm:'campanhas',icon:'bolt',t:'Ciclo de otimização nas campanhas',d:'Cada campanha tem data de início, “otimizar a cada X dias”, data da última otimização e um quadro para a estrutura (públicos, conjuntos, criativos). A próxima otimização é calculada sozinha.'},
- {perm:'campanhas',icon:'mega',t:'Nova aba “Em otimização”',d:'Quando chega a data, a campanha vai sozinha para essa aba. Anote o que mudou e clique em Finalizar otimização: ela volta para Campanhas com a próxima data marcada e fica no histórico.'},
- {perm:'campanhas',icon:'users',t:'Campanhas separadas por cliente',d:'Em Campanhas e Em otimização, as campanhas aparecem agrupadas por cliente, com um filtro para ver só um cliente.'},
- {perm:'anuncios',icon:'target',t:'Tela de Anúncios renovada',d:'Criativos em formato de galeria, agrupados por cliente e campanha, com filtros rápidos por status (Pronto para subir, No ar, Pausados…).'},
- {perm:null,icon:'users',t:'Tarefa para vários clientes de uma vez',d:'Em Nova tarefa, marque “Criar para vários clientes” e escolha quem entra. Ideal para datas como Natal: cria uma tarefa para cada cliente.'},
- {perm:null,icon:'list',t:'Títulos organizados automaticamente',d:'O nome do cliente entra no começo do título, assim: [Dra. Fulana] Reel 9 – …, e o texto fica com a primeira letra maiúscula e o resto minúsculo, mesmo se for digitado tudo em maiúsculas.'}
+const NEWS={id:'2026-12-03b',title:'Novidades no Baseus',sub:'Ajustes no visual para deixar o dia a dia mais leve.',items:[
+ {perm:null,icon:'moon',c:'#8B5CF6',t:'Modo escuro mais suave',d:'Saiu o preto pesado e entrou um cinza-grafite com cores em tons pastel. Mais confortável para trabalhar à noite.'},
+ {perm:null,icon:'list',c:'#2F7FD8',t:'Menu lateral reorganizado',d:'Em Gestão ficam Agenda e Leads. Cofre de senhas, Automações, Financeiro, Clientes e Equipe estão em “Administração”, que abre e fecha com um clique.'},
+ {perm:'clientes',icon:'users',c:'#16A34A',t:'Tela de Clientes arrumada',d:'Cards alinhados, com os botões Calendário, Portal e Produção sempre dentro do card.'},
+ {perm:null,icon:'sun',c:'#E0A100',t:'Seletor de tema corrigido',d:'Os botões Auto, Claro e Escuro agora cabem certinho na barra lateral.'}
 ]};
 function showNews(){
  if(ui.clientMode||document.getElementById('news'))return;
@@ -2950,8 +2966,8 @@ function showNews(){
  if(seen===NEWS.id)return;
  const L=NEWS.items.filter(x=>!x.perm||can(x.perm));if(!L.length)return;
  const d=document.createElement('div');d.id='news';d.className='news-wrap';
- d.innerHTML=`<div class="news-card" role="dialog" aria-modal="true" aria-labelledby="newsT"><div class="news-h"><span class="news-badge">Atualização</span><h2 id="newsT">${esc(NEWS.title)}</h2><p>Leia rapidinho o que mudou no app.</p></div>
-  <div class="news-l">${L.map(x=>`<div class="news-i"><span class="news-ic">${ic(x.icon)}</span><div><b>${esc(x.t)}</b><p>${esc(x.d)}</p></div></div>`).join('')}</div>
+ d.innerHTML=`<div class="news-card" role="dialog" aria-modal="true" aria-labelledby="newsT"><div class="news-hero"><div class="news-spark">${ic('star')}</div><span class="news-badge">Atualização · ${L.length} novidade${L.length>1?'s':''}</span><h2 id="newsT">${esc(NEWS.title)}</h2><p>${esc(NEWS.sub||'Leia rapidinho o que mudou no app.')}</p></div>
+  <div class="news-l">${L.map((x,i)=>`<div class="news-i" style="--nc:${x.c||'var(--accent)'};animation-delay:${.08*i+.1}s"><span class="news-ic">${ic(x.icon)}</span><div><b>${esc(x.t)}</b><p>${esc(x.d)}</p></div></div>`).join('')}</div>
   <div class="news-f"><button class="btn pri" id="newsOk" disabled>Aguarde 3s…</button></div></div>`;
  document.body.appendChild(d);
  let n=3;const b=d.querySelector('#newsOk');const t=setInterval(()=>{n--;if(n>0){b.textContent=`Aguarde ${n}s…`;return}clearInterval(t);b.disabled=false;b.textContent='Entendi';b.focus()},1000);

@@ -155,6 +155,7 @@ async function call(body){
 async function load(keepDay){
   try{D=await call({action:'slots'})}catch(e){D={error:'Sem conexão. Confira a internet e tente de novo.'}}
   if(D.on){
+    if(GV)D.meet=false;
     if(D.title)document.title=D.title+' · Stage';
     const chips=[`<span class="chip">${IC.clock}${D.dur} min</span>`];
     if(D.meet)chips.push(`<span class="chip">${IC.video}Google Meet</span>`);
@@ -210,33 +211,34 @@ function renderForm(err){
     <button class="back" id="back">${IC.back}Trocar horário</button>
     <div class="sum"><div class="mono">${T.sua}</div><div class="big">${fL(d)}<br><em>${fT.format(d)}</em> às ${fT.format(end)}</div><div class="sub">${esc(D.title)} · ${D.dur} min${D.meet?' · Google Meet':''}</div>${D.place?`<div class="sub">${esc(D.place)}</div>`:''}${otherTZ(d)?`<div class="sub">No seu fuso (${esc(tzName())}) · ${msTime(d)} em Mato Grosso do Sul</div>`:''}</div>
     <form id="f" novalidate>
-      <div class="step" style="margin:0 0 -6px"><h2>Seus dados</h2></div>
+      <div class="step" style="margin:0 0 -6px"><h2>${GV?'Seu nome':'Seus dados'}</h2></div>
       ${err?`<div class="err" role="alert">${esc(err)}</div>`:''}
-      <div><label for="nm">Nome</label><input class="in" id="nm" autocomplete="name" required value="${esc(saved.name||'')}" placeholder="Dra. Ana Souza"></div>
-      <div><label for="em">E-mail <span>· o convite chega aqui</span></label><input class="in" id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" required value="${esc(saved.email||'')}" placeholder="voce@email.com"></div>
+      <div><label for="nm">${GV?'Nome de quem vai gravar':'Nome'}</label><input class="in" id="nm" autocomplete="name" required value="${esc(saved.name||'')}" placeholder="Dra. Ana Souza"></div>
+      ${GV?'':`<div><label for="em">E-mail <span>· o convite chega aqui</span></label><input class="in" id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" required value="${esc(saved.email||'')}" placeholder="voce@email.com"></div>
       <div><label for="wa">WhatsApp</label><input class="in" id="wa" type="tel" inputmode="tel" autocomplete="tel" required value="${esc(saved.whats||'')}" placeholder="(67) 99999-9999"></div>
-      <div><label for="nt">${T.ntL} <span>· opcional</span></label><textarea class="in" id="nt" rows="3" placeholder="${T.ntP}"></textarea></div>
+      <div><label for="nt">${T.ntL} <span>· opcional</span></label><textarea class="in" id="nt" rows="3" placeholder="${T.ntP}"></textarea></div>`}
       <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="btn" id="go" type="submit">${IC.check}${T.btn}</button>
-      <div class="note">${D.meet?'Você recebe o convite com o link da chamada no e-mail.':'Você recebe a confirmação na hora.'}</div>
+      <div class="note">${GV?'Pronto: é só confirmar.':D.meet?'Você recebe o convite com o link da chamada no e-mail.':'Você recebe a confirmação na hora.'}</div>
     </form></section>`;
   $('#back').onclick=()=>{pick=null;render()};
-  const wa=$('#wa');wa.oninput=()=>{wa.value=maskTel(wa.value)};if(wa.value)wa.value=maskTel(wa.value);
+  const wa=$('#wa')||{value:''};if($('#wa')){wa.oninput=()=>{wa.value=maskTel(wa.value)};if(wa.value)wa.value=maskTel(wa.value)}
+  const nt=()=>($('#nt')||{value:''});
   $('#f').onsubmit=async e=>{
     e.preventDefault();if(busy)return;
-    const name=$('#nm').value.trim(),email=$('#em').value.trim(),whats=wa.value,note=$('#nt').value.trim();
+    const name=$('#nm').value.trim(),email=GV?'':$('#em').value.trim(),whats=wa.value,note=nt().value.trim();
     if(name.length<2)return focusErr('#nm','Escreva seu nome.');
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return focusErr('#em','Confira seu e-mail.');
-    if(whats.replace(/\D/g,'').length<10)return focusErr('#wa','Confira seu WhatsApp com DDD.');
+    if(!GV&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return focusErr('#em','Confira seu e-mail.');
+    if(!GV&&whats.replace(/\D/g,'').length<10)return focusErr('#wa','Confira seu WhatsApp com DDD.');
     busy=true;const b=$('#go');b.disabled=true;b.textContent='Confirmando…';
     let j;try{j=await call({action:'book',kind:AG.kind||'reuniao',start:pick,name,email,whats,note,hp:$('#hp').value})}catch(x){j={error:'Sem conexão. Tente de novo.'}}
     busy=false;
     if(j.ok){saved={};return renderOk(j)}
     if(j.taken){pick=null;await load(true);const A=$('#app');A.insertAdjacentHTML('afterbegin',`<div class="err" role="alert" style="margin-bottom:12px">${esc(j.error)}</div>`);return}
-    saved={name,email,whats};renderForm(j.error||'Não foi possível agendar. Tente de novo.');$('#nt').value=note;
+    saved={name,email,whats};renderForm(j.error||'Não foi possível agendar. Tente de novo.');if($('#nt'))$('#nt').value=note;
   };
 }
-function focusErr(sel,msg){const v={name:$('#nm').value,email:$('#em').value,whats:$('#wa').value},n=$('#nt').value;saved=v;renderForm(msg);$('#nt').value=n;const el=$(sel);el.focus();el.style.borderColor='#F04438'}
+function focusErr(sel,msg){const g=q=>($(q)||{value:''}).value;const v={name:g('#nm'),email:g('#em'),whats:g('#wa')},n=g('#nt');saved=v;renderForm(msg);if($('#nt'))$('#nt').value=n;const el=$(sel);el.focus();el.style.borderColor='#F04438'}
 function ics(j){
   const z=d=>new Date(d).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
   const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Stage//Agenda//PT','BEGIN:VEVENT','UID:'+z(j.start)+'@stagemed.com.br','DTSTAMP:'+z(Date.now()),'DTSTART:'+z(j.start),'DTEND:'+z(j.end),'SUMMARY:'+(j.title||T.title).replace(/[,;]/g,' '),j.meet?'LOCATION:'+j.meet:j.place?'LOCATION:'+j.place.replace(/[,;]/g,' '):'',j.meet?'DESCRIPTION:Link da chamada: '+j.meet:'','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
