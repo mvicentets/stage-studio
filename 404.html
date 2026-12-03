@@ -936,6 +936,61 @@ button.me:hover{background:var(--hover)}
 @media (max-width:560px){.bk{grid-template-columns:minmax(0,1fr)}.bk .media{width:100%;max-width:200px}}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* painel do Início */
+.t-orange{--tb:color-mix(in srgb,#E8590C 14%,var(--surface));--tf:color-mix(in srgb,#E8590C 85%,var(--fg))}
+.t-violet{--tb:color-mix(in srgb,#7048E8 14%,var(--surface));--tf:color-mix(in srgb,#7048E8 80%,var(--fg))}
+.t-rose{--tb:color-mix(in srgb,#E5484D 14%,var(--surface));--tf:color-mix(in srgb,#E5484D 85%,var(--fg))}
+.dsh-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.dsh-tile{position:relative;overflow:hidden;text-align:left;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i n" "l l" "s s";align-items:center;gap:4px 12px;padding:16px 16px 14px;border-radius:var(--r);border:1px solid color-mix(in srgb,var(--tf) 28%,var(--line));background:linear-gradient(150deg,var(--tb),var(--surface) 75%);color:var(--fg);transition:transform .15s,border-color .15s}
+.dsh-tile:hover{transform:translateY(-2px);border-color:var(--tf)}
+.dsh-tile.zero{border-color:var(--line);background:var(--surface)}.dsh-tile.zero .dsh-ti{background:var(--surface-2);color:var(--faint)}.dsh-tile.zero .dsh-tn{color:var(--faint)}
+.dsh-ti{grid-area:i;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--tf);color:#fff}.dsh-ti .i{width:18px;height:18px}
+.dsh-tn{grid-area:n;justify-self:end;font-size:34px;font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;color:var(--tf)}
+.dsh-tl{grid-area:l;font-weight:650;font-size:14px;margin-top:8px}.dsh-ts{grid-area:s;font-size:12px;color:var(--muted)}
+.dsh-main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.dsh-main .box-h h2,.dsh-week .box-h h2{display:flex;align-items:center;gap:9px}
+.dsh-grav .box-h h2 .i{color:#E5484D}
+.dsh-scroll{max-height:420px;overflow:auto}
+.dsh-pulse{width:10px;height:10px;border-radius:50%;background:#E5484D;box-shadow:0 0 0 0 rgba(229,72,77,.5);animation:dshP 1.8s infinite}.dsh-pulse.ok{background:var(--green);animation:none}
+@keyframes dshP{70%{box-shadow:0 0 0 9px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}
+.dsh-flag{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--tb);color:var(--tf)}.dsh-flag .i{width:15px;height:15px}
+.dsh-calm{display:flex;flex-direction:column;align-items:center;gap:4px;padding:26px 10px;text-align:center;color:var(--muted)}.dsh-calm .i{width:28px;height:28px;color:var(--green);margin-bottom:4px}.dsh-calm b{color:var(--fg)}.dsh-calm.muted .i{color:var(--faint)}
+.dsh-gc{display:flex;align-items:center;gap:12px;padding:10px;margin:0 -10px;border-radius:12px;cursor:pointer}.dsh-gc:hover{background:var(--hover)}
+.dsh-gc+.dsh-gc{margin-top:2px}
+.dsh-gd{flex:none;width:52px;border-radius:12px;text-align:center;padding:6px 0 5px;background:color-mix(in srgb,#E5484D 11%,var(--surface));color:color-mix(in srgb,#E5484D 85%,var(--fg));line-height:1.1}
+.dsh-gd span,.dsh-gd small{display:block;font-size:10.5px;font-weight:650;text-transform:uppercase;letter-spacing:.05em}.dsh-gd b{display:block;font-size:21px;font-weight:700;letter-spacing:-.02em}.dsh-gd small{font-weight:550;opacity:.8}
+.dsh-gc.now .dsh-gd{background:#E5484D;color:#fff}
+.dsh-gn{font-weight:650;font-size:14.5px}
+.dsh-rec{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line-2)}
+.dsh-rc{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}.dsh-rc i{width:8px;height:8px;border-radius:50%;background:var(--c)}.dsh-rc:hover{border-color:var(--c)}
+.dsh-week{margin-top:16px}
+.dsh-leg{gap:12px;font-size:12px;color:var(--muted)}.dsh-leg span{display:inline-flex;align-items:center;gap:5px}.dsh-leg i{width:9px;height:9px;border-radius:3px}
+.lg-p{background:var(--accent)}.lg-g{background:#E5484D}.lg-m{background:var(--blue)}.lg-t{background:var(--faint)}
+.dsh-days{display:grid;grid-template-columns:repeat(7,minmax(120px,1fr));gap:8px;overflow-x:auto;padding-bottom:4px}
+.dsh-day{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:190px;background:var(--surface)}
+.dsh-day.wknd{background:var(--surface-2)}
+.dsh-day.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.dsh-dh{display:flex;align-items:baseline;justify-content:space-between}.dsh-dh span{font-size:11.5px;font-weight:650;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}.dsh-dh b{font-size:20px;font-weight:700;letter-spacing:-.02em}
+.dsh-day.today .dsh-dh span,.dsh-day.today .dsh-dh b{color:var(--accent-ink)}
+.dsh-posts{display:flex;align-items:flex-end;gap:8px;height:44px}
+.dsh-pbar{width:10px;height:100%;border-radius:99px;background:var(--hover);display:flex;align-items:flex-end;overflow:hidden}.dsh-pbar i{display:block;width:100%;background:var(--accent);border-radius:99px}
+.dsh-pn{line-height:1.1}.dsh-pn b{display:block;font-size:18px;font-weight:700}.dsh-pn span{font-size:11.5px;color:var(--muted)}.dsh-pn.faint span{color:var(--faint)}
+.dsh-dots{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:11px}
+.dsh-dot{width:13px;height:13px;border-radius:50%;background:transparent;border:2.5px solid var(--c);padding:0}.dsh-dot.ok{background:var(--c)}.dsh-dot.late{box-shadow:0 0 0 2px var(--red-bg),0 0 0 3px var(--red)}
+.dsh-okline{display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--green);font-weight:600}.dsh-okline .i{width:13px;height:13px}
+.dsh-evs{display:flex;flex-direction:column;gap:4px;margin-top:auto}
+.dsh-ev{display:flex;align-items:center;gap:6px;font-size:11.5px;padding:5px 7px;border-radius:7px;text-align:left;width:100%;min-width:0;border:0;background:var(--surface-2);color:var(--fg);border-left:3px solid var(--faint)}.dsh-ev .i{width:12px;height:12px;flex:none}
+.dsh-ev.grav{background:color-mix(in srgb,#E5484D 13%,var(--surface));border-left-color:#E5484D}.dsh-ev.grav .i{color:#E5484D}
+.dsh-ev.meet{background:var(--blue-bg);border-left-color:var(--blue)}.dsh-ev.meet .i{color:var(--blue)}
+.dsh-ev:hover{filter:brightness(.97)}
+.dsh-month{display:flex;align-items:center;gap:18px;margin-bottom:16px}
+.dsh-ring{width:92px;height:92px;flex:none;transform:rotate(-90deg)}.dsh-ring circle{fill:none;stroke-width:9}.dsh-ring .bg{stroke:var(--hover)}.dsh-ring .fg{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .8s}.dsh-ring .tick{stroke:var(--fg);stroke-width:2.5;stroke-linecap:round;opacity:.55}
+.dsh-mt{display:flex;flex-direction:column;gap:2px;font-size:13px}.dsh-mt b{font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.dsh-cli{display:flex;flex-direction:column}
+.dsh-cr{display:grid;grid-template-columns:130px minmax(0,1fr) 44px auto;align-items:center;gap:10px;padding:7px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--fg);text-align:left;font-size:13px}.dsh-cr:first-child{border-top:0}.dsh-cr:hover .cc{color:var(--accent-ink)}
+.dsh-cr .num{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+@media(max-width:1100px){.dsh-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.dsh-main{grid-template-columns:1fr}}
+@media(max-width:700px){.dsh-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.dsh-tile:last-child{grid-column:span 2}.dsh-tn{font-size:28px}.dsh-days{grid-template-columns:repeat(7,140px)}.dsh-cr{grid-template-columns:100px minmax(0,1fr) 40px}.dsh-cr .pill{display:none}}
 </style>
 
 <div class="app">
@@ -1733,7 +1788,7 @@ function media(p,cls=''){
  return`<div class="media ph ${cls}" style="--c:${c.color};--ar:${AR[p.format]}"><span class="m-fmt">${FMT[p.format]}</span><span class="m-title">${esc(topic(p))}</span><span class="m-client">${esc(c.name)}</span></div>`;
 }
 function sortDate(a,b){return(a.date||'9999').localeCompare(b.date||'9999')}
-function filtered(){const f=ui.f;return S.posts.filter(p=>!p.archived&&(f.client==='all'||p.client===f.client)&&(f.format==='all'||p.format===f.format)&&(f.owner==='all'||p.owner===f.owner)&&(f.phase==='all'||phase(p)===f.phase)&&(!f.q||(p.title+' '+cl(p.client).name).toLowerCase().includes(f.q.toLowerCase()))).sort(sortDate)}
+function filtered(){const f=ui.f;return S.posts.filter(p=>!p.archived&&(f.client==='all'||p.client===f.client)&&(f.format==='all'||p.format===f.format)&&(f.owner==='all'||p.owner===f.owner)&&(f.phase==='all'||(f.phase==='atrasado'?isLate(p):phase(p)===f.phase))&&(!f.q||(p.title+' '+cl(p.client).name).toLowerCase().includes(f.q.toLowerCase()))).sort(sortDate)}
 const rowStatus=p=>`<select class="isel t-${tone(p)}" data-act="stop" data-chg="rowStatus" data-id="${p.id}" aria-label="Status">${ST[p.stage].statuses.map(x=>opt(x,x,p.status)).join('')}</select>`;
 const rowStage=p=>`<select class="isel plain" data-act="stop" data-chg="rowStage" data-id="${p.id}" aria-label="Etapa">${STAGES.map(x=>opt(x.id,x.name,p.stage)).join('')}</select>`;
 const rowOwner=p=>`<select class="isel plain" data-act="stop" data-chg="rowOwner" data-id="${p.id}" aria-label="Responsável">${S.team.map(u=>opt(u.id,u.name,p.owner)).join('')}</select>`;
@@ -1743,37 +1798,106 @@ const rowDup=p=>`<button class="icon-btn del-btn dup-btn" data-act="rowDup" data
 const rowDel=p=>`<button class="icon-btn del-btn" data-act="rowDel" data-id="${p.id}" aria-label="Excluir tarefa" title="Excluir">${ic('trash')}</button>`;
 function dateCell(p){return`<span class="meta ${isLate(p)?'late':''}">${fmtD(p.date)}</span>`}
 
-/* ---------- INÍCIO ---------- */
+/* ---------- INÍCIO (painel da agência) ---------- */
+const dKey=ms=>new Date(ms).toLocaleDateString('en-CA',{timeZone:TZ});
+const dHM=ms=>new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,hour:'2-digit',minute:'2-digit'}).format(new Date(ms));
+const relDay=di=>{const d=daysTo(di);return d===0?'Hoje':d===1?'Amanhã':d<0?`Há ${-d} dia${d<-1?'s':''}`:`Em ${d} dias`};
+function gravList(){
+ const now=Date.now(),place=(S.settings.gravacao&&S.settings.gravacao.place)||'';
+ const B=(S.bookings||[]).filter(b=>agKind(b)==='gravacao'&&b.status!=='cancelado'&&Date.parse(b.end)>now);
+ const ids=new Set(B.map(b=>b.id));
+ const out=B.map(b=>({key:'b'+b.id,day:dKey(b.start),time:dHM(b.start),end:dHM(b.end),name:b.name||'Cliente',place:b.place||place,note:b.note||'',whats:b.whats||'',todo:((S.todos||[]).find(t=>t.grav===b.id)||{}).id||'',book:true}));
+ (S.todos||[]).filter(t=>!t.done&&t.due&&t.due>=TODAY_ISO&&(t.grav||/^grava/i.test(t.title||''))&&!(t.grav&&ids.has(t.grav))).forEach(t=>{
+  const pl=/Local: (.+)/.exec(t.notes||'');
+  out.push({key:'t'+t.id,day:t.due,time:t.time||'',end:'',name:String(t.title).replace(/^Gravação( com)?\s*/i,'').replace(/ · \d\d\/\d\d às \d\d:\d\d$/,'')||'Gravação',place:pl?pl[1]:'',note:'',whats:'',todo:t.id,book:false})});
+ return out.sort((a,b)=>(a.day+a.time).localeCompare(b.day+b.time));
+}
 function vInicio(){
- const P=S.posts,cnt=ph=>P.filter(p=>phase(p)===ph).length;
- const ym=ymOf(TODAY);
- const h=msNow().h;const hi=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
- const kp=[['Em produção',cnt('producao'),'producao','gray','na esteira da equipe'],['Aguardando cliente',cnt('aprovacao'),'aprovacao','amber','copy ou arte final'],['Ajustes pedidos',cnt('ajuste'),'ajuste','red','voltam para a produção'],['Aprovados',cnt('aprovado'),'aprovado','green','prontos para agendar'],['Postados no mês',P.filter(p=>phase(p)==='postado'&&p.date.slice(0,7)===ym).length,'postado','accent',MESES[TODAY.getMonth()]]];
- const att=P.filter(p=>['ajuste','aprovacao'].includes(phase(p))||isLate(p)).sort(sortDate).slice(0,7);
- const lim=iso(addDays(TODAY,7));
- const up=P.filter(p=>p.format!=='anuncio'&&p.date>=TODAY_ISO&&p.date<=lim&&phase(p)!=='postado').sort(sortDate).slice(0,7);
- const byStage=STAGES.map(s=>[s,P.filter(p=>p.stage===s.id&&phase(p)!=='postado').length]);const mx=Math.max(1,...byStage.map(x=>x[1]));
- const F=S.fin.filter(e=>e.due.slice(0,7)===ym);const sum=(arr)=>arr.reduce((a,e)=>a+Number(e.value||0),0);
+ const P=S.posts.filter(p=>!p.archived&&!p.discarded),cnt=ph=>P.filter(p=>phase(p)===ph).length;
+ const ym=ymOf(TODAY),h=msNow().h,hi=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+ const kp=[['Em produção',cnt('producao'),'producao','gray','na esteira da equipe'],['Aguardando cliente',cnt('aprovacao'),'aprovacao','amber','copy ou arte final'],['Ajustes pedidos',cnt('ajuste'),'ajuste','red','voltam para a produção'],['Aprovados',cnt('aprovado'),'aprovado','green','prontos para agendar'],['Postados no mês',P.filter(p=>phase(p)==='postado'&&p.date&&p.date.slice(0,7)===ym).length,'postado','accent',MESES[TODAY.getMonth()]]];
+ /* urgências */
+ const late=P.filter(isLate).sort(sortDate),adj=P.filter(p=>phase(p)==='ajuste'&&!isLate(p)).sort(sortDate),wait=P.filter(p=>phase(p)==='aprovacao');
+ const tUrg=myTodos().filter(t=>!t.done&&!t.grav&&(t.urg==='urgente'||(t.due&&t.due<=TODAY_ISO&&t.urg==='alta')||(t.due&&t.due<TODAY_ISO))).sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
+ const opt=can('campanhas')?S.campaigns.filter(inOpt):[];
+ const G=gravList(),lim7=iso(addDays(TODAY,6)),G7=G.filter(g=>g.day<=lim7),toRec=P.filter(p=>p.stage==='criacao'&&p.status==='Roteiro e gravação');
+ const nLeads=can('leads')?leadsNew():0;
+ const tiles=[
+  ['Atrasados',late.length,'red','clock','prazo de postagem passou','kpi" data-ph="atrasado'],
+  ['Ajustes pedidos',cnt('ajuste'),'orange','bolt','cliente pediu mudança','kpi" data-ph="ajuste'],
+  ['Com o cliente',wait.length,'amber','check','esperando aprovação','kpi" data-ph="aprovacao'],
+  ['Minhas urgentes',tUrg.length,'violet','todo','tarefas para resolver já','go" data-v="tarefas'],
+  ['Gravações na semana',G7.length,'rose','play',G7.length&&G7[0].day===TODAY_ISO?'tem gravação hoje':'próximos 7 dias','go" data-v="calendario']];
+ const urgRows=[
+  ...late.map(p=>({o:0,d:p.date,h:`<div class="li" data-act="open" data-id="${p.id}"><span class="dsh-flag t-red">${ic('clock')}</span><div class="grow"><div class="li-t ell">${esc(p.title)}</div><div class="row meta">${cchip(p.client)}<span>· atrasado ${-daysTo(p.date)} dia${daysTo(p.date)<-1?'s':''}</span></div></div>${pill(p)}</div>`})),
+  ...G.filter(g=>g.day===TODAY_ISO).map(g=>({o:1,d:g.day,h:`<div class="li" ${g.todo?`data-act="todoOpen" data-id="${g.todo}"`:'data-act="dshGrav"'}><span class="dsh-flag t-rose">${ic('play')}</span><div class="grow"><div class="li-t ell">Gravação com ${esc(g.name)}</div><div class="meta">Hoje${g.time?' às '+esc(g.time):''}${g.place?' · '+esc(g.place):''}</div></div><span class="pill t-rose">Hoje</span></div>`})),
+  ...tUrg.map(t=>({o:2,d:t.due||'9',h:`<div class="li" data-act="todoOpen" data-id="${t.id}"><span class="dsh-flag t-violet">${ic('todo')}</span><div class="grow"><div class="li-t ell">${esc(t.title)}</div><div class="meta">${t.due?(t.due<TODAY_ISO?`atrasada ${-daysTo(t.due)} dia${daysTo(t.due)<-1?'s':''}`:'vence hoje'):'sem prazo'}</div></div>${urgT(t)?`<span class="pill t-${urgT(t)[2]}">${urgT(t)[1]}</span>`:''}</div>`})),
+  ...adj.map(p=>({o:3,d:p.date||'9',h:`<div class="li" data-act="open" data-id="${p.id}"><span class="dsh-flag t-orange">${ic('bolt')}</span><div class="grow"><div class="li-t ell">${esc(p.title)}</div><div class="row meta">${cchip(p.client)}<span>· ajuste pedido</span></div></div>${pill(p)}</div>`})),
+  ...opt.map(k=>({o:4,d:k.nextOpt,h:`<div class="li" data-act="editCamp" data-id="${k.id}"><span class="dsh-flag t-blue">${ic('trend')}</span><div class="grow"><div class="li-t ell">Otimizar: ${esc(k.name)}</div><div class="row meta">${cchip(k.client)}<span>· ciclo venceu ${fmtD(k.nextOpt)}</span></div></div><span class="pill t-blue">Campanha</span></div>`})),
+  ...(nLeads?[{o:5,d:'',h:`<a class="li" href="#leads"><span class="dsh-flag t-green">${ic('bell')}</span><div class="grow"><div class="li-t">${nLeads} lead${nLeads>1?'s':''} novo${nLeads>1?'s':''}</div><div class="meta">chegaram pela página de vendas</div></div><span class="pill t-green">Responder</span></a>`}]:[])
+ ].sort((a,b)=>a.o-b.o||String(a.d).localeCompare(String(b.d)));
+ /* semana */
+ const book=(S.bookings||[]).filter(b=>b.status!=='cancelado'&&agKind(b)==='reuniao');
+ const days=[...Array(7)].map((_,i)=>{const d=addDays(TODAY,i),di=iso(d);
+  const ps=P.filter(p=>p.format!=='anuncio'&&p.date===di),gs=G.filter(g=>g.day===di),rs=book.filter(b=>dKey(b.start)===di).sort((a,b)=>String(a.start).localeCompare(String(b.start))),ts=teamTodos(di).filter(t=>!t.grav&&!t.done);
+  return{d,di,ps,gs,rs,ts}});
+ const wmax=Math.max(1,...days.map(x=>x.ps.length));
+ const dayCol=x=>{const wd=x.d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','');const today=x.di===TODAY_ISO;const nDone=x.ps.filter(p=>['postado','agendado'].includes(phase(p))).length;
+  const ev=[...x.gs.map(g=>`<button class="dsh-ev grav" ${g.todo?`data-act="todoOpen" data-id="${g.todo}"`:'data-act="dshGrav"'} title="Gravação com ${esc(g.name)}">${ic('play')}<span class="ell"><b>${esc(g.time)}</b> ${esc(g.name)}</span></button>`),
+   ...x.rs.map(b=>`<a class="dsh-ev meet" href="#agenda" title="Reunião com ${esc(b.name)}">${ic('users')}<span class="ell"><b>${dHM(b.start)}</b> ${esc(b.name)}</span></a>`),
+   ...x.ts.map(t=>`<button class="dsh-ev team" data-act="todoOpen" data-id="${t.id}" title="${esc(t.title)}">${ic('todo')}<span class="ell">${t.time?`<b>${esc(t.time)}</b> `:''}${esc(t.title)}</span></button>`)];
+  return`<div class="dsh-day${today?' today':''}${x.d.getDay()%6===0?' wknd':''}"><div class="dsh-dh"><span>${today?'Hoje':wd}</span><b>${x.d.getDate()}</b></div>
+   <div class="dsh-posts" title="${x.ps.length} post${x.ps.length===1?'':'s'} neste dia">${x.ps.length?`<div class="dsh-pbar"><i style="height:${Math.max(18,x.ps.length/wmax*100)}%"></i></div><div class="dsh-pn"><b>${x.ps.length}</b><span>post${x.ps.length>1?'s':''}</span></div>`:'<div class="dsh-pn faint"><span>sem posts</span></div>'}</div>
+   ${x.ps.length?`<div class="dsh-dots">${x.ps.slice(0,8).map(p=>`<button class="dsh-dot ${['postado','agendado'].includes(phase(p))?'ok':isLate(p)?'late':''}" style="--c:${cl(p.client).color}" data-act="open" data-id="${p.id}" title="${esc(cl(p.client).name+' · '+p.title+' · '+p.status)}"></button>`).join('')}${x.ps.length>8?`<span class="faint">+${x.ps.length-8}</span>`:''}</div>`:''}
+   ${x.ps.length&&nDone===x.ps.length?'<div class="dsh-okline">'+ic('check')+'tudo agendado</div>':''}
+   <div class="dsh-evs">${ev.join('')}</div></div>`};
+ /* entregas do mês por cliente */
+ const MP=P.filter(p=>p.format!=='anuncio'&&p.date&&p.date.slice(0,7)===ym);
+ const okP=p=>['postado','agendado'].includes(phase(p));
+ const tot=MP.length,ok=MP.filter(okP).length,pct=tot?Math.round(ok/tot*100):0;
+ const dPct=Math.round(TODAY.getDate()/new Date(TODAY.getFullYear(),TODAY.getMonth()+1,0).getDate()*100);
+ const cRows=S.clients.map(c=>{const A=MP.filter(p=>p.client===c.id),o=A.filter(okP).length,lt=A.filter(isLate).length,wk=P.some(p=>p.client===c.id&&p.format!=='anuncio'&&p.date>=TODAY_ISO&&p.date<=lim7);return{c,n:A.length,o,lt,wk}}).filter(r=>r.n||!['encerrado','pausado'].includes(r.c.status)).sort((a,b)=>(b.lt-a.lt)||((a.n?a.o/a.n:1)-(b.n?b.o/b.n:1)));
+ const R=34,CIRC=2*Math.PI*R;
+ const ring=`<svg class="dsh-ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${R}" class="bg"/><circle cx="40" cy="40" r="${R}" class="fg" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC*(1-pct/100)}"/><line x1="40" y1="3" x2="40" y2="11" class="tick" transform="rotate(${dPct*3.6} 40 40)"/></svg>`;
+ /* gravações */
+ const gCard=g=>{const d=parse(g.day),dd=daysTo(g.day);return`<div class="dsh-gc${dd===0?' now':''}" ${g.todo?`data-act="todoOpen" data-id="${g.todo}"`:'data-act="dshGrav"'} role="button" tabindex="0">
+  <div class="dsh-gd"><span>${MES[d.getMonth()]}</span><b>${d.getDate()}</b><small>${d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')}</small></div>
+  <div class="grow" style="min-width:0"><div class="dsh-gn ell">${esc(g.name)}</div><div class="meta">${g.time?`<b>${esc(g.time)}${g.end?' às '+esc(g.end):''}</b>`:'Horário a definir'}${g.place?` · <span class="ell">${esc(g.place)}</span>`:''}</div>${g.note?`<div class="meta ell">${esc(g.note)}</div>`:''}</div>
+  <span class="pill t-${dd===0?'rose':dd<=2?'amber':'gray'}">${relDay(g.day)}</span></div>`};
+ const recBy=S.clients.map(c=>[c,toRec.filter(p=>p.client===c.id).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+ const byStage=STAGES.map(s=>[s,P.filter(p=>p.stage===s.id&&phase(p)!=='postado').length]),mx=Math.max(1,...byStage.map(x=>x[1]));
+ const F=S.fin.filter(e=>e.due.slice(0,7)===ym),sum=arr=>arr.reduce((a,e)=>a+Number(e.value||0),0);
  const rec=sum(F.filter(e=>e.type==='in'&&e.paid)),prev=sum(F.filter(e=>e.type==='in')),desp=sum(F.filter(e=>e.type==='out'));
  const camps=S.campaigns.filter(k=>k.status==='Ativa');
+ const calm=!urgRows.length;
  return`
- <div class="page-head"><div><h1>${hi}, ${esc(ME().name)}</h1><div class="sub">${TODAY.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</div></div>
+ <div class="page-head"><div><h1>${hi}, ${esc(ME().name.split(' ')[0])}</h1><div class="sub">${TODAY.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})} · ${calm?'nada urgente agora, tudo em dia':`${urgRows.length} ponto${urgRows.length>1?'s':''} pedindo atenção`}</div></div>
   <div class="actions"><button class="btn pri" data-act="newPost">${ic('plus')}Novo conteúdo</button></div></div>
- <div class="kpis">${kp.map(k=>`<button class="kpi t-${k[3]}" data-act="kpi" data-ph="${k[2]}"><span class="l"><span class="dot"></span>${k[0]}</span><span class="n">${k[1]}</span><span class="s">${k[4]}</span></button>`).join('')}</div>
- <div class="grid2">
-  <section class="box"><div class="box-h"><h2>Precisa de atenção</h2><span class="faint">${att.length}</span></div><div class="box-b">
-   ${att.length?att.map(p=>`<div class="li" data-act="open" data-id="${p.id}">${cchip(p.client)}<span class="li-t grow ell">${esc(p.title)}</span>${isLate(p)?'<span class="pill t-red">Atrasado</span>':pill(p)}</div>`).join(''):'<div class="empty">Nada pendente. Tudo em dia.</div>'}
+ <div class="dsh-tiles">${tiles.map(t=>`<button class="dsh-tile t-${t[2]}${t[1]?'':' zero'}" data-act="${t[5]}"><span class="dsh-ti">${ic(t[3])}</span><span class="dsh-tn">${t[1]}</span><span class="dsh-tl">${t[0]}</span><span class="dsh-ts">${t[4]}</span></button>`).join('')}</div>
+ <div class="dsh-main">
+  <section class="box dsh-urg"><div class="box-h"><h2><span class="dsh-pulse${calm?' ok':''}"></span>Urgente agora</h2><span class="faint">${urgRows.length}</span></div><div class="box-b dsh-scroll">
+   ${urgRows.length?urgRows.slice(0,12).map(r=>r.h).join('')+(urgRows.length>12?`<div class="faint" style="padding-top:8px">+ ${urgRows.length-12} itens</div>`:''):'<div class="dsh-calm">'+ic('check')+'<b>Tudo em dia</b><span>Nenhum atraso, ajuste ou tarefa urgente.</span></div>'}
   </div></section>
-  <section class="box"><div class="box-h"><h2>Próximos 7 dias</h2><a class="btn ghost sm" href="#calendario">Calendário ${ic('arrowR')}</a></div><div class="box-b">
-   ${up.length?up.map(p=>{const d=parse(p.date);return`<div class="li" data-act="open" data-id="${p.id}"><div class="date-b"><b>${d.getDate()}</b><span>${MES[d.getMonth()]}</span></div><div class="grow"><div class="li-t ell">${esc(p.title)}</div><div class="row meta">${cchip(p.client)}<span>· ${FMT[p.format]}</span></div></div>${pill(p)}</div>`}).join(''):'<div class="empty">Nenhuma postagem nos próximos dias.</div>'}
+  <section class="box dsh-grav"><div class="box-h"><h2>${ic('play')}Próximas gravações</h2>${can('agenda')?'<button class="btn ghost sm" data-act="dshGrav">Agenda '+ic('arrowR')+'</button>':'<a class="btn ghost sm" href="#calendario">Calendário '+ic('arrowR')+'</a>'}</div><div class="box-b">
+   ${G.length?G.slice(0,5).map(gCard).join('')+(G.length>5?`<div class="faint" style="padding-top:6px">+ ${G.length-5} marcadas depois</div>`:''):`<div class="dsh-calm muted">${ic('play')}<b>Nenhuma gravação marcada</b><span>${can('agenda')?'Mande o link de gravação para os clientes na Agenda.':'Quando marcarem, aparece aqui.'}</span></div>`}
+   ${toRec.length?`<div class="dsh-rec"><div class="lbl">Roteiros esperando gravação · ${toRec.length}</div><div class="row wrap" style="gap:6px">${recBy.map(([c,n])=>`<button class="dsh-rc" data-act="clientBoard" data-id="${c.id}" style="--c:${c.color}"><i></i>${esc(c.short||c.name)} <b>${n}</b></button>`).join('')}</div></div>`:''}
   </div></section>
  </div>
- <div class="grid3">
-  <section class="box"><div class="box-h"><h2>Esteira de produção</h2></div><div class="box-b bars">
-   ${byStage.map(([s,n])=>`<a class="bar-row" href="#etapa-${s.id}"><span class="ell muted">${s.name}</span><div class="bar"><i style="width:${n/mx*100}%"></i></div><span class="num">${n}</span></a>`).join('')}
+ <section class="box dsh-week"><div class="box-h"><h2>Semana da agência</h2><div class="row wrap dsh-leg"><span><i class="lg-p"></i>posts</span><span><i class="lg-g"></i>gravação</span><span><i class="lg-m"></i>reunião</span><span><i class="lg-t"></i>equipe</span><a class="btn ghost sm" href="#calendario">Calendário ${ic('arrowR')}</a></div></div>
+  <div class="box-b"><div class="dsh-days">${days.map(dayCol).join('')}</div></div></section>
+ <div class="kpis" style="margin-top:16px">${kp.map(k=>`<button class="kpi t-${k[3]}" data-act="kpi" data-ph="${k[2]}"><span class="l"><span class="dot"></span>${k[0]}</span><span class="n">${k[1]}</span><span class="s">${k[4]}</span></button>`).join('')}</div>
+ <div class="grid2">
+  <section class="box"><div class="box-h"><h2>Entregas de ${MESES[TODAY.getMonth()].toLowerCase()}</h2><span class="faint">postados ou agendados</span></div><div class="box-b">
+   <div class="dsh-month">${ring}<div class="dsh-mt"><b>${pct}%</b><span>${ok} de ${tot} conteúdos do mês</span><span class="faint">${pct>=dPct?'no ritmo do mês':'abaixo do ritmo'} · ${dPct}% do mês passou</span></div></div>
+   <div class="dsh-cli">${cRows.map(r=>`<button class="dsh-cr" data-act="clientCal" data-id="${r.c.id}"><span class="cc" style="--c:${r.c.color}"><i></i><span class="ell">${esc(r.c.short||r.c.name)}</span></span><div class="bar"><i style="width:${r.n?r.o/r.n*100:0}%;background:${r.c.color}"></i></div><span class="num">${r.o}/${r.n}</span>${r.lt?`<span class="pill t-red">${r.lt} atras.</span>`:!r.wk?'<span class="pill t-amber" title="Nenhum post nos próximos 7 dias">sem post na semana</span>':''}</button>`).join('')||'<div class="faint">Nenhum cliente.</div>'}</div>
   </div></section>
   <section class="box"><div class="box-h"><h2>Carga da equipe</h2></div><div class="box-b">
-   ${S.team.map(u=>{const mine=P.filter(p=>p.owner===u.id&&!['postado'].includes(phase(p)));const late=mine.filter(isLate).length;return`<div class="li" data-act="ownerFilter" data-id="${u.id}">${av(u.id)}<div class="grow"><div class="li-t">${esc(u.name)}</div><div class="meta">${isAdmin(u)?'Administrador':'Membro'}</div></div><span class="num"><b>${mine.length}</b> <span class="faint">ativos</span></span>${late?`<span class="pill t-red">${late} atrasado${late>1?'s':''}</span>`:''}</div>`}).join('')}
+   ${S.team.map(u=>{const mine=P.filter(p=>p.owner===u.id&&phase(p)!=='postado');const lt=mine.filter(isLate).length;return`<div class="li" data-act="ownerFilter" data-id="${u.id}">${av(u.id)}<div class="grow"><div class="li-t">${esc(u.name)}</div><div class="meta">${isAdmin(u)?'Administrador':'Membro'}</div></div><span class="num"><b>${mine.length}</b> <span class="faint">ativos</span></span>${lt?`<span class="pill t-red">${lt} atrasado${lt>1?'s':''}</span>`:''}</div>`}).join('')}
+  </div></section>
+ </div>
+ <div class="grid2">
+  <section class="box"><div class="box-h"><h2>Esteira de produção</h2></div><div class="box-b bars">
+   ${byStage.map(([s,n])=>`<a class="bar-row" href="#etapa-${s.id}"><span class="ell muted">${s.name}</span><div class="bar"><i style="width:${n/mx*100}%"></i></div><span class="num">${n}</span></a>`).join('')}
   </div></section>
   ${can('financeiro')?`<section class="box"><div class="box-h"><h2>Financeiro de ${MESES[TODAY.getMonth()].toLowerCase()}</h2><a class="btn ghost sm" href="#financeiro">Abrir ${ic('arrowR')}</a></div><div class="box-b">
    <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
@@ -1801,7 +1925,7 @@ function stageToolbar(groups){
   <select class="sel" data-chg="filter" data-k="format" aria-label="Formato">${opt('all','Todos os formatos',f.format)}${Object.entries(FMT).map(([k,v])=>opt(k,v,f.format)).join('')}</select>
   <select class="sel" data-chg="filter" data-k="owner" aria-label="Responsável">${opt('all','Toda a equipe',f.owner)}${S.team.map(u=>opt(u.id,u.name,f.owner)).join('')}</select>
   <label class="search">${ic('search')}<input class="in" id="q" placeholder="Buscar" value="${esc(f.q)}" data-inp="search"></label>
-  ${(f.client!=='all'||f.format!=='all'||f.owner!=='all'||f.phase!=='all'||f.q)?`<button class="btn ghost sm" data-act="clearFilters">Limpar filtros${f.phase!=='all'?' ('+PH[f.phase][0]+')':''}</button>`:''}
+  ${(f.client!=='all'||f.format!=='all'||f.owner!=='all'||f.phase!=='all'||f.q)?`<button class="btn ghost sm" data-act="clearFilters">Limpar filtros${f.phase!=='all'?' ('+(f.phase==='atrasado'?'Atrasados':PH[f.phase][0])+')':''}</button>`:''}
   <span class="grow"></span><button class="btn ghost sm" data-act="exportDocs" title="Baixa um PDF com o roteiro e a legenda das tarefas filtradas">${ic('download')}Baixar roteiros</button><button class="btn pri sm" data-act="newPost">${ic('plus')}Tarefa</button>
  </div>`;
 }
@@ -2824,6 +2948,8 @@ const A={
  open:el=>openPost(el.dataset.id),
  closeModal:()=>closeModal(),
  kpi:el=>{ui.f={client:'all',format:'all',owner:'all',phase:el.dataset.ph,q:''};go('producao')},
+ go:el=>go(el.dataset.v),
+ dshGrav:()=>{ui.agK='gravacao';go(can('agenda')?'agenda':'calendario')},
  ownerFilter:el=>{ui.f={client:'all',format:'all',owner:el.dataset.id,phase:'all',q:''};go('producao')},
  boardMode:el=>{ui.boardMode=el.dataset.v;saveUi();render()},
  sv:el=>{ui.sv=el.dataset.v;saveUi();render()},
@@ -3161,9 +3287,11 @@ async function clientBoot(){
  }catch(e){showAuth('erro',String(e.message||e))}};
  sc.onerror=()=>showAuth('erro');document.head.appendChild(sc)}
 /* ---------- novidades: aparece uma vez por versão ---------- */
-const NEWS={id:'2026-12-03e',title:'Novidades no Baseus',sub:'Agora dá para guardar links de referência nas ideias e no planejamento.',items:[
- {perm:null,icon:'play',c:'#E1306C',t:'Links nas ideias',d:'No Banco de ideias, cole links de reels, TikTok ou YouTube junto com a ideia, ou clique em “Colar link” numa ideia já guardada. Ao virar tarefa, os links vão para o briefing.'},
- {perm:null,icon:'cal',c:'#1A3FF5',t:'Referências do mês na Idealização',d:'Cada planejamento do mês tem um espaço para escrever as referências e anotações que você trouxe, além de guardar links.'}
+const NEWS={id:'2026-12-03f',title:'Novidades no Baseus',sub:'O Início virou um painel para acompanhar a agência de um jeito visual.',items:[
+ {perm:null,icon:'bolt',c:'#E5484D',t:'Urgente agora',d:'No topo do Início ficam os números que pedem ação: atrasados, ajustes pedidos, conteúdos com o cliente, suas tarefas urgentes e gravações da semana. Clique em qualquer um para abrir a lista.'},
+ {perm:null,icon:'play',c:'#E07A1F',t:'Próximas gravações',d:'As gravações marcadas aparecem com data, horário e local, e embaixo os roteiros que ainda esperam gravação, separados por cliente.'},
+ {perm:null,icon:'cal',c:'#1A3FF5',t:'Semana da agência',d:'Os próximos 7 dias lado a lado: quantos posts saem em cada dia (bolinha cheia = já agendado), gravações, reuniões e tarefas em equipe.'},
+ {perm:null,icon:'pie',c:'#2E7D52',t:'Entregas do mês por cliente',d:'Quanto do mês já está postado ou agendado, se estamos no ritmo, e quais clientes têm atraso ou estão sem post na semana.'}
 ]};
 /* ---------- aviso de tarefa urgente: aparece ao abrir o app até a tarefa ser concluída ---------- */
 const urgList=()=>myTodos().filter(t=>!t.done&&t.urg==='urgente').sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
