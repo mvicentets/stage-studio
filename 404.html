@@ -577,6 +577,11 @@ select.csel option{background:var(--surface);color:var(--fg);font-weight:500}
 .dz-sm{padding:10px;margin-top:8px}
 .sub-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin-top:12px}
 .cri-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.np-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 12px;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.np-ck{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer;min-width:0;padding:4px 0}
+.np-ck input{width:16px;height:16px;accent-color:var(--accent);flex:none}
+.np-ck .sdot{width:8px;height:8px;border-radius:99px;flex:none}
+.linkbtn{border:0;background:none;padding:0;font:inherit;font-size:12.5px;color:var(--accent-ink);cursor:pointer;font-weight:600}
 .crv-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
 .crv-tab{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;font-weight:550;cursor:pointer}
 .crv-tab b{font-variant-numeric:tabular-nums;color:var(--fg);font-weight:650}
@@ -2366,7 +2371,7 @@ function renderModal(){
  const SCR='.sheet,.sheet-b,.sheet-b>*';const keepScroll=m.getAttribute('data-pid')===p.id&&!m.hidden?[...m.querySelectorAll(SCR)].map(e=>e.scrollTop):null;m.setAttribute('data-pid',p.id);
  m.innerHTML=`<div class="backdrop" data-act="closeModal"></div>
  <div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(p.title)}">
-  <div class="sheet-h">${cchip(p.client)}${codeTag(p)}<input class="title-in" id="m-title" value="${esc(p.title)}" data-inp="pf" data-k="title" aria-label="Título"><button class="icon-btn" data-act="closeModal" aria-label="Fechar">${ic('x')}</button></div>
+  <div class="sheet-h">${cchip(p.client)}${codeTag(p)}<input class="title-in" id="m-title" value="${esc(p.title)}" data-inp="pf" data-k="title" data-chg="titleFix" aria-label="Título"><button class="icon-btn" data-act="closeModal" aria-label="Fechar">${ic('x')}</button></div>
   <div class="sheet-b">
    <div>${media(p)}${dlBtn(p)}${upHtml(p)}
     ${p.mediaUrl||p.video||UP[p.id]||(GDRIVE&&p.driveUrl)?'':`<div class="drv"><label for="m-drive">ou cole o link do Google Drive</label><input class="in" id="m-drive" placeholder="https://drive.google.com/file/d/…" value="${esc(p.driveUrl||'')}" data-chg="drive"></div>`}
@@ -2411,22 +2416,33 @@ function newPost(date){if(!needClient())return;
   <div class="sheet-h"><h2 class="grow">Nova tarefa</h2><button class="icon-btn" data-act="closeModal" aria-label="Fechar">${ic('x')}</button></div>
   <form class="sheet-b one" data-newpost><div class="form-grid">
    <div class="field" style="grid-column:1/-1"><label for="np-title">Título</label><input class="in" id="np-title" required placeholder="Ex.: 3 sinais de artrite" autocomplete="off"></div>
-   <div class="field"><label for="np-client">Cliente</label><select class="in" id="np-client">${S.clients.map(c=>opt(c.id,c.name,cli)).join('')}</select></div>
+   <div class="field" id="np-one"><label for="np-client">Cliente</label><select class="in" id="np-client">${S.clients.map(c=>opt(c.id,c.name,cli)).join('')}</select></div>
+   <div class="field np-many" id="np-many" hidden style="grid-column:1/-1"><div class="row between" style="margin-bottom:6px"><label style="margin:0">Clientes (uma tarefa para cada)</label><span class="row" style="gap:10px"><button type="button" class="linkbtn" data-act="npAll" data-v="1">Todos</button><button type="button" class="linkbtn" data-act="npAll" data-v="0">Nenhum</button></span></div><div class="np-list">${S.clients.map(c=>`<label class="np-ck"><input type="checkbox" value="${esc(c.id)}" ${['ativo','onboarding'].includes(c.status||'ativo')?'checked':''} data-chg="npCount"><span class="sdot" style="background:${c.color}"></span><span class="ell">${esc(c.name)}</span></label>`).join('')}</div></div>
    <div class="field"><label for="np-format">Formato</label><select class="in" id="np-format">${Object.keys(FMT).map(k=>opt(k,FMT[k],ui.newFmt||(stg==='design'?'carrossel':'reels'))).join('')}</select></div>
    <div class="field"><label for="np-stage">Etapa</label><select class="in" id="np-stage">${STAGES.filter(x=>allowedStages().includes(x.id)).map(x=>opt(x.id,x.name,ui.newFmt==='anuncio'&&allowedStages().includes('design')?'design':stg)).join('')}</select></div>
    <div class="field"><label for="np-owner">Responsável</label><select class="in" id="np-owner">${S.team.map(u=>opt(u.id,u.name,ME().id)).join('')}</select></div>
    <div class="field"><label for="np-date">Data de publicação</label><input class="in" type="date" id="np-date" value="${date||iso(addDays(TODAY,7))}"></div>
    <div class="field"><label for="np-time">Horário</label><input class="in" type="time" id="np-time" value="11:00"></div>
-  </div><button type="submit" hidden></button></form>
-  <div class="sheet-f"><span class="grow"></span><button class="btn ghost" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="newPostOk">${ic('check')}Criar tarefa</button></div></div>`;
+   <label class="np-ck" style="grid-column:1/-1;border:0;padding:0"><input type="checkbox" id="np-multi" data-chg="npMulti"><span>Criar para vários clientes de uma vez <span class="faint">(ex.: arte de Natal)</span></span></label>
+  </div><div class="note">O nome do cliente entra sozinho no começo do título: [Cliente] Título.</div><button type="submit" hidden></button></form>
+  <div class="sheet-f"><span class="grow"></span><button class="btn ghost" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="newPostOk" id="np-ok">${ic('check')}<span>Criar tarefa</span></button></div></div>`;
  m.hidden=false;document.body.classList.add('modal-open');setTimeout(()=>{const t=document.getElementById('np-title');if(t)t.focus()},40);
 }
+const sentCase=t=>{const l=t.toLocaleLowerCase('pt-BR');return /^\p{L}/u.test(l)?l[0].toLocaleUpperCase('pt-BR')+l.slice(1):l};
+const fixTitle=t=>{t=(t||'').trim().replace(/\s+/g,' ');const m=t.match(/^(\[[^\]]*\]\s*)(.*)$/);return m?m[1].trimEnd()+' '+sentCase(m[2]):sentCase(t)};
+const withClient=(title,cid,force)=>{const t=title.trim();return fixTitle(!force&&t.startsWith('[')?t:`[${cl(cid).name}] ${t}`)};
+function npChecked(){return[...document.querySelectorAll('#np-many input[type=checkbox]:checked')].map(x=>x.value)}
+function npSync(){const multi=document.getElementById('np-multi').checked;document.getElementById('np-one').hidden=multi;document.getElementById('np-many').hidden=!multi;const n=npChecked().length;const b=document.querySelector('#np-ok span');if(b)b.textContent=multi?`Criar ${n} tarefa${n===1?'':'s'}`:'Criar tarefa'}
 function createPost(){
  const v=id=>document.getElementById(id).value;const title=v('np-title').trim();if(!title){toast('Dê um título para a tarefa.');document.getElementById('np-title').focus();return}
- const stg=v('np-stage')||'ideia';
- const p={id:uid('p'),code:newCode(),client:v('np-client'),title,format:v('np-format'),stage:stg,status:ST[stg].statuses[0],
-  date:v('np-date')||iso(addDays(TODAY,7)),time:v('np-time')||'11:00',owner:v('np-owner')||ME().id,caption:'',briefing:'',campaign:'',funnel:'Topo',link:'',comments:[],history:[{t:nowStamp(),who:ME().name,txt:'Criou o conteúdo'}]};
- S.posts.push(p);save();toast('Tarefa criada.');ui.mtab='briefing';openPost(p.id);render();
+ const stg=v('np-stage')||'ideia';const multi=document.getElementById('np-multi').checked;
+ const ids=multi?npChecked():[v('np-client')];if(!ids.length){toast('Marque pelo menos um cliente.');return}
+ const made=ids.map(cid=>{const p={id:uid('p'),code:newCode(),client:cid,title:withClient(title,cid,multi),format:v('np-format'),stage:stg,status:ST[stg].statuses[0],
+  date:v('np-date')||iso(addDays(TODAY,7)),time:v('np-time')||'11:00',owner:v('np-owner')||ME().id,caption:'',briefing:'',campaign:'',funnel:'Topo',link:'',comments:[],history:[{t:nowStamp(),who:ME().name,txt:multi?`Criou o conteúdo (junto com mais ${ids.length-1} cliente${ids.length===2?'':'s'})`:'Criou o conteúdo'}]};
+  S.posts.push(p);return p});
+ save();
+ if(made.length===1){toast('Tarefa criada.');ui.mtab='briefing';openPost(made[0].id);render()}
+ else{closeModal();render();toast(`${made.length} tarefas criadas, uma para cada cliente.`)}
 }
 
 /* ---------- formulários (campanha e cliente) ---------- */
@@ -2554,6 +2570,7 @@ const A={
  newPost:()=>newPost(),
  newOn:el=>newPost(el.dataset.date),
  newPostOk:()=>createPost(),
+ npAll:el=>{document.querySelectorAll('#np-many input[type=checkbox]').forEach(x=>{x.checked=el.dataset.v==='1'});npSync()},
  open:el=>openPost(el.dataset.id),
  closeModal:()=>closeModal(),
  kpi:el=>{ui.f={client:'all',format:'all',owner:'all',phase:el.dataset.ph,q:''};go('producao')},
@@ -2657,6 +2674,9 @@ const A={
   const keep=S.settings;S=seed();S.settings=keep;save();toast('Dados de exemplo restaurados.');render()}
 };
 const C={
+ titleFix:el=>{const p=S.posts.find(x=>x.id===ui.modal);if(!p)return;const v=fixTitle(el.value);if(!v)return;p.title=v;el.value=v;save();render()},
+ npMulti:()=>npSync(),
+ npCount:()=>npSync(),
  agSet:el=>{const a=agCfg();a[el.dataset.k]=el.dataset.n?Number(el.value):el.value.trim();save()},
  agRange:el=>{const a=agCfg(),r=(a.week[el.dataset.d]||[])[+el.dataset.i];if(!r||!el.value)return;r[+el.dataset.j]=el.value;if(r[0]>=r[1]){toast('O fim precisa ser depois do início.');if(+el.dataset.j===1){const[h,m]=r[0].split(':').map(Number);r[1]=pad2(Math.min(23,h+1))+':'+pad2(m)}else{const[h,m]=r[1].split(':').map(Number);r[0]=pad2(Math.max(0,h-1))+':'+pad2(m)}render()}save()},
  leadSt:el=>{const l=(S.leads||[]).find(x=>x.id===el.dataset.id);if(!l)return;l.status=el.value;l.seen=true;save();render()},
