@@ -2497,7 +2497,7 @@ function newPost(date){if(!needClient())return;
   <div class="sheet-f"><span class="grow"></span><button class="btn ghost" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="newPostOk" id="np-ok">${ic('check')}<span>Criar tarefa</span></button></div></div>`;
  m.hidden=false;document.body.classList.add('modal-open');setTimeout(()=>{const t=document.getElementById('np-title');if(t)t.focus()},40);
 }
-const sentCase=t=>{const up=(m,a,b)=>a+b.toLocaleUpperCase('pt-BR');return t.toLocaleLowerCase('pt-BR').replace(/^(["“'(]*)(\p{L})/u,up).replace(/(\s[-–—]\s+["“'(]*)(\p{L})/gu,up)};
+const sentCase=t=>{const up=(m,a,b)=>a+b.toLocaleUpperCase('pt-BR');return t.toLocaleLowerCase('pt-BR').replace(/^(["“'(]*)(\p{L})/u,up).replace(/(\s[-–—|]\s+["“'(]*)(\p{L})/gu,up)};
 const fixTitle=t=>{t=(t||'').trim().replace(/\s+/g,' ');const m=t.match(/^(\[[^\]]*\]\s*)(.*)$/);return m?m[1].trimEnd()+' '+sentCase(m[2].replace(/^[-–—:|·]+\s*/,'')):sentCase(t)};
 function migrateTitles(){let n=0;S.posts.forEach(p=>{let t=p.title||'';if(!t.trim())return;if(!t.trim().startsWith('[')&&S.clients.find(c=>c.id===p.client))t=`[${cl(p.client).name}] ${t}`;const nt=fixTitle(t);if(nt!==p.title){if(p.titleBak===undefined)p.titleBak=p.title;p.title=nt;n++}});return n}
 const withClient=(title,cid,force)=>{const t=title.trim();return fixTitle(!force&&t.startsWith('[')?t:`[${cl(cid).name}] ${t}`)};
@@ -2884,7 +2884,7 @@ async function enter(session){
  realId=me.id;ui.as=me.id;if(!S.clients.find(c=>c.id===ui.portalClient)&&S.clients[0])ui.portalClient=S.clients[0].id;
  snapshot();
  if(isAdmin(me)&&!S.rules.length&&!S.settings.rulesSeeded){S.rules=DEFAULT_RULES();S.settings.rulesSeeded=true;save()}
- if(isAdmin(me)&&!S.settings.titleMig2){const n=migrateTitles();S.settings.titleMig1=true;S.settings.titleMig2=true;save();if(n)setTimeout(()=>toast(`${n} títulos de tarefas organizados.`),1200)}
+ if(isAdmin(me)&&!S.settings.titleMig3){const n=migrateTitles();S.settings.titleMig1=true;S.settings.titleMig2=true;S.settings.titleMig3=true;save();if(n)setTimeout(()=>toast(`${n} títulos de tarefas organizados.`),1200)}
  if(isAdmin(me)&&!S.settings.adsRuleMig){const r=S.rules.find(x=>x.when&&x.when.stage==='copy'&&(x.when.formats||[]).includes('carrossel'));if(r&&!r.when.formats.includes('anuncio'))r.when.formats.push('anuncio');S.settings.adsRuleMig=true;save()}
  if(isAdmin(me)&&S.settings.metricsOwner===undefined){const g=S.team.find(u=>/grazi/i.test(u.name));S.settings.metricsOwner=g?g.id:'';save()}
  S.posts.forEach(p=>applyRules(p,true));ensureCodes();
