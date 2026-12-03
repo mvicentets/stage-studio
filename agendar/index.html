@@ -125,9 +125,13 @@ textarea.in{height:auto;min-height:84px;padding:13px 15px;resize:vertical;line-h
 (()=>{
 const AG=window.AGENDA_CFG||{};
 const FN=AG.url+'/functions/v1/agenda';
+const GV=AG.kind==='gravacao';
+const T=GV?{mono:'Gravação',h1:'Bora <em>gravar</em>?',desc:'Escolha o dia e o horário da sua gravação.',title:'Gravação com a Stage',n:'gravação',N:'Gravação',sua:'Sua gravação',ok:'Gravação <em>marcada</em>',btn:'Confirmar gravação',ntL:'Algo que devemos saber?',ntP:'Tema, roteiro, quem vai gravar…',closed:'No momento não estamos marcando gravações por aqui. Fale com a gente pelo WhatsApp.',full:'Todos os horários de gravação dos próximos dias já foram preenchidos. Fale com a gente pelo WhatsApp.'}
+ :{mono:'Agenda',h1:'Vamos <em>conversar</em>?',desc:'Escolha o dia e o horário que ficam melhor para você.',title:'Reunião com a Stage',n:'reunião',N:'Reunião',sua:'Sua reunião',ok:'Reunião <em>marcada</em>',btn:'Confirmar reunião',ntL:'Sobre o que quer falar?',ntP:'Conte rapidinho o assunto',closed:'No momento não estamos marcando reuniões por aqui. Fale com a gente pelo WhatsApp.',full:'Todos os horários dos próximos dias já foram preenchidos. Volte em breve ou fale com a gente.'};
+document.querySelector('.hero .mono').textContent=T.mono;document.getElementById('h1').innerHTML=T.h1;document.getElementById('desc').textContent=T.desc;if(GV)document.title='Agendar gravação · Stage';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const IC={next:'<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>',clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',video:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/></svg>',user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',back:'<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',check:'<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>'};
+const IC={next:'<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>',clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',video:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/></svg>',user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',back:'<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',check:'<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',pin:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'};
 const QTZ=new URLSearchParams(location.search).get('tz');
 const TZ=(()=>{try{if(QTZ){new Intl.DateTimeFormat('pt-BR',{timeZone:QTZ});return QTZ}}catch(e){}return Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Sao_Paulo'})();
 const MS='America/Campo_Grande';
@@ -144,7 +148,7 @@ const tzName=()=>{try{const p=new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,timeZ
 let D=null,day=null,pick=null,busy=false;
 
 async function call(body){
-  const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:AG.key},body:JSON.stringify(body)});
+  const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json',apikey:AG.key},body:JSON.stringify({kind:AG.kind||'reuniao',...body})});
   let j={};try{j=await r.json()}catch(e){}
   return {status:r.status,...j};
 }
@@ -154,6 +158,7 @@ async function load(keepDay){
     if(D.title)document.title=D.title+' · Stage';
     const chips=[`<span class="chip">${IC.clock}${D.dur} min</span>`];
     if(D.meet)chips.push(`<span class="chip">${IC.video}Google Meet</span>`);
+    if(D.place)chips.push(`<span class="chip">${IC.pin}${esc(D.place)}</span>`);
     if(D.host)chips.push(`<span class="chip">${IC.user}${esc(D.host)}</span>`);
     $('#chips').innerHTML=chips.join('');
     if(D.desc)$('#desc').textContent=D.desc;
@@ -166,8 +171,8 @@ async function load(keepDay){
 function render(){
   const A=$('#app');
   if(D.error&&!D.on){A.innerHTML=`<div class="card empty"><h2>Ops</h2><p>${esc(D.error)}</p><div style="margin-top:18px"><button class="btn ghost" id="retry">Tentar de novo</button></div></div>`;$('#retry').onclick=()=>load();return}
-  if(!D.on){A.innerHTML=`<div class="card empty"><h2>Agenda fechada</h2><p>No momento não estamos marcando reuniões por aqui. Fale com a gente pelo WhatsApp.</p></div>`;return}
-  if(!D.days.length){A.innerHTML=`<div class="card empty"><h2>Sem horários livres</h2><p>Todos os horários dos próximos dias já foram preenchidos. Volte em breve ou fale com a gente.</p></div>`;return}
+  if(!D.on){A.innerHTML=`<div class="card empty"><h2>Agenda fechada</h2><p>${T.closed}</p></div>`;return}
+  if(!D.days.length){A.innerHTML=`<div class="card empty"><h2>Sem horários livres</h2><p>${T.full}</p></div>`;return}
   if(pick)return renderForm();
   const list=D.byDay[day]||[];
   A.innerHTML=`<section class="card${window.__dayScroll!=null?' still':''}">
@@ -203,16 +208,16 @@ function renderForm(err){
   const d=new Date(pick),end=new Date(+d+D.dur*60000);
   $('#app').innerHTML=`<section class="card">
     <button class="back" id="back">${IC.back}Trocar horário</button>
-    <div class="sum"><div class="mono">Sua reunião</div><div class="big">${fL(d)}<br><em>${fT.format(d)}</em> às ${fT.format(end)}</div><div class="sub">${esc(D.title)} · ${D.dur} min${D.meet?' · Google Meet':''}</div>${otherTZ(d)?`<div class="sub">No seu fuso (${esc(tzName())}) · ${msTime(d)} em Mato Grosso do Sul</div>`:''}</div>
+    <div class="sum"><div class="mono">${T.sua}</div><div class="big">${fL(d)}<br><em>${fT.format(d)}</em> às ${fT.format(end)}</div><div class="sub">${esc(D.title)} · ${D.dur} min${D.meet?' · Google Meet':''}</div>${D.place?`<div class="sub">${esc(D.place)}</div>`:''}${otherTZ(d)?`<div class="sub">No seu fuso (${esc(tzName())}) · ${msTime(d)} em Mato Grosso do Sul</div>`:''}</div>
     <form id="f" novalidate>
       <div class="step" style="margin:0 0 -6px"><h2>Seus dados</h2></div>
       ${err?`<div class="err" role="alert">${esc(err)}</div>`:''}
       <div><label for="nm">Nome</label><input class="in" id="nm" autocomplete="name" required value="${esc(saved.name||'')}" placeholder="Dra. Ana Souza"></div>
       <div><label for="em">E-mail <span>· o convite chega aqui</span></label><input class="in" id="em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" required value="${esc(saved.email||'')}" placeholder="voce@email.com"></div>
       <div><label for="wa">WhatsApp</label><input class="in" id="wa" type="tel" inputmode="tel" autocomplete="tel" required value="${esc(saved.whats||'')}" placeholder="(67) 99999-9999"></div>
-      <div><label for="nt">Sobre o que quer falar? <span>· opcional</span></label><textarea class="in" id="nt" rows="3" placeholder="Conte rapidinho o assunto"></textarea></div>
+      <div><label for="nt">${T.ntL} <span>· opcional</span></label><textarea class="in" id="nt" rows="3" placeholder="${T.ntP}"></textarea></div>
       <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button class="btn" id="go" type="submit">${IC.check}Confirmar reunião</button>
+      <button class="btn" id="go" type="submit">${IC.check}${T.btn}</button>
       <div class="note">${D.meet?'Você recebe o convite com o link da chamada no e-mail.':'Você recebe a confirmação na hora.'}</div>
     </form></section>`;
   $('#back').onclick=()=>{pick=null;render()};
@@ -224,7 +229,7 @@ function renderForm(err){
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return focusErr('#em','Confira seu e-mail.');
     if(whats.replace(/\D/g,'').length<10)return focusErr('#wa','Confira seu WhatsApp com DDD.');
     busy=true;const b=$('#go');b.disabled=true;b.textContent='Confirmando…';
-    let j;try{j=await call({action:'book',start:pick,name,email,whats,note,hp:$('#hp').value})}catch(x){j={error:'Sem conexão. Tente de novo.'}}
+    let j;try{j=await call({action:'book',kind:AG.kind||'reuniao',start:pick,name,email,whats,note,hp:$('#hp').value})}catch(x){j={error:'Sem conexão. Tente de novo.'}}
     busy=false;
     if(j.ok){saved={};return renderOk(j)}
     if(j.taken){pick=null;await load(true);const A=$('#app');A.insertAdjacentHTML('afterbegin',`<div class="err" role="alert" style="margin-bottom:12px">${esc(j.error)}</div>`);return}
@@ -234,17 +239,18 @@ function renderForm(err){
 function focusErr(sel,msg){const v={name:$('#nm').value,email:$('#em').value,whats:$('#wa').value},n=$('#nt').value;saved=v;renderForm(msg);$('#nt').value=n;const el=$(sel);el.focus();el.style.borderColor='#F04438'}
 function ics(j){
   const z=d=>new Date(d).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
-  const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Stage//Agenda//PT','BEGIN:VEVENT','UID:'+z(j.start)+'@stagemed.com.br','DTSTAMP:'+z(Date.now()),'DTSTART:'+z(j.start),'DTEND:'+z(j.end),'SUMMARY:'+(j.title||'Reunião com a Stage').replace(/[,;]/g,' '),j.meet?'LOCATION:'+j.meet:'',j.meet?'DESCRIPTION:Link da chamada: '+j.meet:'','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
+  const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Stage//Agenda//PT','BEGIN:VEVENT','UID:'+z(j.start)+'@stagemed.com.br','DTSTAMP:'+z(Date.now()),'DTSTART:'+z(j.start),'DTEND:'+z(j.end),'SUMMARY:'+(j.title||T.title).replace(/[,;]/g,' '),j.meet?'LOCATION:'+j.meet:j.place?'LOCATION:'+j.place.replace(/[,;]/g,' '):'',j.meet?'DESCRIPTION:Link da chamada: '+j.meet:'','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
   return 'data:text/calendar;charset=utf-8,'+encodeURIComponent(txt);
 }
 const IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-function gcal(j){const z=d=>new Date(d).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');const p=new URLSearchParams({action:'TEMPLATE',text:j.title||'Reunião com a Stage',dates:z(j.start)+'/'+z(j.end),details:j.meet?'Link da chamada: '+j.meet:'Reunião agendada pelo link da Stage.'});if(j.meet)p.set('location',j.meet);return 'https://calendar.google.com/calendar/render?'+p.toString()}
+function gcal(j){const z=d=>new Date(d).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');const p=new URLSearchParams({action:'TEMPLATE',text:j.title||T.title,dates:z(j.start)+'/'+z(j.end),details:j.meet?'Link da chamada: '+j.meet:T.N+' agendada pelo link da Stage.'});if(j.meet||j.place)p.set('location',j.meet||j.place);return 'https://calendar.google.com/calendar/render?'+p.toString()}
 function renderOk(j){
   const d=new Date(j.start);
   $('#app').innerHTML=`<section class="card ok">
     <div class="tick">${IC.check}</div>
-    <h2>Reunião <em>marcada</em></h2>
+    <h2>${T.ok}</h2>
     <div class="when">${fL(d)} · ${fT.format(d)}</div>${otherTZ(d)?`<p style="margin-top:4px">No seu horário. Em Mato Grosso do Sul: ${msTime(d)}.</p>`:''}
+    ${j.place?`<p style="margin-top:4px">${IC.pin.replace('<svg','<svg style="width:15px;height:15px;vertical-align:-2px;stroke:currentColor;fill:none;stroke-width:2"')} ${esc(j.place)}</p>`:''}
     <p>${j.meet?'Mandamos o convite com o link da chamada para o seu e-mail.':'Está confirmado. Até lá!'}</p>
     <div class="acts">
       ${j.meet?`<a class="btn" href="${esc(j.meet)}" target="_blank" rel="noopener">${IC.video}Link da chamada</a>`:''}

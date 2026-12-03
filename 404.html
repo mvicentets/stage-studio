@@ -32,24 +32,26 @@
   --font:'Satoshi','Inter',-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0B0B0C; --side:#111113; --surface:#18181A; --surface-2:#222225; --col:#131315;
-  --line:#2A2A2F; --line-2:#3A3A40; --hover:rgba(255,255,255,.06);
-  --fg:#EDEDF0; --muted:#A3A3AB; --faint:#6F6F78;
-  --accent-ink:color-mix(in srgb,var(--accent) 70%,#fff);
-  --gray:#A3A3AB; --gray-bg:#26262B; --amber:#F0B65C; --amber-bg:#372A13;
-  --red:#F28D6A; --red-bg:#3A1F16; --green:#6CCB94; --green-bg:#153223;
-  --blue:#7FB2F2; --blue-bg:#15273D;
-  --shadow-sm:0 1px 2px rgba(0,0,0,.35); --shadow:none;
+  --bg:#282A33; --side:#2D2F39; --surface:#333641; --surface-2:#3C3F4B; --col:#2F313B;
+  --line:#454956; --line-2:#545967; --hover:rgba(255,255,255,.07);
+  --fg:#EEEEF3; --muted:#B7BAC6; --faint:#8A8E9C;
+  --accent-soft:color-mix(in srgb,var(--accent) 24%,var(--surface));
+  --accent-ink:color-mix(in srgb,var(--accent) 45%,#fff);
+  --gray:#C2C5CF; --gray-bg:#454957; --amber:#F5CF94; --amber-bg:#544833;
+  --red:#F5AE9E; --red-bg:#553A3A; --green:#A6E0BF; --green-bg:#334E40;
+  --blue:#AFCDF6; --blue-bg:#34445E;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.25); --shadow:none;
   color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0B0B0C; --side:#111113; --surface:#18181A; --surface-2:#222225; --col:#131315;
-  --line:#2A2A2F; --line-2:#3A3A40; --hover:rgba(255,255,255,.06);
-  --fg:#EDEDF0; --muted:#A3A3AB; --faint:#6F6F78;
-  --accent-ink:color-mix(in srgb,var(--accent) 70%,#fff);
-  --gray:#A3A3AB; --gray-bg:#26262B; --amber:#F0B65C; --amber-bg:#372A13;
-  --red:#F28D6A; --red-bg:#3A1F16; --green:#6CCB94; --green-bg:#153223;
-  --blue:#7FB2F2; --blue-bg:#15273D;
-  --shadow-sm:0 1px 2px rgba(0,0,0,.35); --shadow:none;
+  --bg:#282A33; --side:#2D2F39; --surface:#333641; --surface-2:#3C3F4B; --col:#2F313B;
+  --line:#454956; --line-2:#545967; --hover:rgba(255,255,255,.07);
+  --fg:#EEEEF3; --muted:#B7BAC6; --faint:#8A8E9C;
+  --accent-soft:color-mix(in srgb,var(--accent) 24%,var(--surface));
+  --accent-ink:color-mix(in srgb,var(--accent) 45%,#fff);
+  --gray:#C2C5CF; --gray-bg:#454957; --amber:#F5CF94; --amber-bg:#544833;
+  --red:#F5AE9E; --red-bg:#553A3A; --green:#A6E0BF; --green-bg:#334E40;
+  --blue:#AFCDF6; --blue-bg:#34445E;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.25); --shadow:none;
   color-scheme:dark}
 
 *{box-sizing:border-box}
@@ -64,7 +66,7 @@ svg.i{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-widt
 
 .app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100%}
 .side{position:sticky;top:env(safe-area-inset-top,0px);height:100vh;height:100dvh;display:flex;flex-direction:column;gap:2px;
-  padding-block:18px 16px;padding-right:12px;padding-left:max(14px,env(safe-area-inset-left,0px));background:var(--side);border-right:1px solid var(--line)}
+  padding-block:18px 16px;padding-right:12px;padding-left:max(14px,env(safe-area-inset-left,0px));background:var(--side);border-right:1px solid var(--line);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
 .brand{display:flex;align-items:center;gap:10px;padding:2px 8px 18px;font-weight:650;font-size:15px;letter-spacing:-.01em}
 .mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(90deg,#EE4A2B 0 16.6%,#F07C2A 0 33.3%,#F6B23A 0 50%,#3D8BFD 0 66.6%,#1A3FF5 0 83.3%,#5FE88A 0);color:transparent;font-size:0;flex:none}
 .brand small{display:block;font-size:11.5px;color:var(--faint);font-weight:500}
@@ -73,6 +75,9 @@ svg.i{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .nav a:hover{background:var(--hover);color:var(--fg)}
 .nav a.on{background:var(--accent-soft);color:var(--accent-ink)}
 .nav a .n{margin-left:auto;font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.nav-tg{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;padding:14px 10px 5px;font:inherit;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:600;cursor:pointer;text-align:left}
+.nav-tg:hover{color:var(--fg)}.nav-tg .i{width:12px;height:12px;transition:transform .15s}.nav-tg.open .i{transform:rotate(90deg)}
+.nav-sub{display:flex;flex-direction:column;gap:2px}.nav-sub[hidden]{display:none}
 .nav-h{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:600;padding:16px 10px 5px}
 .sdot{width:17px;height:17px;display:grid;place-items:center;flex:none}
 .sdot::after{content:"";width:8px;height:8px;border-radius:3px;background:var(--tf)}
@@ -85,7 +90,7 @@ svg.i{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .seg{display:inline-flex;background:var(--hover);border-radius:9px;padding:2px;gap:2px}
 .seg button{border:0;background:transparent;padding:5px 10px;border-radius:7px;color:var(--muted);display:flex;gap:6px;align-items:center;font-weight:500;font-size:13px;white-space:nowrap}
 .seg button.on{background:var(--surface);color:var(--fg);box-shadow:var(--shadow-sm)}
-.seg.full{display:flex}.seg.full button{flex:1;justify-content:center;padding:5px 6px}
+.seg.full{display:flex;width:100%;min-width:0}.seg.full button{flex:1 1 0;min-width:0;justify-content:center;padding:5px 4px;gap:4px;font-size:12.5px;overflow:hidden}.seg.full button .i{width:13px;height:13px;flex:none}
 
 .main{min-width:0;padding-block:26px 56px;padding-left:34px;padding-right:max(34px,env(safe-area-inset-right,0px))}
 .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
@@ -1096,7 +1101,9 @@ const themeSeg=()=>[['system','monitor','Auto'],['light','sun','Claro'],['dark',
 /* ---------- navegação ---------- */
 const NAV_TOP=[['inicio','home','Início'],['tarefas','todo','Minhas tarefas'],['calendario','cal','Calendário'],['portal','check','Portal do cliente']];
 const NAV_ADS=[['campanhas','mega','Campanhas'],['otimizacao','bolt','Em otimização'],['anuncios','target','Anúncios']];
-const NAV_GES=[['agenda','cal','Agenda'],['leads','bell','Leads'],['senhas','lock','Cofre de senhas'],['automacoes','bolt','Automações'],['financeiro','wallet','Financeiro'],['clientes','users','Clientes'],['equipe','sliders','Equipe e aparência']];
+const NAV_GES=[['agenda','cal','Agenda'],['leads','bell','Leads']];
+const NAV_ADM=[['senhas','lock','Cofre de senhas'],['automacoes','bolt','Automações'],['financeiro','wallet','Financeiro'],['clientes','users','Clientes'],['equipe','sliders','Equipe e acessos']];
+try{ui.admOpen=localStorage.getItem('baseus-adm-open')==='1'}catch(e){}
 const STAGE_DOT={ideia:'gray',copy:'blue',criacao:'amber',design:'accent',edicao:'red',aprov:'amber',pub:'green',ads:'accent'};
 const curStage=()=>ui.view.startsWith('etapa-')?ui.view.slice(6):null;
 function renderNav(){
@@ -1113,7 +1120,9 @@ function renderNav(){
   +(NAV_ADS.some(x=>can(x[0]))?'<div class="nav-h">Tráfego pago</div>':'')
   +NAV_ADS.filter(x=>can(x[0])).map(x=>a(x[0],ic(x[1]),x[2],x[0]==='anuncios'?n(S.posts.filter(p=>p.stage==='ads'&&p.status!=='Encerrado').length):x[0]==='otimizacao'&&optList().length?`<span class="count">${optList().length}</span>`:'')).join('')
   +(NAV_GES.some(x=>can(x[0]))?'<div class="nav-h">Gestão</div>':'')
-  +NAV_GES.filter(x=>can(x[0])).map(x=>a(x[0],ic(x[1]),x[2]==='Equipe e aparência'?'Equipe e acessos':x[2],x[0]==='leads'&&leadsNew()?`<span class="count">${leadsNew()}</span>`:x[0]==='agenda'&&bookNew()?`<span class="count">${bookNew()}</span>`:'')).join('');
+  +NAV_GES.filter(x=>can(x[0])).map(x=>a(x[0],ic(x[1]),x[2],x[0]==='leads'&&leadsNew()?`<span class="count">${leadsNew()}</span>`:x[0]==='agenda'&&bookNew()?`<span class="count">${bookNew()}</span>`:'')).join('')
+  +(()=>{const L=NAV_ADM.filter(x=>can(x[0]));if(!L.length)return'';if(ui._navV!==ui.view&&L.some(x=>x[0]===ui.view))ui.admOpen=true;ui._navV=ui.view;const open=!!ui.admOpen;
+   return`<button class="nav-tg ${open?'open':''}" data-act="admToggle" aria-expanded="${open}">${ic('chevR')}<span>Administração</span></button><div class="nav-sub" ${open?'':'hidden'}>${L.map(x=>a(x[0],ic(x[1]),x[2])).join('')}</div>`})();
 }
 const FUNIL=['Topo','Meio','Fundo'];
 const OBJ=['Autoridade','Educação','Engajamento','Conexão','Prova social','Conversão'];
@@ -2154,8 +2163,11 @@ const leadWhen=s=>{if(!s)return'—';const d=new Date(s);return`${d.getDate()} $
 const AG_URL='https://app.stagemed.com.br/agendar';
 const pad2=n=>String(n).padStart(2,'0');
 const AG_DOW=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
-const AG_DEF=()=>{const w={};[1,2,3,4,5].forEach(d=>{w[d]=[['09:00','12:00'],['14:00','18:00']]});return{on:false,title:'Reunião com a Stage',desc:'',dur:30,buffer:0,notice:12,ahead:21,host:'',off:[],week:w}};
-const agCfg=()=>{if(!S.settings.agenda)S.settings.agenda=AG_DEF();const a=S.settings.agenda;if(!a.week)a.week={};if(!a.off)a.off=[];return a};
+const GV_URL='https://app.stagemed.com.br/gravar';
+const agGV=()=>ui.agK==='gravacao';
+const agKind=b=>b.kind==='gravacao'?'gravacao':'reuniao';
+const AG_DEF=gv=>{const w={};[1,2,3,4,5].forEach(d=>{w[d]=gv?[['08:00','12:00'],['14:00','18:00']]:[['09:00','12:00'],['14:00','18:00']]});return gv?{on:false,title:'Gravação com a Stage',desc:'',dur:120,buffer:0,notice:48,ahead:30,host:'',place:'',off:[],week:w}:{on:false,title:'Reunião com a Stage',desc:'',dur:30,buffer:0,notice:12,ahead:21,host:'',off:[],week:w}};
+const agCfg=()=>{const k=agGV()?'gravacao':'agenda';if(!S.settings[k])S.settings[k]=AG_DEF(agGV());const a=S.settings[k];if(!a.week)a.week={};if(!a.off)a.off=[];return a};
 const agFmt=(iso,o)=>new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,...o}).format(new Date(iso));
 const bookNew=()=>(S.bookings||[]).filter(b=>!b.seen&&b.status!=='cancelado').length;
 async function aFn(action,extra={}){const{data}=await sb.auth.getSession();const tok=data&&data.session&&data.session.access_token;
@@ -2175,15 +2187,18 @@ function agConnect(){
  agClient.requestCode();
 }
 function vAgenda(){
+ const GV=agGV(),K=GV?'gravacao':'reuniao',URL=GV?GV_URL:AG_URL,n=GV?'gravação':'reunião',ns=GV?'gravações':'reuniões',NS=GV?'Gravações':'Reuniões';
  const a=agCfg(),now=Date.now(),todayK=agFmt(new Date().toISOString(),{year:'numeric',month:'2-digit',day:'2-digit'});
- const B=[...(S.bookings||[])].sort((x,y)=>String(x.start).localeCompare(String(y.start)));
+ const B=[...(S.bookings||[])].filter(b=>agKind(b)===K).sort((x,y)=>String(x.start).localeCompare(String(y.start)));
+ const nNew=k=>(S.bookings||[]).filter(b=>agKind(b)===k&&!b.seen&&b.status!=='cancelado').length;
+ const tab=(k,t)=>`<button class="btn sm ${K===k?'pri':''}" data-act="agTab" data-k="${k}">${t}${K!==k&&nNew(k)?` <span class="pill t-accent">${nNew(k)}</span>`:''}</button>`;
  const live=b=>b.status!=='cancelado'&&Date.parse(b.end)>now;
  const up=B.filter(live),past=B.filter(b=>!live(b)).reverse();
- if(B.some(b=>!b.seen))setTimeout(()=>{(S.bookings||[]).forEach(b=>{b.seen=true});save();renderNav()},1200);
+ if(B.some(b=>!b.seen))setTimeout(()=>{(S.bookings||[]).forEach(b=>{if(agKind(b)===K)b.seen=true});save();renderNav();if(ui.view==='agenda')render()},1200);
  if(ui.agG===undefined&&CLOUD){ui.agG='…';aFn('status').then(j=>{ui.agG=j.connected?{email:j.email||''}:j.status===200?null:{err:j.error||'Erro'};if(ui.view==='agenda')render()}).catch(()=>{ui.agG={err:'Sem conexão'};if(ui.view==='agenda')render()})}
  const g=ui.agG,cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
  const gOn=g&&g.email!==undefined;
- const gRow=`<div class="agz-g"><div class="t"><span class="ico">${ic('cal')}</span><div><b>${gOn?'Google Agenda conectado':'Google Agenda'}</b><span>${g==='…'?'Verificando conexão…':gOn?`${g.email?esc(g.email)+' · ':''}seus compromissos bloqueiam horários e cada reunião ganha link do Meet.`:g&&g.err?esc(g.err):'Conecte para bloquear horários em que você já tem compromisso e criar o link do Meet sozinho.'}</span></div></div>
+ const gRow=`<div class="agz-g"><div class="t"><span class="ico">${ic('cal')}</span><div><b>${gOn?'Google Agenda conectado':'Google Agenda'}</b><span>${g==='…'?'Verificando conexão…':gOn?`${g.email?esc(g.email)+' · ':''}${GV?'seus compromissos bloqueiam horários e cada gravação entra na sua agenda.':'seus compromissos bloqueiam horários e cada reunião ganha link do Meet.'}`:g&&g.err?esc(g.err):(GV?'Conecte para bloquear horários em que você já tem compromisso e mandar o convite da gravação.':'Conecte para bloquear horários em que você já tem compromisso e criar o link do Meet sozinho.')}</span></div></div>
   ${g==='…'?'':gOn?`<button class="btn sm ghost" data-act="agDisc">Desconectar</button>`:g&&g.err?`<button class="btn sm" data-act="agRetry">Tentar de novo</button>`:`<button class="btn sm pri" data-act="agConn">${ic('cal')}Conectar Google Agenda</button>`}</div>`;
  const bk=b=>{const cx=b.status==='cancelado',isToday=agFmt(b.start,{year:'numeric',month:'2-digit',day:'2-digit'})===todayK;
   return`<div class="agz-bk${cx?' cx':''}${isToday&&!cx?' today':''}"><div class="agz-dt"><span>${isToday?'Hoje':agFmt(b.start,{month:'short'}).replace('.','')}</span><b>${agFmt(b.start,{day:'numeric'})}</b></div>
@@ -2193,33 +2208,35 @@ function vAgenda(){
   <div class="row wrap" style="gap:6px">${b.meet&&!cx?`<a class="btn sm pri" href="${esc(b.meet)}" target="_blank" rel="noopener">Google Meet</a>`:''}${b.whats?`<a class="btn sm" href="https://wa.me/${leadWa(b.whats)}" target="_blank" rel="noopener">WhatsApp ${esc(leadTel(b.whats))}</a>`:''}${b.email?`<a class="btn sm ghost" href="mailto:${esc(b.email)}">${esc(b.email)}</a>`:''}${!cx&&live(b)?`<button class="btn sm ghost" data-act="agCancel" data-id="${b.id}">Cancelar</button>`:''}</div></div></div>`};
  const opt2=(v,list,suf)=>list.map(x=>`<option value="${x}"${+v===x?' selected':''}>${x}${suf}</option>`).join('');
  const days=[1,2,3,4,5,6,0].map(d=>{const rg=a.week[d]||[];return`<div class="agz-day"><div class="agz-dn"><button class="sw ${rg.length?'on':''}" data-act="agDay" data-d="${d}" role="switch" aria-checked="${!!rg.length}" aria-label="${AG_DOW[d]}"><i></i></button>${AG_DOW[d]}</div>
-  <div class="agz-rg">${rg.length?rg.map((r,i)=>`<span class="agz-r"><input class="in" type="time" step="900" value="${r[0]}" data-chg="agRange" data-d="${d}" data-i="${i}" data-j="0" aria-label="${AG_DOW[d]} início"><span class="faint">até</span><input class="in" type="time" step="900" value="${r[1]}" data-chg="agRange" data-d="${d}" data-i="${i}" data-j="1" aria-label="${AG_DOW[d]} fim">${rg.length>1?`<button class="icon-btn" data-act="agRmR" data-d="${d}" data-i="${i}" aria-label="Tirar este horário">${ic('x')}</button>`:''}</span>`).join('')+(rg.length<3?`<button class="agz-add" data-act="agAddR" data-d="${d}" title="Adicionar outro horário" aria-label="Adicionar horário na ${AG_DOW[d]}">${ic('plus')}</button>`:''):'<span class="agz-off">Sem reuniões neste dia</span>'}</div></div>`}).join('');
+  <div class="agz-rg">${rg.length?rg.map((r,i)=>`<span class="agz-r"><input class="in" type="time" step="900" value="${r[0]}" data-chg="agRange" data-d="${d}" data-i="${i}" data-j="0" aria-label="${AG_DOW[d]} início"><span class="faint">até</span><input class="in" type="time" step="900" value="${r[1]}" data-chg="agRange" data-d="${d}" data-i="${i}" data-j="1" aria-label="${AG_DOW[d]} fim">${rg.length>1?`<button class="icon-btn" data-act="agRmR" data-d="${d}" data-i="${i}" aria-label="Tirar este horário">${ic('x')}</button>`:''}</span>`).join('')+(rg.length<3?`<button class="agz-add" data-act="agAddR" data-d="${d}" title="Adicionar outro horário" aria-label="Adicionar horário na ${AG_DOW[d]}">${ic('plus')}</button>`:''):`<span class="agz-off">Sem ${ns} neste dia</span>`}</div></div>`}).join('');
  const offs=[...a.off].sort().filter(x=>x>=TODAY_ISO);
- return`<div class="page-head"><div><h1>Agenda</h1><div class="sub">Clientes marcam reunião com você por um link · ${up.length} marcada${up.length===1?'':'s'}</div></div></div>
+ return`<div class="page-head"><div><h1>Agenda</h1><div class="sub">Clientes marcam ${n} com você por um link · ${up.length} marcada${up.length===1?'':'s'}</div></div></div>
+ <div class="row wrap" style="gap:6px;margin-bottom:14px">${tab('reuniao','Reuniões')}${tab('gravacao','Gravações')}</div>
  <div class="agz">
  <section class="box agz-hero">
   <div style="min-width:0"><div class="agz-k">Link para mandar aos clientes</div>
-   <div class="agz-url">${ic('link')}<span>${AG_URL.replace('https://','')}</span></div>
-   <div class="agz-acts"><button class="btn pri" data-act="agCopy">${ic('copy')}Copiar link</button><a class="btn" href="${AG_URL}" target="_blank" rel="noopener">Abrir página</a></div></div>
+   <div class="agz-url">${ic('link')}<span>${URL.replace('https://','')}</span></div>
+   <div class="agz-acts"><button class="btn pri" data-act="agCopy">${ic('copy')}Copiar link</button><a class="btn" href="${URL}" target="_blank" rel="noopener">Abrir página</a></div></div>
   <div class="agz-state"><button class="sw ${a.on?'on':''}" data-act="agOn" role="switch" aria-checked="${!!a.on}" aria-label="Agenda aberta"><i></i></button><div><b>${a.on?'Agenda aberta':'Agenda fechada'}</b><span>${a.on?'Clientes conseguem marcar':'A página avisa que não há horários'}</span></div></div>
   ${gRow}
  </section>
  <div class="agz-cols">
   <div>
-   <section class="box"><div class="box-h"><h2>Próximas reuniões</h2><span class="faint">${up.length}</span></div><div class="box-b">
-    ${up.map(bk).join('')||'<div class="agz-empty"><b>Nenhuma reunião marcada</b>Copie o link acima e mande para seus clientes.</div>'}
+   <section class="box"><div class="box-h"><h2>Próximas ${ns}</h2><span class="faint">${up.length}</span></div><div class="box-b">
+    ${up.map(bk).join('')||`<div class="agz-empty"><b>Nenhuma ${n} marcada</b>Copie o link acima e mande para seus clientes.</div>`}
     ${past.length?`<details style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px"><summary class="faint" style="cursor:pointer">Anteriores e canceladas (${past.length})</summary>${past.slice(0,40).map(bk).join('')}</details>`:''}
    </div></section>
   </div>
   <div>
    <section class="box"><div class="box-h"><h2>Configurações</h2><span class="faint">Horário de MS</span></div><div class="box-b">
     <div class="agz-f">
-     <div class="field"><label for="ag-title">Nome da reunião</label><input class="in" id="ag-title" value="${esc(a.title)}" data-chg="agSet" data-k="title" maxlength="80"></div>
+     <div class="field"><label for="ag-title">Nome da ${n}</label><input class="in" id="ag-title" value="${esc(a.title)}" data-chg="agSet" data-k="title" maxlength="80"></div>
      <div class="field"><label for="ag-host">Com quem</label><input class="in" id="ag-host" value="${esc(a.host||'')}" data-chg="agSet" data-k="host" placeholder="Matheus · Stage" maxlength="60"></div>
-     <div class="field full"><label for="ag-desc">Texto da página</label><textarea class="in" id="ag-desc" data-chg="agSet" data-k="desc" maxlength="400" placeholder="Escolha o dia e o horário que ficam melhor para você.">${esc(a.desc||'')}</textarea></div>
-     <div class="field"><label for="ag-dur">Duração</label><select class="in" id="ag-dur" data-chg="agSet" data-k="dur" data-n="1">${opt2(a.dur,[15,20,30,40,45,60,90],' min')}</select></div>
-     <div class="field"><label for="ag-buf">Intervalo entre reuniões</label><select class="in" id="ag-buf" data-chg="agSet" data-k="buffer" data-n="1">${opt2(a.buffer,[0,5,10,15,30],' min')}</select></div>
-     <div class="field"><label for="ag-not">Antecedência mínima</label><select class="in" id="ag-not" data-chg="agSet" data-k="notice" data-n="1">${opt2(a.notice,[0,1,2,4,12,24,48],' h')}</select></div>
+     ${GV?`<div class="field full"><label for="ag-place">Local da gravação</label><input class="in" id="ag-place" value="${esc(a.place||'')}" data-chg="agSet" data-k="place" placeholder="No seu consultório · ou o endereço do estúdio" maxlength="160"></div>`:''}
+     <div class="field full"><label for="ag-desc">Texto da página</label><textarea class="in" id="ag-desc" data-chg="agSet" data-k="desc" maxlength="400" placeholder="${GV?'Escolha o dia e o horário da sua gravação.':'Escolha o dia e o horário que ficam melhor para você.'}">${esc(a.desc||'')}</textarea></div>
+     <div class="field"><label for="ag-dur">Duração</label><select class="in" id="ag-dur" data-chg="agSet" data-k="dur" data-n="1">${GV?opt2(a.dur,[30,60,90,120,180,240,300,360,480],' min'):opt2(a.dur,[15,20,30,40,45,60,90],' min')}</select></div>
+     <div class="field"><label for="ag-buf">Intervalo entre ${ns}</label><select class="in" id="ag-buf" data-chg="agSet" data-k="buffer" data-n="1">${opt2(a.buffer,GV?[0,15,30,60,90,120]:[0,5,10,15,30],' min')}</select></div>
+     <div class="field"><label for="ag-not">Antecedência mínima</label><select class="in" id="ag-not" data-chg="agSet" data-k="notice" data-n="1">${opt2(a.notice,[0,1,2,4,12,24,48,72,96],' h')}</select></div>
      <div class="field"><label for="ag-ah">Até quantos dias à frente</label><select class="in" id="ag-ah" data-chg="agSet" data-k="ahead" data-n="1">${opt2(a.ahead,[7,14,21,30,45,60],' dias')}</select></div>
     </div>
     <div class="agz-sec"><h3>Horários disponíveis</h3><p>Os clientes só veem horários dentro destas faixas.</p>${days}</div>
@@ -2512,6 +2529,7 @@ let tt;function toast(t){const el=document.getElementById('toast');el.textConten
 
 /* ---------- ações ---------- */
 const A={
+ admToggle:()=>{ui.admOpen=!ui.admOpen;try{localStorage.setItem('baseus-adm-open',ui.admOpen?'1':'0')}catch(e){}renderNav()},
  adTab:el=>{ui.ad=ui.ad||{client:'all',camp:'all',st:'ativos'};ui.ad.st=el.dataset.v;render()},
  profile:()=>profileSheet(),
  sysNotifOn:async()=>{try{const p=await Notification.requestPermission();if(p==='granted'){ui.sysNotif=true;try{localStorage.setItem('baseus-sysnotif','1')}catch(e){}toast('Avisos do sistema ligados.')}else toast('O navegador bloqueou os avisos.')}catch(e){toast('Este navegador não aceita avisos.')}profileSheet()},
@@ -2635,13 +2653,14 @@ const A={
   else document.execCommand(c);I.rte(ed)},
  copyText:()=>{const p=S.posts.find(x=>x.id===ui.modal);const t=richText(p.copyText);if(!t){toast('O texto está vazio.');return}const ok=()=>toast('Texto copiado.');
   try{navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([cleanRich(p.copyText)],{type:'text/html'}),'text/plain':new Blob([t],{type:'text/plain'})})]).then(ok).catch(()=>navigator.clipboard.writeText(t).then(ok))}catch(e){navigator.clipboard.writeText(t).then(ok).catch(()=>toast('Não consegui copiar.'))}},
- agOn:()=>{const a=agCfg();a.on=!a.on;save();render();toast(a.on?'Agenda aberta para clientes.':'Agenda fechada.')},
- agCopy:()=>{const ok=()=>toast('Link copiado.');try{navigator.clipboard.writeText(AG_URL).then(ok).catch(()=>prompt('Copie o link:',AG_URL))}catch(e){prompt('Copie o link:',AG_URL)}},
+ agTab:el=>{ui.agK=el.dataset.k==='gravacao'?'gravacao':'reuniao';render()},
+ agOn:()=>{const a=agCfg();a.on=!a.on;save();render();toast(a.on?(agGV()?'Agenda de gravação aberta para clientes.':'Agenda aberta para clientes.'):(agGV()?'Agenda de gravação fechada.':'Agenda fechada.'))},
+ agCopy:()=>{const U=agGV()?GV_URL:AG_URL,ok=()=>toast('Link copiado.');try{navigator.clipboard.writeText(U).then(ok).catch(()=>prompt('Copie o link:',U))}catch(e){prompt('Copie o link:',U)}},
  agConn:()=>agConnect(),
  agRetry:()=>{ui.agG=undefined;render()},
  agDisc:async()=>{if(!confirm('Desconectar o Google Agenda? A página continua funcionando, mas sem bloquear seus compromissos nem criar link do Meet.'))return;await aFn('disconnect');ui.agG=null;render();toast('Google Agenda desconectado.')},
- agCancel:async el=>{const b=(S.bookings||[]).find(x=>x.id===el.dataset.id);if(!b||!confirm(`Cancelar a reunião com ${b.name}? ${b.eventId?'O cliente recebe o aviso de cancelamento do Google.':''}`))return;el.disabled=true;const j=await aFn('cancel',{id:b.id});if(j.ok){b.status='cancelado';snapshot();render();toast(j.google?'Reunião cancelada. O cliente recebe o aviso do Google.':'Reunião cancelada. Avise o cliente pelo WhatsApp.')}else{el.disabled=false;toast(j.error||'Não foi possível cancelar.')}},
- agDay:el=>{const a=agCfg(),d=el.dataset.d;a.week[d]=(a.week[d]||[]).length?[]:[['09:00','12:00'],['14:00','18:00']];save();render()},
+ agCancel:async el=>{const b=(S.bookings||[]).find(x=>x.id===el.dataset.id);if(!b||!confirm(`Cancelar a ${agKind(b)==='gravacao'?'gravação':'reunião'} com ${b.name}? ${b.eventId?'O cliente recebe o aviso de cancelamento do Google.':''}`))return;el.disabled=true;const j=await aFn('cancel',{id:b.id});if(j.ok){b.status='cancelado';snapshot();render();toast((agKind(b)==='gravacao'?'Gravação cancelada.':'Reunião cancelada.')+(j.google?' O cliente recebe o aviso do Google.':' Avise o cliente pelo WhatsApp.'))}else{el.disabled=false;toast(j.error||'Não foi possível cancelar.')}},
+ agDay:el=>{const a=agCfg(),d=el.dataset.d;a.week[d]=(a.week[d]||[]).length?[]:AG_DEF(agGV()).week[1];save();render()},
  agAddR:el=>{const a=agCfg(),r=a.week[el.dataset.d]||(a.week[el.dataset.d]=[]);const last=r[r.length-1];const st=last?last[1]:'09:00';const [h,m]=st.split(':').map(Number);const en=pad2(Math.min(23,h+2))+':'+pad2(m);r.push([st,en>st?en:'23:45']);save();render()},
  agRmR:el=>{const a=agCfg();(a.week[el.dataset.d]||[]).splice(+el.dataset.i,1);save();render()},
  agOffAdd:()=>{const v=(document.getElementById('ag-offd')||{}).value;if(!v){toast('Escolha o dia.');return}const a=agCfg();if(!a.off.includes(v))a.off.push(v);a.off=a.off.filter(x=>x>=TODAY_ISO);save();render()},
