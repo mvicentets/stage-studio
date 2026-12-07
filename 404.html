@@ -1119,7 +1119,7 @@ const isLate=p=>p.date&&p.date<TODAY_ISO&&!['postado','agendado'].includes(phase
 const HOL={'01-01':'Ano Novo','04-07':'Dia Mundial da Saúde|s','04-21':'Tiradentes','05-01':'Dia do Trabalho','09-07':'Independência','09-10':'Prevenção do Suicídio|s','10-10':'Saúde Mental|s','10-12':'N. Sra. Aparecida','10-18':'Dia do Médico|s','11-02':'Finados','11-14':'Dia Mundial do Diabetes|s','11-15':'Proclamação da República','11-20':'Consciência Negra','12-01':'Luta contra a AIDS|s','12-25':'Natal','12-31':'Réveillon'};
 
 /* ---------- dados de exemplo ---------- */
-function topic(p){const t=p.title.split('—');return(t.length>1?t.slice(1).join('—'):p.title).trim()}
+function topic(p){const raw=String(p.title||'').replace(/^\s*\[[^\]]*\]\s*/,'');const m=raw.match(/^[^—|]*?\s[—|]\s*(.+)$/);return((m&&m[1])||raw||p.title||'').trim()}
 function makeCaption(title,c){
  const t=title.split('—');const top=(t.length>1?t.slice(1).join('—'):title).trim();
  return`${top}.\n\nMuita gente passa por isso em silêncio e acha que é falta de esforço. Não é. Entender o que está por trás é o primeiro passo para cuidar de verdade.\n\nSalve este post e envie para alguém que precisa ouvir isso.\n\n———\n${c.name}\n${c.area}`;
