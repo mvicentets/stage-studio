@@ -3,6 +3,10 @@
 <meta name="apple-mobile-web-app-title" content="Baseus">
 <meta name="application-name" content="Baseus | Stage">
 <meta name="theme-color" content="#1A3FF5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>(function(){if(/^\/conteudos\//i.test(location.pathname)||/[?&]portal=/.test(location.search))return;var l=document.createElement("link");l.rel="manifest";l.href="/manifest.webmanifest";document.head.appendChild(l);window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e});if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})})()</script>
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap">
 <script>window.STAGE_CLOUD={"url": "https://bfpzjpwtzogtgwwklkjz.supabase.co", "key": "sb_publishable_S_0MZ2yopkPPBIOT3dERmw_IQPvdAzE", "gclient": "694342348907-p46qdnv9i3dup460ltpplpq610pj4mlf.apps.googleusercontent.com"}</script>
 <meta charset="utf-8">
@@ -1154,6 +1158,7 @@ button.me:hover{background:var(--hover)}
  body.rep-deck-print>*:not(#repDeck){display:none!important}
  body.rep-deck-print #repDeck{display:block!important}
 }
+.inst-l{margin:0 0 12px;padding-left:20px;display:flex;flex-direction:column;gap:10px;line-height:1.5}
 </style>
 
 <div class="app">
@@ -1580,8 +1585,18 @@ function profileSheet(){const u=ME(),im=avImg(u.id);const m=document.getElementB
  m.innerHTML=`<div class="backdrop" data-act="closeModal"></div><div class="sheet narrow" role="dialog" aria-modal="true" aria-label="Meu perfil"><div class="sheet-h"><b class="grow">Meu perfil</b><button class="icon-btn" data-act="closeModal" aria-label="Fechar">${ic('x')}</button></div>
  <div class="prof">${av(u.id)}<div><b>${esc(u.name)}</b><div class="meta">${esc(u.email||'')}</div></div>
  <div class="row wrap" style="justify-content:center"><label class="btn pri">${ic('upload')}${im?'Trocar foto':'Adicionar foto'}<input type="file" accept="image/*" data-chg="avatar"></label>${im?'<button class="btn ghost" data-act="avatarDel">Remover foto</button>':''}</div>
- <div class="meta">A foto aparece nas tarefas, nos comentários e na equipe.</div>${'Notification' in window?`<div class="row wrap" style="justify-content:center;margin-top:8px">${ui.sysNotif&&Notification.permission==='granted'?`<span class="meta">✓ Avisos do sistema ligados</span><button class="btn sm ghost" data-act="sysNotifOff">Desligar</button>`:`<button class="btn sm" data-act="sysNotifOn">${ic('bell')}Avisar mesmo com o app em segundo plano</button>`}</div>`:''}${GDRIVE?`<div class="row wrap" style="justify-content:center;margin-top:8px">${ui.gState==='connected'||gOk()?`<span class="meta">✓ Google Drive conectado</span><button class="btn sm ghost" data-act="gDisconnect">Desconectar</button>`:`<button class="btn sm" data-act="gConnect">Conectar Google Drive</button>`}</div>`:''}</div></div>`;
+ <div class="meta">A foto aparece nas tarefas, nos comentários e na equipe.</div>${CLOUD&&!isStandalone()?`<div class="row wrap" style="justify-content:center;margin-top:8px"><button class="btn sm pri" data-act="appInstall">${ic('download')}Instalar o Baseus neste aparelho</button></div>`:''}${'Notification' in window?`<div class="row wrap" style="justify-content:center;margin-top:8px">${ui.sysNotif&&Notification.permission==='granted'?`<span class="meta">✓ Avisos do sistema ligados</span><button class="btn sm ghost" data-act="sysNotifOff">Desligar</button>`:`<button class="btn sm" data-act="sysNotifOn">${ic('bell')}Avisar mesmo com o app em segundo plano</button>`}</div>`:''}${GDRIVE?`<div class="row wrap" style="justify-content:center;margin-top:8px">${ui.gState==='connected'||gOk()?`<span class="meta">✓ Google Drive conectado</span><button class="btn sm ghost" data-act="gDisconnect">Desconectar</button>`:`<button class="btn sm" data-act="gConnect">Conectar Google Drive</button>`}</div>`:''}</div></div>`;
  m.hidden=false;ui.modal='__profile'}
+const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+window.addEventListener('appinstalled',()=>{window.__bip=null;toast('Baseus instalado. Ele agora abre como um app.')});
+function installHelp(){const m=document.getElementById('modal');const ios=isIOS(),saf=/Safari/.test(navigator.userAgent)&&!/Chrome|CriOS|Edg|FxiOS/.test(navigator.userAgent);
+ const steps=ios?(saf?['Toque no botão Compartilhar (o quadrado com a seta para cima), na barra do Safari.','Role e toque em “Adicionar à Tela de Início”.','Toque em “Adicionar”. O ícone do Baseus aparece junto dos seus apps.']:['No iPhone, a instalação só funciona pelo Safari.','Abra app.stagemed.com.br no Safari, entre na sua conta e volte aqui em Meu perfil.'])
+  :saf?['No Safari do Mac: menu Arquivo → “Adicionar ao Dock”.','O Baseus aparece no Dock e abre em uma janela própria.']
+  :['No Chrome ou Edge: clique no ícone de instalar, na ponta direita da barra de endereço (um monitor com uma seta).','Ou abra o menu ⋮ → “Transmitir, salvar e compartilhar” → “Instalar página como app”.','Confirme em “Instalar”.'];
+ m.innerHTML=`<div class="backdrop" data-act="closeModal"></div><div class="sheet narrow" role="dialog" aria-modal="true" aria-label="Instalar o Baseus"><div class="sheet-h"><b class="grow">Instalar o Baseus</b><button class="icon-btn" data-act="closeModal" aria-label="Fechar">${ic('x')}</button></div>
+ <div class="sheet-b one"><ol class="inst-l">${steps.map(s=>`<li>${s}</li>`).join('')}</ol><div class="meta">Instalado, o Baseus abre em tela cheia, com ícone próprio${ios?', e é o único jeito de receber avisos no iPhone':''}.</div></div></div>`;
+ m.hidden=false;ui.modal='__install'}
 const metricsDays=()=>{const n=Number((S.settings||{}).metricsDays);return n>=1&&n<=60?Math.round(n):7};
 function vAuto(){
  const R=S.rules||[];
@@ -3194,6 +3209,7 @@ let tt;function toast(t){const el=document.getElementById('toast');el.textConten
 
 /* ---------- ações ---------- */
 const A={
+ appInstall:async()=>{const e=window.__bip;if(e){window.__bip=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome==='accepted'){closeModal();return}}catch(x){}}installHelp()},
  repCli:el=>{ui.repCli=el.dataset.id;render()},
  repNav:el=>{ui.repYm=ymShift(ui.repYm,Number(el.dataset.d));render()},
  repBanco:el=>{ui.bk={client:el.dataset.id,format:'all',funil:'all',q:''};go('banco')},
@@ -3646,11 +3662,10 @@ async function clientBoot(){
  }catch(e){showAuth('erro',String(e.message||e))}};
  sc.onerror=()=>showAuth('erro');document.head.appendChild(sc)}
 /* ---------- novidades: aparece uma vez por versão ---------- */
-const NEWS={id:'2026-12-07d',title:'Novidades no Baseus',sub:'Agora dá para montar o relatório mensal de cada cliente e mandar pelo portal.',items:[
- {perm:'relatorios',icon:'pie',c:'#1A3FF5',t:'Relatórios, no menu Gestão',d:'Escolha o cliente e o mês. O relatório se monta sozinho com as métricas do Banco de posts, os destaques do mês e as campanhas.'},
- {perm:'relatorios',icon:'msg',c:'#E07A1F',t:'Escreva o resumo',d:'Preencha "Resumo do mês" e "Próximo mês" com as suas palavras. Se faltar métrica em algum post, o app avisa e leva direto para o Banco de posts.'},
- {perm:'relatorios',icon:'send',c:'#2E7D52',t:'Publique no portal',d:'Em "Publicar no portal" o cliente passa a ver a aba Relatórios. Se os números mudarem depois, é só clicar em "Atualizar no portal".'},
- {perm:'relatorios',icon:'download',c:'#8B5CF6',t:'PDF com a cara da Stage',d:'"Imprimir / salvar PDF" gera uma apresentação no modelo da Stage: capa, números do mês, destaques, calendário, post a post, tráfego pago e próximo mês. Pronta para mandar ao cliente.'}
+const NEWS={id:'2026-12-07e',title:'Novidades no Baseus',sub:'Agora dá para instalar o Baseus como um app no computador e no celular.',items:[
+ {perm:null,icon:'download',c:'#1A3FF5',t:'Instale o Baseus',d:'Clique na sua foto (Meu perfil) e em "Instalar o Baseus neste aparelho". Ele ganha ícone próprio e abre em tela cheia, sem a barra do navegador.'},
+ {perm:null,icon:'user',c:'#E07A1F',t:'No iPhone, pelo Safari',d:'Abra o Baseus no Safari, toque em Compartilhar e em "Adicionar à Tela de Início". O botão em Meu perfil mostra o passo a passo.'},
+ {perm:null,icon:'bell',c:'#2E7D52',t:'Avisos com o app fechado: em breve',d:'Instalar agora já deixa tudo pronto para a próxima novidade, que é receber avisos de tarefas, comentários e aprovações mesmo com o Baseus fechado.'}
 ]};
 /* ---------- aviso de tarefa urgente: aparece ao abrir o app até a tarefa ser concluída ---------- */
 const urgList=()=>myTodos().filter(t=>!t.done&&t.urg==='urgente').sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
