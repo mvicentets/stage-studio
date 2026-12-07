@@ -1055,14 +1055,14 @@ button.me:hover{background:var(--hover)}
 .dk-hd span{color:var(--mut)}.dk-hd b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dk-ft{margin-top:auto;display:flex;align-items:center;gap:24px;font-size:10px;letter-spacing:.09em;color:var(--mut);padding-top:16px}
 .dk-bar{flex:1;height:2px;background:var(--ln);border-radius:2px;overflow:hidden}
-.dk-bar i,.dk-gr{background:linear-gradient(90deg,#FF3D1F,#FF7A21 22%,#FFB21E 42%,#1E48FF 72%,#22F08F)}
+.dk-bar i{background:linear-gradient(90deg,#FF3D1F,#FF7A21 22%,#FFB21E 42%,#1E48FF 72%,#22F08F)}
 .dk-bar i{display:block;height:100%}
-.dk-gr{-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+.dk-gr{white-space:nowrap}
 .dk-tag{display:inline-flex;align-items:center;gap:7px;background:#1E48FF;color:#fff;border-radius:99px;padding:5px 12px;font-size:10px;letter-spacing:.09em;align-self:flex-start}
 .dk-tag::before{content:'';width:5px;height:5px;border-radius:50%;background:#fff}
 .dk-h{font-size:56px;line-height:1.02;letter-spacing:-.035em;font-weight:500;margin:18px 0 0}
 .dk-h em{font-size:1.06em}
-.dk-lead{font-size:15px;line-height:1.65;color:var(--mut);margin:18px 0 0;max-width:460px}
+.dk-lead{text-wrap:pretty;font-size:15px;line-height:1.65;color:var(--mut);margin:18px 0 0;max-width:460px}
 .dk-row{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-top:26px}
 .dk-row .dk-h{margin:0}.dk-side{max-width:330px;margin:0 0 6px}
 .dk-two{display:grid;grid-template-columns:1.2fr 1fr;gap:70px;margin-top:40px}
@@ -1093,8 +1093,8 @@ button.me:hover{background:var(--hover)}
 /* destaques */
 .dk-tops{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px;flex:1;min-height:0}
 .dk-top{background:#fff;color:#111;border-radius:18px;padding:14px;display:flex;gap:16px;min-height:0}
-.dk-th{position:relative;width:150px;flex:none;border-radius:12px;overflow:hidden}
-.dk-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dk-th{position:relative;width:170px;flex:none;border-radius:12px;overflow:hidden}
+.dk-th.img{align-self:flex-start;background:#f1f0ec!important}.dk-th.img img{display:block;width:100%;height:auto;max-height:470px;object-fit:contain}
 .dk-chip{position:absolute;left:10px;top:10px;display:inline-flex;align-items:center;gap:6px;color:#fff;font-size:12px;font-weight:600}
 .dk-chip i{width:6px;height:6px;border-radius:50%;background:currentColor}
 .dk-th .dk-chip{background:rgba(0,0,0,.35);padding:4px 9px;border-radius:99px}
@@ -2710,6 +2710,10 @@ const DK_FC={reels:DK.blue,carrossel:DK.orange,estatico:DK.yellow,stories:DK.gre
 const DK_FI={estatico:1,stories:1};/* formatos com texto escuro */
 const DK_FN={reels:'Reel',carrossel:'Carrossel',estatico:'Estático',stories:'Stories',anuncio:'Anúncio'};
 function dkImg(id){const p=S.posts.find(x=>x.id===id);if(!p)return'';const sl=(p.slides||[]).find(x=>x&&x.url);if(sl)return sl.url;if(p.mediaUrl&&!(p.mediaType||'').startsWith('video'))return p.mediaUrl;const d=p.driveUrl&&driveId(p.driveUrl);return d?`https://drive.google.com/thumbnail?id=${d}&sz=w600`:''}
+const DK_RAIN=[[0,[255,61,31]],[.25,[255,122,33]],[.48,[255,178,30]],[.76,[30,72,255]],[1,[34,240,143]]];
+function dkRain(s){const ch=[...String(s)],n=Math.max(1,ch.filter(x=>x.trim()).length-1);let k=0;
+ return ch.map(x=>{if(!x.trim())return' ';const t=k++/n;let i=0;while(i<DK_RAIN.length-2&&t>DK_RAIN[i+1][0])i++;const[a,A]=DK_RAIN[i],[b,B]=DK_RAIN[i+1],u=(t-a)/(b-a||1);return`<span style="color:rgb(${A.map((v,j)=>Math.round(v+(B[j]-v)*u)).join(',')})">${esc(x)}</span>`}).join('')}
+const dkNoOrphan=html=>html.replace(/(<p class="dk-lead[^"]*">)([\s\S]*?)(<\/p>)/g,(m,a,b,c)=>a+b.split('<br>').map(seg=>seg.replace(/ ([^ <>]+)\s*$/,'&nbsp;$1')).join('<br>')+c);
 function repDeck(R,c){
  const nf=n=>Math.round(n||0).toLocaleString('pt-BR'),t=R.t,pv=R.prev||{};const m=Number(R.ym.split('-')[1]),y=R.ym.slice(0,4);
  const MES_=MESES[m-1],mes=MES_.toLowerCase(),pm=MESES[(m+10)%12].toLowerCase(),nx=MESES[m%12].toLowerCase();
@@ -2722,7 +2726,7 @@ function repDeck(R,c){
  const fmts=Object.entries(R.fmt).sort((a,b)=>b[1].n-a[1].n);
  const pages=[];
  const head=(cols)=>`<div class="dk-hd">${cols.map(([a,b],i)=>`<div${i===cols.length-1?' class="r"':''}><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div>`;
- const it=s=>`<em>${s}</em>`,gr=s=>`<em class="dk-gr">${s}</em>`;
+ const it=s=>`<em>${s}</em>`,gr=s=>`<em class="dk-gr">${dkRain(s)}</em>`;
  /* 1. capa */
  pages.push({dark:1,cover:1,html:`${head([['[ STAGE ]','RELATÓRIO MENSAL'],['CLIENTE',cname],['PERÍODO',MES_.toUpperCase()+' '+y],['PUBLICADOS',t.n+' CONTEÚDO'+(t.n===1?'':'S')]])}
   <h1 class="dk-cover-t">${esc(MES_)},<br>${gr('em números')}<i class="dk-dot"></i></h1>
@@ -2741,9 +2745,9 @@ function repDeck(R,c){
  /* 3. destaques */
  if(top.length)pages.push({dark:1,html:`${head([['[ 02 — DESTAQUES ]','O QUE MAIS FUNCIONOU'],['CRITÉRIO','VISUALIZAÇÕES'],['MELHOR POST',nf(top[0].m.alcance)+' VISUALIZAÇÕES'],['PÁGINA','@P']])}
   <div class="dk-row"><h2 class="dk-h">Os conteúdos que<br>${it('mais rodaram.')}</h2><p class="dk-lead dk-side">Os ${top.length===1?'destaque':top.length+' destaques'} de ${esc(mes)}, em ordem de visualizações.</p></div>
-  <div class="dk-tops">${top.map((p,i)=>{const im=dkImg(p.id);return`<article class="dk-top"><div class="dk-th" style="background:${DK_FC[p.format]||DK.blue}">${im?`<img src="${esc(im)}" alt="">`:`<span class="dk-thn ${DK_FI[p.format]?'ink':''}"><span class="dk-mono">Post</span><b>${p.n}</b></span>`}<span class="dk-chip ${DK_FI[p.format]?'ink':''}"><i></i>${DK_FN[p.format]||''}</span></div>
+  <div class="dk-tops">${top.map((p,i)=>{const im=dkImg(p.id);return`<article class="dk-top"><div class="dk-th${im?' img':''}" style="background:${DK_FC[p.format]||DK.blue}">${im?`<img src="${esc(im)}" alt="">`:`<span class="dk-thn ${DK_FI[p.format]?'ink':''}"><span class="dk-mono">Post</span><b>${p.n}</b></span>`}<span class="dk-chip ${DK_FI[p.format]?'ink':''}"><i></i>${DK_FN[p.format]||''}</span></div>
    <div class="dk-tb"><span class="dk-mono">${String(i+1).padStart(2,'0')} / ${String(top.length).padStart(2,'0')} · ${fmtD(p.date).toUpperCase()}</span><b>${esc(p.title)}</b>
-   <div class="dk-tn"><span><b>${nf(p.m.alcance)}</b>visualizações</span><span><b>${nf(p.inter)}</b>interações</span><span><b>${nf(p.m.salvos)}</b>salvos</span></div></div></article>`}).join('')}</div>`});
+   <div class="dk-tn"><span><b>${nf(p.m.alcance)}</b>visualizaç${p.m.alcance===1?'ão':'ões'}</span><span><b>${nf(p.inter)}</b>interaç${p.inter===1?'ão':'ões'}</span><span><b>${nf(p.m.salvos)}</b>salvo${p.m.salvos===1?'':'s'}</span></div></div></article>`}).join('')}</div>`});
  /* 4. calendário */
  const first=new Date(Number(y),m-1,1),days=new Date(Number(y),m,0).getDate(),off=(first.getDay()+6)%7,weeks=Math.ceil((off+days)/7);
  const byDay={};posts.forEach(p=>{const d=Number((p.date||'').slice(8,10));if(d)(byDay[d]=byDay[d]||[]).push(p)});
@@ -2767,12 +2771,12 @@ function repDeck(R,c){
    ${k.opts.length?k.opts.map(h=>`<div class="dk-mc"><b>${esc(h.notes||'Otimização registrada')}</b><span class="dk-tg ${h.to!=null&&h.from!=null&&h.to!==h.from?'orange':'green'}">${esc(fmtD(h.date).toUpperCase())}${h.to!=null&&h.from!=null&&h.to!==h.from?' · VERBA '+esc(brl(h.from))+' → '+esc(brl(h.to)):''}</span></div>`).join(''):'<div class="dk-mc done"><b>Sem otimizações neste mês</b></div>'}</div>`).join('')}</div>`})}
  /* 7. fechamento */
  pages.push({dark:1,end:1,html:`${head([['[ STAGE ]','ESTRATÉGIA E CONTEÚDO'],['CLIENTE',cname],['PRÓXIMO MÊS',R.next?`${R.next} CONTEÚDO${R.next>1?'S':''} PLANEJADO${R.next>1?'S':''}`:nx.toUpperCase()],['PÁGINA','@P']])}
-  <h2 class="dk-end-t">Bora para<br>${gr(esc(nx)+'?')}</h2>
+  <h2 class="dk-end-t">Bora para<br>${gr(nx+'?')}</h2>
   ${R.proximos?`<p class="dk-lead dk-end-l">${repTxt(R.proximos)}</p>`:''}
   <div class="dk-band"><b>Conteúdo</b><i>✳</i><em>Resultado</em><i>✳</i><b>Ajustes</b><i>✳</i><em>Próximo ciclo</em><i>✳</i></div>
   <div class="dk-cover-f"><span class="dk-logo">${logo}</span><span class="dk-mono">STAGE® · DO PROJETO AO CLIENTE</span></div>`});
  const N=pages.length,pp=n=>String(n).padStart(2,'0');
- return pages.map((p,i)=>`<section class="dk-pg ${p.dark?'dark':''}">${p.html.replace('@P',`${pp(i+1)} / ${pp(N)}`)}${p.cover||p.end?'':`<div class="dk-ft"><span>STAGE × ${esc(cshort)}</span><span class="dk-bar"><i style="width:${(i+1)/N*100}%"></i></span><span>${pp(i+1)} / ${pp(N)}</span></div>`}</section>`).join('');
+ return dkNoOrphan(pages.map((p,i)=>`<section class="dk-pg ${p.dark?'dark':''}">${p.html.replace('@P',`${pp(i+1)} / ${pp(N)}`)}${p.cover||p.end?'':`<div class="dk-ft"><span>STAGE × ${esc(cshort)}</span><span class="dk-bar"><i style="width:${(i+1)/N*100}%"></i></span><span>${pp(i+1)} / ${pp(N)}</span></div>`}</section>`).join(''));
 }
 const repSet=(c,ym,patch)=>{const s=repStore(c);s[ym]=Object.assign(s[ym]||{},patch);return s[ym]};
 
