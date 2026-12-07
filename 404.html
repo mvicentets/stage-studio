@@ -994,6 +994,55 @@ button.me:hover{background:var(--hover)}
 .dsh-cr .num{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
 @media(max-width:1100px){.dsh-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.dsh-main{grid-template-columns:1fr}}
 @media(max-width:700px){.dsh-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.dsh-tile:last-child{grid-column:span 2}.dsh-tn{font-size:28px}.dsh-days{grid-template-columns:repeat(7,140px)}.dsh-cr{grid-template-columns:100px minmax(0,1fr) 40px}.dsh-cr .pill{display:none}}
+/* relatório mensal */
+.rep-wrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;margin-bottom:22px;align-items:start}
+.rep-clis{display:flex;flex-direction:column;gap:2px;padding:10px 8px;max-height:520px;overflow:auto}
+.rep-cli{display:flex;align-items:center;gap:9px;padding:8px 10px;border:0;border-radius:9px;background:none;color:var(--fg);font:inherit;font-size:14px;text-align:left;cursor:pointer;min-width:0}
+.rep-cli:hover{background:var(--hover)}.rep-cli.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.rep-cli .pill{padding:2px 5px}.rep-cli .pill .i{width:12px;height:12px}
+.rep-dot{width:9px;height:9px;border-radius:50%;flex:none}
+.rep-ctl .box-b{display:flex;flex-direction:column;gap:12px;padding:16px 18px}
+.rep-st{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--surface-2);color:var(--muted);font-size:14px}
+.rep-st>span{flex:1;min-width:200px}.rep-st .i{flex:none}
+.rep-st.t-green{background:var(--green-bg);color:var(--green)}.rep-st.t-amber{background:var(--amber-bg);color:var(--amber)}
+.rep-doc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px 32px;max-width:980px;margin:0 auto}
+.rep-hero{display:flex;align-items:center;gap:16px;padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.rep-hero .cav{width:56px;height:56px;font-size:20px}
+.rep-hero h1{margin:2px 0;font-size:28px;letter-spacing:-.02em}
+.rep-eye{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent-ink);font-weight:650}
+.rep-brand{display:flex;flex-direction:column;align-items:flex-end;font-weight:700;font-size:18px;letter-spacing:-.02em}
+.rep-ks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.rep-k{display:flex;flex-direction:column;gap:5px;padding:14px 15px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.rep-k .l{font-size:13px;color:var(--muted);font-weight:550}.rep-k .n{font-size:26px;font-weight:680;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.05}
+.rep-k .s{font-size:12px;color:var(--faint)}
+.rep-d{font-weight:650}.rep-d.up{color:var(--green)}.rep-d.down{color:var(--red)}
+.rep-sec{margin-top:26px;break-inside:avoid-page}.rep-sec h2{font-size:17px;margin:0 0 12px}
+.rep-p{margin:0;line-height:1.6;font-size:15px}
+.rep-top{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.rep-tc{display:flex;gap:12px;padding:10px;border:1px solid var(--line);border-radius:12px;break-inside:avoid;min-width:0}
+.rep-tm{position:relative;width:76px;flex:none}.rep-tm .media{width:76px;border-radius:8px}
+.rep-rank{position:absolute;top:4px;left:4px;background:var(--accent);color:var(--on-accent);font-size:11px;font-weight:700;padding:1px 6px;border-radius:99px}
+.rep-tb{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rep-l2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}
+.rep-tn{display:flex;flex-direction:column;gap:1px;font-size:13px;color:var(--muted);margin-top:2px}.rep-tn b{color:var(--fg)}
+.rep-fmt{display:flex;flex-direction:column;gap:10px}
+.rep-fr{display:grid;grid-template-columns:200px minmax(0,1fr) 150px;gap:12px;align-items:center;font-size:14px}
+.rep-fl{display:flex;gap:8px;align-items:center}.rep-fr .num{text-align:right}
+.rep-bar{height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden}.rep-bar i{display:block;height:100%;border-radius:99px}
+.rep-tbl{min-width:640px}.rep-tbl td:nth-child(2){min-width:200px}
+.rep-ctl textarea.in{min-height:72px;height:auto;resize:vertical}
+.rep-camps{display:grid;gap:10px}.rep-camp{padding:12px 14px;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:6px;break-inside:avoid}
+.rep-opts{margin:4px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
+@media(max-width:860px){.rep-wrap{grid-template-columns:1fr}.rep-clis{max-height:220px}.rep-doc{padding:18px 16px}.rep-hero{flex-wrap:wrap}.rep-brand{align-items:flex-start}.rep-fr{grid-template-columns:1fr 110px}.rep-bar{grid-column:1/-1;grid-row:2}}
+@media print{
+ @page{margin:12mm}
+ body.rep-print{background:#fff}
+ body.rep-print .side,body.rep-print .mtop,body.rep-print .mback,body.rep-print .fab,body.rep-print .toast,body.rep-print .notifs,body.rep-print .modal,body.rep-print #view>:not(.rep-doc){display:none!important}
+ body.rep-print .app{display:block}body.rep-print .main{padding:0!important;margin:0!important;max-width:none!important}
+ body.rep-print .rep-doc{border:0;padding:0;max-width:none}
+ body.rep-print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body.rep-print .tbl-wrap{overflow:visible}
+}
 </style>
 
 <div class="app">
@@ -1215,7 +1264,7 @@ const cl=id=>S.clients.find(c=>c.id===id)||{name:'—',short:'—',color:'#888',
 const user=id=>S.team.find(u=>u.id===id)||{name:'—'};
 const initials=s=>s.replace(/^(Dra?\.|Clínica)\s*/,'').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
 const ME=()=>S.team.find(u=>u.id===ui.as)||S.team[0];
-const PERMS=[['inicio','Início'],['calendario','Calendário'],['portal','Portal do cliente'],['campanhas','Campanhas'],['financeiro','Financeiro'],['clientes','Clientes'],['banco','Banco de posts'],['senhas','Cofre de senhas'],['anuncios','Anúncios']];
+const PERMS=[['inicio','Início'],['calendario','Calendário'],['portal','Portal do cliente'],['campanhas','Campanhas'],['financeiro','Financeiro'],['clientes','Clientes'],['banco','Banco de posts'],['relatorios','Relatórios'],['senhas','Cofre de senhas'],['anuncios','Anúncios']];
 const isAdmin=u=>u.role==='admin';
 function allowedStages(){const u=ME();return isAdmin(u)?STAGES.map(s=>s.id):((u.perms&&u.perms.stages)||[])}
 function can(view){if(view==='tarefas')return true;const u=ME();if(isAdmin(u))return true;if(view==='equipe'||view==='automacoes'||view==='leads'||view==='agenda')return false;if(view==='producao')return allowedStages().length>0;if(view.startsWith('etapa-'))return allowedStages().includes(view.slice(6));if(view==='otimizacao')view='campanhas';if(view==='ideias')return allowedStages().length>0;return!!(u.perms&&u.perms[view])}
@@ -1246,7 +1295,7 @@ const themeSeg=()=>[['system','monitor','Auto'],['light','sun','Claro'],['dark',
 /* ---------- navegação ---------- */
 const NAV_TOP=[['inicio','home','Início'],['tarefas','todo','Minhas tarefas'],['calendario','cal','Calendário'],['portal','check','Portal do cliente']];
 const NAV_ADS=[['campanhas','mega','Campanhas'],['otimizacao','bolt','Em otimização'],['anuncios','target','Anúncios']];
-const NAV_GES=[['agenda','cal','Agenda'],['leads','bell','Leads']];
+const NAV_GES=[['relatorios','pie','Relatórios'],['agenda','cal','Agenda'],['leads','bell','Leads']];
 const NAV_ADM=[['senhas','lock','Cofre de senhas'],['automacoes','bolt','Automações'],['financeiro','wallet','Financeiro'],['clientes','users','Clientes'],['equipe','sliders','Equipe e acessos']];
 try{ui.admOpen=localStorage.getItem('baseus-adm-open')==='1'}catch(e){}
 const STAGE_DOT={ideia:'gray',copy:'blue',criacao:'amber',design:'accent',edicao:'red',aprov:'amber',pub:'green',ads:'accent'};
@@ -1551,9 +1600,9 @@ function vAnuncios(){
  ${Object.keys(G).sort((a,b)=>cl(a).name.localeCompare(cl(b).name)).map(k=>`<section class="crv-client"><div class="grp-h"><span class="gtag lg" style="--c:${cl(k).color}">${esc(cl(k).name)}</span><span class="faint">${G[k].length} anúncio${G[k].length>1?'s':''}</span></div>
   ${byCamp(G[k]).map(([cid,arr])=>{const c=cid&&S.campaigns.find(x=>x.id===cid);return`<div class="crv-camp"><span class="nm" title="${esc(c?c.name:'Sem campanha')}">${ic('mega')}${esc(c?c.name:'Sem campanha')} · ${arr.length}</span><span class="ln"></span></div><div class="crv-grid">${arr.map(card).join('')}</div>`}).join('')}</section>`).join('')||'<div class="empty">Nenhum anúncio aqui. Crie um anúncio pelo botão “Novo anúncio”: ele começa em Design gráfico e, quando for aprovado, aparece nesta tela.</div>'}`;
 }
-const VIEWS={agenda:vAgenda,leads:vLeads,anuncios:vAnuncios,senhas:vSenhas,tarefas:vTarefas,automacoes:vAuto,banco:vBanco,inicio:vInicio,producao:vTodas,calendario:vCalendario,portal:vPortal2,campanhas:vCampanhas,otimizacao:vOtimizacao,ideias:vIdeias,financeiro:vFinanceiro,clientes:vClientes,equipe:vEquipe};
-const LABELS={anuncios:'Anúncios',senhas:'Cofre de senhas',tarefas:'Minhas tarefas',banco:'Banco de posts',automacoes:'Automações',inicio:'Início',producao:'Todas as tarefas',calendario:'Calendário',portal:'Portal do cliente',campanhas:'Campanhas',otimizacao:'Em otimização',ideias:'Banco de ideias',financeiro:'Financeiro',clientes:'Clientes',equipe:'Equipe e aparência'};
-const FAB={anuncios:['newAd','Novo anúncio'],senhas:['credNew','Nova senha'],tarefas:['todoFocus','Nova tarefa pessoal'],campanhas:['editCamp','Nova campanha'],otimizacao:null,ideias:null,clientes:['editClient','Novo cliente'],equipe:['addUser','Adicionar pessoa'],automacoes:['ruleNew','Nova automação'],financeiro:['finFocus','Novo lançamento'],banco:null,portal:null,agenda:null,leads:null};
+const VIEWS={agenda:vAgenda,leads:vLeads,anuncios:vAnuncios,senhas:vSenhas,tarefas:vTarefas,automacoes:vAuto,banco:vBanco,inicio:vInicio,producao:vTodas,calendario:vCalendario,portal:vPortal2,campanhas:vCampanhas,otimizacao:vOtimizacao,ideias:vIdeias,financeiro:vFinanceiro,relatorios:vRelatorios,clientes:vClientes,equipe:vEquipe};
+const LABELS={anuncios:'Anúncios',senhas:'Cofre de senhas',tarefas:'Minhas tarefas',banco:'Banco de posts',automacoes:'Automações',inicio:'Início',producao:'Todas as tarefas',calendario:'Calendário',portal:'Portal do cliente',campanhas:'Campanhas',otimizacao:'Em otimização',ideias:'Banco de ideias',financeiro:'Financeiro',relatorios:'Relatórios',clientes:'Clientes',equipe:'Equipe e aparência'};
+const FAB={anuncios:['newAd','Novo anúncio'],senhas:['credNew','Nova senha'],tarefas:['todoFocus','Nova tarefa pessoal'],campanhas:['editCamp','Nova campanha'],otimizacao:null,ideias:null,clientes:['editClient','Novo cliente'],equipe:['addUser','Adicionar pessoa'],automacoes:['ruleNew','Nova automação'],financeiro:['finFocus','Novo lançamento'],banco:null,relatorios:null,portal:null,agenda:null,leads:null};
 function fabSync(){const v=ui.view;const cfg=v in FAB?FAB[v]:(allowedStages().length?['newPost','Nova tarefa']:null);
  [document.getElementById('fab'),document.getElementById('mtPlus')].forEach(b=>{if(!b)return;b.hidden=!!ui.clientMode||!cfg;if(cfg){b.dataset.act=cfg[0];b.title=cfg[1];b.setAttribute('aria-label',cfg[1]);const sp=b.querySelector('span');if(sp)sp.textContent=cfg[1]}})}
 function render(){try{fabSync()}catch(e){}
@@ -2263,8 +2312,8 @@ function vPortal2(){
  const q=pQueueList();
  let h=pBanner(c)+`<div class="p-head"><div class="row" style="gap:14px">${cavH(c)}<div><h1>${esc(c.name)}</h1><div class="sub">${esc(c.area)}</div></div></div>
   <button class="btn" data-act="pQueue">${ic('check')}Fila de aprovação<span class="pill t-amber">${q.length}</span></button></div>
-  <div class="viewtabs"><button data-act="pTab" data-v="conteudo" class="${ui.pTab==='conteudo'?'on':''}">${ic('cal')}Conteúdo</button><button data-act="pTab" data-v="mensagens" class="${ui.pTab==='mensagens'?'on':''}">${ic('msg')}Mensagens</button></div>`;
- h+=ui.pTab==='mensagens'?pMsgs(c):pContent();
+  <div class="viewtabs"><button data-act="pTab" data-v="conteudo" class="${ui.pTab==='conteudo'?'on':''}">${ic('cal')}Conteúdo</button><button data-act="pTab" data-v="mensagens" class="${ui.pTab==='mensagens'?'on':''}">${ic('msg')}Mensagens</button>${repPubList(c).length?`<button data-act="pTab" data-v="relatorios" class="${ui.pTab==='relatorios'?'on':''}">${ic('pie')}Relatórios</button>`:''}</div>`;
+ h+=ui.pTab==='mensagens'?pMsgs(c):ui.pTab==='relatorios'&&repPubList(c).length?pReps(c):pContent();
  if(ui.pQueue)h+=pDrawer(q);
  if(open)h+=`<div class="pp-pop" role="dialog" aria-modal="true" aria-label="${esc(open.title)}"><div class="backdrop" data-act="pBack"></div><div class="pp-sheet"><button class="icon-btn pp-x" data-act="pBack" aria-label="Fechar">${ic('x')}</button>${pPostView(open)}</div></div>`;
  return h;
@@ -2454,6 +2503,89 @@ function vClientes(){
   </article>`}).join('')}</div>`;
 }
 
+
+/* ---------- RELATÓRIO MENSAL (equipe monta, publica no portal, cliente vê / imprime) ---------- */
+const REP_M=[['alcance','Visualizações'],['curtidas','Curtidas'],['comentarios','Comentários'],['compart','Compartilhamentos'],['salvos','Salvamentos'],['seguidores','Seguidores']];
+const ymShift=(ym,d)=>{const[y,m]=ym.split('-').map(Number);return ymOf(new Date(y,m-1+d,1))};
+const repNum=(p,k)=>Number((p.m||{})[k])||0;
+const repPosts=(cid,ym)=>S.posts.filter(p=>p.client===cid&&p.format!=='anuncio'&&!p.discarded&&phase(p)==='postado'&&(p.date||'').slice(0,7)===ym).sort(sortDate);
+function repTot(L){const t={n:L.length};REP_M.forEach(([k])=>{t[k]=L.reduce((a,p)=>a+repNum(p,k),0)});t.inter=t.curtidas+t.comentarios+t.compart+t.salvos;t.falta=L.filter(p=>!repNum(p,'alcance')).length;return t}
+const repStore=c=>{if(!c.reports||typeof c.reports!=='object')c.reports={};return c.reports};
+const repRec=(c,ym)=>((c&&c.reports)||{})[ym]||{};
+const repPubList=c=>Object.keys((c&&c.reports)||{}).filter(k=>c.reports[k]&&c.reports[k].pub&&c.reports[k].snap).sort().reverse();
+function repBuild(cid,ym){
+ const c=cl(cid),r=repRec(c,ym),L=repPosts(cid,ym),t=repTot(L),pv=repTot(repPosts(cid,ymShift(ym,-1)));
+ const eng=p=>repNum(p,'curtidas')+repNum(p,'comentarios')+repNum(p,'compart')+repNum(p,'salvos');
+ const posts=L.map(p=>({id:p.id,title:topic(p),format:p.format,date:p.date||'',person:p.person||'',m:Object.fromEntries(REP_M.map(([k])=>[k,repNum(p,k)])),inter:eng(p)}));
+ const top=[...posts].filter(p=>p.m.alcance||p.inter).sort((a,b)=>b.m.alcance-a.m.alcance||b.inter-a.inter).slice(0,3).map(p=>p.id);
+ const fmt={};posts.forEach(p=>{const f=fmt[p.format]=fmt[p.format]||{n:0,alcance:0,inter:0};f.n++;f.alcance+=p.m.alcance;f.inter+=p.inter});
+ const camps=r.noCamp?[]:(S.campaigns||[]).filter(k=>k.client===cid&&(k.status==='Ativa'||(k.optLog||[]).some(h=>(h.date||'').slice(0,7)===ym))).map(k=>({name:k.name||'',platform:k.platform||'',objetivo:k.objetivo||'',status:k.status||'',budget:Number(k.budget)||0,opts:(k.optLog||[]).filter(h=>(h.date||'').slice(0,7)===ym).map(h=>({date:h.date,notes:h.notes||'',from:h.budgetFrom??null,to:h.budgetTo??null}))}));
+ const nx=ymShift(ym,1),next=S.posts.filter(p=>p.client===cid&&p.format!=='anuncio'&&!p.discarded&&(p.date||'').slice(0,7)===nx).length;
+ return{ym,at:new Date().toISOString(),t,prev:{n:pv.n,alcance:pv.alcance,inter:pv.inter,salvos:pv.salvos,seguidores:pv.seguidores},posts,top,fmt,camps,next,resumo:r.resumo||'',proximos:r.proximos||''};
+}
+const repSig=R=>R?JSON.stringify([R.t,R.prev,R.posts,R.camps,R.next,R.resumo,R.proximos]):'';
+const repPct=(a,b)=>{if(!b)return'';const d=Math.round((a-b)/b*100);return`<span class="rep-d ${d>0?'up':d<0?'down':''}">${d>0?'▲':d<0?'▼':'='} ${Math.abs(d)}%</span>`};
+const repTxt=s=>esc(s).replace(/\n/g,'<br>');
+function repHtml(R,c){
+ const nf=n=>Math.round(n||0).toLocaleString('pt-BR'),t=R.t,pv=R.prev||{};const m=Number(R.ym.split('-')[1]);const pm=MESES[(m+10)%12].toLowerCase();
+ const er=x=>x.alcance?(x.inter/x.alcance*100).toFixed(1).replace('.',',')+'%':'—';
+ const vs=(a,b)=>b?`${repPct(a,b)}<span class="faint"> vs. ${pm}</span>`:'';
+ const k=(l,v,s)=>`<div class="rep-k"><span class="l">${l}</span><span class="n">${v}</span>${s?`<span class="s">${s}</span>`:''}</div>`;
+ const thumb=p=>{const real=S.posts.find(x=>x.id===p.id);return real?media(real,'sm'):`<div class="media ph sm" style="--c:${c.color}"><span class="m-fmt">${FMT[p.format]||''}</span></div>`};
+ const top=R.top.map(id=>R.posts.find(p=>p.id===id)).filter(Boolean);
+ const maxF=Math.max(1,...Object.values(R.fmt).map(f=>f.n?f.alcance/f.n:0));
+ const nxM=MESES[m%12].toLowerCase();
+ return`<header class="rep-hero">${cavH(c)}<div class="grow"><span class="rep-eye">Relatório mensal</span><h1>${ymLabel(R.ym)}</h1><div class="sub">${esc(c.name)}${c.area?' · '+esc(c.area):''}</div></div><div class="rep-brand">Stage<span class="meta">Gerado em ${fmtD(R.at.slice(0,10))}</span></div></header>
+ ${t.n?`<div class="rep-ks">
+  ${k('Conteúdos publicados',nf(t.n),vs(t.n,pv.n))}
+  ${k('Visualizações',nf(t.alcance),vs(t.alcance,pv.alcance))}
+  ${k('Interações',nf(t.inter),vs(t.inter,pv.inter))}
+  ${k('Taxa de engajamento',er(t),'interações ÷ visualizações')}
+  ${k('Salvamentos',nf(t.salvos),vs(t.salvos,pv.salvos))}
+  ${t.seguidores||pv.seguidores?k('Novos seguidores',nf(t.seguidores),vs(t.seguidores,pv.seguidores)):''}
+ </div>`:`<div class="empty" style="margin:14px 0">Nenhum conteúdo publicado em ${ymLabel(R.ym).toLowerCase()}.</div>`}
+ ${R.resumo?`<section class="rep-sec"><h2>Resumo do mês</h2><p class="rep-p">${repTxt(R.resumo)}</p></section>`:''}
+ ${top.length?`<section class="rep-sec"><h2>Destaques do mês</h2><div class="rep-top">${top.map((p,i)=>`<article class="rep-tc"><div class="rep-tm">${thumb(p)}<span class="rep-rank">${i+1}º</span></div><div class="rep-tb"><b class="rep-l2">${esc(p.title)}</b><span class="meta">${FMT[p.format]||''} · ${fmtD(p.date)}${p.person?' · '+esc(p.person):''}</span>
+   <div class="rep-tn"><span><b>${nf(p.m.alcance)}</b> visualizações</span><span><b>${nf(p.inter)}</b> interações</span>${p.m.salvos?`<span><b>${nf(p.m.salvos)}</b> salvamentos</span>`:''}</div></div></article>`).join('')}</div></section>`:''}
+ ${Object.keys(R.fmt).length>1?`<section class="rep-sec"><h2>Por formato</h2><div class="rep-fmt">${Object.entries(R.fmt).sort((a,b)=>b[1].alcance-a[1].alcance).map(([f,x])=>{const avg=x.n?x.alcance/x.n:0;return`<div class="rep-fr"><span class="rep-fl">${ftag(f)}<span class="faint">${x.n} post${x.n>1?'s':''}</span></span><span class="rep-bar"><i style="width:${Math.max(2,avg/maxF*100)}%;background:${FMT_COLOR[f]||'var(--accent)'}"></i></span><span class="num">${nf(avg)} <span class="faint">vis./post</span></span></div>`}).join('')}</div></section>`:''}
+ ${t.n?`<section class="rep-sec"><h2>Todos os conteúdos</h2><div class="tbl-wrap"><table class="tbl rep-tbl"><thead><tr><th>Data</th><th>Conteúdo</th><th class="r">Visualizações</th><th class="r">Curtidas</th><th class="r">Coment.</th><th class="r">Compart.</th><th class="r">Salvos</th></tr></thead><tbody>
+  ${R.posts.map(p=>`<tr><td class="num muted" style="white-space:nowrap">${fmtD(p.date)}</td><td><div style="font-weight:550">${esc(p.title)}</div><div class="meta">${FMT[p.format]||''}${p.person?' · '+esc(p.person):''}</div></td>${['alcance','curtidas','comentarios','compart','salvos'].map(x=>`<td class="r num">${p.m[x]?nf(p.m[x]):'<span class="faint">—</span>'}</td>`).join('')}</tr>`).join('')}
+ </tbody></table></div></section>`:''}
+ ${R.camps.length?`<section class="rep-sec"><h2>Tráfego pago</h2><div class="rep-camps">${R.camps.map(k=>`<div class="rep-camp"><div class="row between wrap" style="gap:8px"><b>${esc(k.name)}</b><span class="pill t-${CST[k.status]||'gray'}">${esc(k.status)}</span></div><div class="meta">${[k.platform,k.objetivo].filter(Boolean).map(esc).join(' · ')}${k.budget?` · verba ${brl(k.budget)}`:''}</div>
+  ${k.opts.length?`<ul class="rep-opts">${k.opts.map(h=>`<li><b>${fmtD(h.date)}</b>${h.to!=null&&h.from!=null&&h.to!==h.from?` · verba ${brl(h.from)} → ${brl(h.to)}`:''}${h.notes?` — ${esc(h.notes)}`:''}</li>`).join('')}</ul>`:'<div class="meta">Sem otimizações registradas neste mês.</div>'}</div>`).join('')}</div></section>`:''}
+ ${R.proximos||R.next?`<section class="rep-sec"><h2>Próximo mês</h2>${R.proximos?`<p class="rep-p">${repTxt(R.proximos)}</p>`:''}${R.next?`<p class="meta">${R.next} conteúdo${R.next>1?'s':''} já planejado${R.next>1?'s':''} para ${nxM}.</p>`:''}</section>`:''}`;
+}
+function vRelatorios(){
+ if(!ui.repYm)ui.repYm=ymShift(ymOf(TODAY),-1);
+ const cs=S.clients.filter(c=>cstat(c)[0]!=='encerrado'||c.id===ui.repCli);
+ if(!ui.repCli||!S.clients.some(c=>c.id===ui.repCli))ui.repCli=(cs[0]||{}).id;
+ const ym=ui.repYm,c=S.clients.find(x=>x.id===ui.repCli);
+ const nav=`<div class="month"><button class="icon-btn" data-act="repNav" data-d="-1" aria-label="Mês anterior">${ic('chevL')}</button><span>${ymLabel(ym)}</span><button class="icon-btn" data-act="repNav" data-d="1" aria-label="Próximo mês">${ic('chevR')}</button></div>`;
+ const head=`<div class="page-head"><div><h1>Relatórios</h1><div class="sub">Relatório mensal de cada cliente, montado com as métricas do Banco de posts e as campanhas. Revise, escreva o resumo e publique no portal ou salve em PDF.</div></div><div class="actions">${nav}</div></div>`;
+ if(!c)return head+'<div class="empty">Cadastre um cliente para gerar relatórios.</div>';
+ const r=repRec(c,ym),R=repBuild(c.id,ym),pub=!!(r.pub&&r.snap),stale=pub&&repSig(r.snap)!==repSig(R);
+ const done=cs.filter(x=>repRec(x,ym).pub).length;
+ const list=`<nav class="box rep-clis" aria-label="Clientes"><div class="meta" style="padding:4px 8px 8px">${done} de ${cs.length} publicados em ${MESES[Number(ym.slice(5))-1].toLowerCase()}</div>${cs.map(x=>{const xr=repRec(x,ym),n=repPosts(x.id,ym).length;return`<button class="rep-cli ${x.id===c.id?'on':''}" data-act="repCli" data-id="${x.id}"><span class="rep-dot" style="background:${x.color}"></span><span class="ell grow">${esc(x.name)}</span>${xr.pub?`<span class="pill t-green" title="Publicado no portal">${ic('check')}</span>`:`<span class="faint num" title="Conteúdos publicados no mês">${n}</span>`}</button>`}).join('')}</nav>`;
+ const status=pub?`<div class="rep-st t-green">${ic('check')}<span>Publicado no portal em ${fmtD((r.pubAt||'').slice(0,10))}${r.pubBy?' por '+esc(r.pubBy):''}.${stale?' <b>Algo mudou desde então</b> — clique em Atualizar no portal para o cliente ver a versão nova.':''}</span></div>`
+  :`<div class="rep-st">${ic('eye')}<span>Ainda não publicado. O cliente só vê o relatório no portal depois que você publicar.</span></div>`;
+ const warn=R.t.falta?`<div class="rep-st t-amber">${ic('bell')}<span>${R.t.falta} de ${R.t.n} conteúdo${R.t.n>1?'s':''} sem visualizações preenchidas.</span><button class="btn sm" data-act="repBanco" data-id="${c.id}">Preencher no Banco de posts</button></div>`:'';
+ const ctl=`<section class="box rep-ctl"><div class="box-b">${status}${warn}
+  <div class="field"><label for="rep-resumo">Resumo do mês <span class="faint">(aparece no topo do relatório)</span></label><textarea class="in" id="rep-resumo" rows="3" data-inp="repTxt" data-k="resumo" placeholder="Ex.: Mês com o melhor alcance do ano, puxado pelos reels de perguntas frequentes…">${esc(r.resumo||'')}</textarea></div>
+  <div class="field"><label for="rep-prox">Próximo mês <span class="faint">(o que vamos fazer)</span></label><textarea class="in" id="rep-prox" rows="2" data-inp="repTxt" data-k="proximos" placeholder="Ex.: Série de 4 reels sobre…, nova campanha de captação…">${esc(r.proximos||'')}</textarea></div>
+  <label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" data-chg="repCamp" ${r.noCamp?'':'checked'}><span>Mostrar campanhas de tráfego pago</span></label>
+  <div class="row wrap" style="gap:8px;margin-top:14px"><button class="btn pri" data-act="repPub">${ic('send')}${pub?'Atualizar no portal':'Publicar no portal'}</button><button class="btn" data-act="repPrint">${ic('download')}Imprimir / salvar PDF</button>${pub?`<button class="btn ghost" data-act="copyPortal" data-id="${c.id}">${ic('link')}Copiar link do portal</button><button class="btn ghost" data-act="repUnpub">Tirar do portal</button>`:''}</div>
+ </div></section>`;
+ return head+`<div class="rep-wrap">${list}${ctl}</div><div class="rep-doc">${repHtml(R,c)}</div>`;
+}
+function repPrint(){const de=document.documentElement,was=de.getAttribute('data-theme');de.setAttribute('data-theme','light');document.body.classList.add('rep-print');
+ const done=()=>{document.body.classList.remove('rep-print');if(was===null)de.removeAttribute('data-theme');else de.setAttribute('data-theme',was);try{applyTheme()}catch(e){}window.removeEventListener('afterprint',done)};
+ window.addEventListener('afterprint',done);setTimeout(()=>{window.print();setTimeout(done,500)},50)}
+function pReps(c){
+ const L=repPubList(c);if(!L.includes(ui.pRepYm))ui.pRepYm=L[0];const r=repRec(c,ui.pRepYm);
+ if(!r.snap)return'<div class="empty">Nenhum relatório publicado ainda.</div>';
+ return`<div class="row wrap rep-pbar" style="gap:8px;margin-bottom:14px"><select class="sel" data-chg="pRep" aria-label="Mês do relatório">${L.map(k=>opt(k,ymLabel(k),ui.pRepYm)).join('')}</select><span class="grow"></span><button class="btn" data-act="repPrint">${ic('download')}Salvar PDF</button></div><div class="rep-doc">${repHtml(r.snap,c)}</div>`;
+}
+const repSet=(c,ym,patch)=>{const s=repStore(c);s[ym]=Object.assign(s[ym]||{},patch);return s[ym]};
 
 /* ---------- LEADS (página de vendas) ---------- */
 const LEAD_ST=[['novo','Novo','accent'],['conversando','Em conversa','amber'],['fechou','Fechou','green'],['perdido','Perdido','gray']];
@@ -2869,6 +3001,12 @@ let tt;function toast(t){const el=document.getElementById('toast');el.textConten
 
 /* ---------- ações ---------- */
 const A={
+ repCli:el=>{ui.repCli=el.dataset.id;render()},
+ repNav:el=>{ui.repYm=ymShift(ui.repYm,Number(el.dataset.d));render()},
+ repBanco:el=>{ui.bk={client:el.dataset.id,format:'all',funil:'all',q:''};go('banco')},
+ repPub:()=>{const c=S.clients.find(x=>x.id===ui.repCli);if(!c)return;const R=repBuild(c.id,ui.repYm);if(!R.t.n&&!confirm('Não há conteúdos publicados neste mês. Publicar o relatório mesmo assim?'))return;const was=repRec(c,ui.repYm).pub;repSet(c,ui.repYm,{pub:true,snap:R,pubAt:R.at,pubBy:user(meId()).name});save();toast(was?'Relatório atualizado no portal.':'Relatório publicado. O cliente já vê na aba Relatórios do portal.');render()},
+ repUnpub:()=>{const c=S.clients.find(x=>x.id===ui.repCli);if(!c||!confirm('Tirar o relatório de '+ymLabel(ui.repYm)+' do portal? O cliente deixa de ver.'))return;const r=repSet(c,ui.repYm,{pub:false});delete r.snap;delete r.pubAt;delete r.pubBy;save();toast('Relatório tirado do portal.');render()},
+ repPrint:()=>repPrint(),
  planYm:el=>{ui.planYm=ymAdd(ui.planYm||ymOf(TODAY),Number(el.dataset.d));render()},
  planCli:el=>{ui.planCli=el.dataset.id;render()},
  planEdit:el=>planForm(el.dataset.id),
@@ -3076,6 +3214,8 @@ const A={
   const keep=S.settings;S=seed();S.settings=keep;save();toast('Dados de exemplo restaurados.');render()}
 };
 const C={
+ repCamp:el=>{const c=S.clients.find(x=>x.id===ui.repCli);if(!c)return;repSet(c,ui.repYm,{noCamp:!el.checked});save();render()},
+ pRep:el=>{ui.pRepYm=el.value;render()},
  planItDone:el=>{const k=S.plans.find(x=>x.id===el.dataset.plan);const it=k&&(k.items||[]).find(x=>x.id===el.dataset.it);if(!it)return;it.done=el.checked;save();render()},
  planRefTxt:el=>{const k=S.plans.find(i=>i.id===el.dataset.id);if(!k)return;k.refTxt=el.value;save()},
  ideaUsed:el=>{(ui.ideaF=ui.ideaF||{cli:'all',q:'',used:false}).used=el.checked;render()},
@@ -3126,6 +3266,7 @@ const C={
  drive:el=>{const p=S.posts.find(x=>x.id===ui.modal);const v=el.value.trim();if(v&&!driveId(v)){toast('Link do Drive não reconhecido.');return}p.driveUrl=v;if(v)hist(p,'Adicionou o link do Google Drive');save();renderModal();render()}
 };
 const I={
+ repTxt:el=>{const c=S.clients.find(x=>x.id===ui.repCli);if(!c)return;repSet(c,ui.repYm,{[el.dataset.k]:el.value.slice(0,3000)});save();clearTimeout(ui.repT);ui.repT=setTimeout(()=>{const d=document.querySelector('#view>.rep-doc');if(d&&ui.view==='relatorios')d.innerHTML=repHtml(repBuild(c.id,ui.repYm),c)},300)},
  slugTyping:el=>{const v=slugify(el.value);if(v!==el.value&&!/-$/.test(el.value))el.value=v},
  srch:el=>{const r=document.getElementById('srchRes');if(r)r.innerHTML=searchRes(el.value)},
  search:el=>{ui.f.q=el.value;document.getElementById('boardArea').innerHTML=areaHtml()},
@@ -3312,11 +3453,11 @@ async function clientBoot(){
  }catch(e){showAuth('erro',String(e.message||e))}};
  sc.onerror=()=>showAuth('erro');document.head.appendChild(sc)}
 /* ---------- novidades: aparece uma vez por versão ---------- */
-const NEWS={id:'2026-12-07b',title:'Novidades no Baseus',sub:'Clientes com várias pessoas gravando agora ficam organizados por pessoa.',items:[
- {perm:null,icon:'users',c:'#1A3FF5',t:'Pessoas dentro do cliente',d:'No cadastro do cliente tem o campo "Pessoas que gravam". Coloque uma por linha, com a área depois do traço (ex.: Dr. João - Direito Trabalhista).'},
- {perm:null,icon:'user',c:'#E07A1F',t:'Quem grava, na hora de criar',d:'Ao criar uma tarefa desse cliente, aparece "Quem grava" para escolher a pessoa. Dá para trocar depois dentro da tarefa.'},
- {perm:null,icon:'cal',c:'#2E7D52',t:'Nome no calendário e no portal',d:'O nome da pessoa aparece nos cards do calendário, na lista de tarefas e no portal. O cliente pode filtrar o portal por pessoa.'},
- {perm:null,icon:'link',c:'#8B5CF6',t:'Referências para o cliente',d:'Na aba Texto da tarefa, cole links de reels de referência. O cliente abre direto pelo portal.'}
+const NEWS={id:'2026-12-07c',title:'Novidades no Baseus',sub:'Agora dá para montar o relatório mensal de cada cliente e mandar pelo portal.',items:[
+ {perm:'relatorios',icon:'pie',c:'#1A3FF5',t:'Relatórios, no menu Gestão',d:'Escolha o cliente e o mês. O relatório se monta sozinho com as métricas do Banco de posts, os destaques do mês e as campanhas.'},
+ {perm:'relatorios',icon:'msg',c:'#E07A1F',t:'Escreva o resumo',d:'Preencha "Resumo do mês" e "Próximo mês" com as suas palavras. Se faltar métrica em algum post, o app avisa e leva direto para o Banco de posts.'},
+ {perm:'relatorios',icon:'send',c:'#2E7D52',t:'Publique no portal',d:'Em "Publicar no portal" o cliente passa a ver a aba Relatórios. Se os números mudarem depois, é só clicar em "Atualizar no portal".'},
+ {perm:'relatorios',icon:'download',c:'#8B5CF6',t:'PDF em um clique',d:'"Imprimir / salvar PDF" gera um arquivo limpo, sem o menu, para mandar pelo WhatsApp ou e-mail.'}
 ]};
 /* ---------- aviso de tarefa urgente: aparece ao abrir o app até a tarefa ser concluída ---------- */
 const urgList=()=>myTodos().filter(t=>!t.done&&t.urg==='urgente').sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
