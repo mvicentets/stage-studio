@@ -2927,6 +2927,21 @@ function vLeads(){
 
 /* ---------- EQUIPE E APARÊNCIA ---------- */
 const PRESETS=['#1A3FF5','#3D8BFD','#F6B23A','#F07C2A','#EE4A2B','#5FE88A','#111111'];
+/* ---------- aviso para a equipe: o admin manda um push para todos ou para quem escolher ---------- */
+ui.bc={title:'',body:'',to:[]};
+function bcBox(){
+ if(!CLOUD)return'';
+ if(!ui.bcLoaded){ui.bcLoaded=true;pFn('bc-status').then(r=>{if(r&&r.on){ui.bcOn=new Set(r.on);if(ui.view==='equipe')render()}}).catch(()=>{})}
+ const b=ui.bc,on=ui.bcOn,all=!b.to.length;
+ const chip=u=>{const off=on&&!on.has(u.id);return`<button class="chip ${b.to.includes(u.id)?'on':''}" data-act="bcTo" data-k="${u.id}" ${off?'title="Ainda não ativou os avisos em nenhum aparelho"':''}>${esc(u.name.split(' ')[0])}${off?' <span class="faint">· sem avisos</span>':''}</button>`};
+ const semN=on?S.team.filter(u=>!on.has(u.id)).length:0;
+ return`<section class="box"><div class="box-h"><h2>${ic('bell')} Enviar aviso para a equipe</h2></div><div class="box-b" style="display:flex;flex-direction:column;gap:14px">
+  <p class="muted" style="margin:0">Chega no celular e no computador de quem ativou os avisos, mesmo com o Baseus fechado.${semN?` <span class="faint">${semN===1?'1 pessoa ainda não ativou':semN+' pessoas ainda não ativaram'}.</span>`:''}</p>
+  <div class="field"><label for="bc-t">Título <span class="faint">(opcional)</span></label><input class="in" id="bc-t" maxlength="80" value="${esc(b.title)}" data-inp="bcTxt" data-k="title" placeholder="Ex.: Reunião geral às 14h"></div>
+  <div class="field"><label for="bc-b">Mensagem</label><textarea class="in" id="bc-b" rows="3" maxlength="500" data-inp="bcTxt" data-k="body" placeholder="Escreva o aviso…">${esc(b.body)}</textarea></div>
+  <div><div class="lbl">Para quem</div><div class="chips"><button class="chip ${all?'on':''}" data-act="bcTo" data-k="all">Toda a equipe</button>${S.team.map(chip).join('')}</div></div>
+  <div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="bcSend">${ic('send')}Enviar aviso</button></div>
+ </div></section>`}
 function vEquipe(){
  const admins=S.team.filter(isAdmin).length;
  const person=u=>{const adm=isAdmin(u),self=u.id===ME().id;const P=u.perms||{};const st=P.stages||[];
@@ -2942,6 +2957,7 @@ function vEquipe(){
   </article>`};
  return`<div class="page-head"><div><h1>Equipe e acessos</h1><div class="sub">Você é administrador. Escolha o que cada pessoa pode ver e use “Entrar como”, no menu lateral, para testar.</div></div>
   <div class="actions"><button class="btn pri" data-act="addUser">${ic('plus')}Adicionar pessoa</button></div></div>
+ ${bcBox()}
  <div style="display:flex;flex-direction:column;gap:14px">${S.team.map(person).join('')}</div>
  <div class="grid2">
   <section class="box"><div class="box-h"><h2>Aparência</h2></div><div class="box-b" style="display:flex;flex-direction:column;gap:18px">
@@ -3262,6 +3278,11 @@ const A={
    if(pushOk()){toast('Ativando os avisos…');try{await pushEnable();toast('Avisos ligados. Chegam mesmo com o Baseus fechado.')}catch(e){toast('Os avisos com o app aberto estão ligados, mas os com o app fechado falharam: '+(e.message||e))}}else toast('Avisos do sistema ligados.')}
   else if(p==='denied')toast('O navegador bloqueou os avisos. Libere em Configurações do site → Notificações → Permitir.');else toast('Você fechou o pedido sem escolher. Clique de novo e escolha Permitir.')}catch(e){toast('Este navegador não aceita avisos.')}profileSheet()},
  sysNotifOff:async()=>{ui.sysNotif=false;try{localStorage.removeItem('baseus-sysnotif')}catch(e){}try{await pushDisable()}catch(e){}profileSheet()},
+ bcTo:el=>{const k=el.dataset.k,t=ui.bc.to;ui.bc.to=k==='all'?[]:t.includes(k)?t.filter(x=>x!==k):[...t,k];render()},
+ bcSend:async el=>{const b=ui.bc;if(!b.body.trim()){toast('Escreva a mensagem do aviso.');document.getElementById('bc-b')?.focus();return}
+  el.disabled=true;toast('Enviando…');try{const r=await pFn('broadcast',{title:b.title.trim(),body:b.body.trim(),to:b.to});if(r.error){toast('Não deu para enviar: '+r.error);return}
+   ui.bc={title:'',body:'',to:[]};render();toast(r.people?`Aviso enviado para ${r.people} ${r.people===1?'pessoa':'pessoas'}.`+(r.sem&&r.sem.length?` Sem avisos ligados: ${r.sem.join(', ')}.`:''):'Ninguém escolhido está com os avisos ligados ainda.'+(r.sem&&r.sem.length?` (${r.sem.join(', ')})`:''))}
+  catch(e){toast('Não deu para enviar: '+(e.message||e))}finally{el.disabled=false}},
  pushTest:async()=>{toast('Enviando…');try{const r=await pFn('test');toast(r.sent?'Aviso de teste enviado. Ele aparece em alguns segundos.':'Nenhum aparelho seu está com os avisos ativos.'+(r.error?' ('+r.error+')':''))}catch(e){toast('Não deu para enviar: '+(e.message||e))}},
  pushDigest:async()=>{toast('Montando o resumo…');try{const r=await pFn('digest-me');toast(r.sent?'Resumo enviado. É esse aviso que chega às 7h30.':'Não deu para enviar o resumo.'+(r.error?' ('+r.error+')':''))}catch(e){toast('Não deu para enviar: '+(e.message||e))}},
  vaultClose:()=>vaultLock(''),
@@ -3495,6 +3516,7 @@ const C={
  drive:el=>{const p=S.posts.find(x=>x.id===ui.modal);const v=el.value.trim();if(v&&!driveId(v)){toast('Link do Drive não reconhecido.');return}p.driveUrl=v;if(v)hist(p,'Adicionou o link do Google Drive');save();renderModal();render()}
 };
 const I={
+ bcTxt:el=>{ui.bc[el.dataset.k]=el.value},
  repTxt:el=>{const c=S.clients.find(x=>x.id===ui.repCli);if(!c)return;repSet(c,ui.repYm,{[el.dataset.k]:el.value.slice(0,3000)});save();clearTimeout(ui.repT);ui.repT=setTimeout(()=>{const d=document.querySelector('#view>.rep-doc');if(d&&ui.view==='relatorios')d.innerHTML=repHtml(repBuild(c.id,ui.repYm),c)},300)},
  slugTyping:el=>{const v=slugify(el.value);if(v!==el.value&&!/-$/.test(el.value))el.value=v},
  srch:el=>{const r=document.getElementById('srchRes');if(r)r.innerHTML=searchRes(el.value)},
