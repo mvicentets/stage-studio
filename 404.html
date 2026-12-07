@@ -1585,7 +1585,7 @@ function profileSheet(){const u=ME(),im=avImg(u.id);const m=document.getElementB
  m.innerHTML=`<div class="backdrop" data-act="closeModal"></div><div class="sheet narrow" role="dialog" aria-modal="true" aria-label="Meu perfil"><div class="sheet-h"><b class="grow">Meu perfil</b><button class="icon-btn" data-act="closeModal" aria-label="Fechar">${ic('x')}</button></div>
  <div class="prof">${av(u.id)}<div><b>${esc(u.name)}</b><div class="meta">${esc(u.email||'')}</div></div>
  <div class="row wrap" style="justify-content:center"><label class="btn pri">${ic('upload')}${im?'Trocar foto':'Adicionar foto'}<input type="file" accept="image/*" data-chg="avatar"></label>${im?'<button class="btn ghost" data-act="avatarDel">Remover foto</button>':''}</div>
- <div class="meta">A foto aparece nas tarefas, nos comentários e na equipe.</div>${CLOUD&&!isStandalone()?`<div class="row wrap" style="justify-content:center;margin-top:8px"><button class="btn sm pri" data-act="appInstall">${ic('download')}Instalar o Baseus neste aparelho</button></div>`:''}${'Notification' in window?`<div class="row wrap" style="justify-content:center;margin-top:8px">${ui.sysNotif&&Notification.permission==='granted'?`<span class="meta">✓ Avisos do sistema ligados</span><button class="btn sm ghost" data-act="sysNotifOff">Desligar</button>`:`<button class="btn sm" data-act="sysNotifOn">${ic('bell')}Avisar mesmo com o app em segundo plano</button>`}</div>`:''}${GDRIVE?`<div class="row wrap" style="justify-content:center;margin-top:8px">${ui.gState==='connected'||gOk()?`<span class="meta">✓ Google Drive conectado</span><button class="btn sm ghost" data-act="gDisconnect">Desconectar</button>`:`<button class="btn sm" data-act="gConnect">Conectar Google Drive</button>`}</div>`:''}</div></div>`;
+ <div class="meta">A foto aparece nas tarefas, nos comentários e na equipe.</div>${CLOUD&&!isStandalone()?`<div class="row wrap" style="justify-content:center;margin-top:8px"><button class="btn sm pri" data-act="appInstall">${ic('download')}Instalar o Baseus neste aparelho</button></div>`:''}${'Notification' in window?`<div class="row wrap" style="justify-content:center;margin-top:8px">${ui.push&&Notification.permission==='granted'?`<span class="meta">✓ Avisos ligados neste aparelho, mesmo com o Baseus fechado</span><span class="row wrap" style="gap:6px;justify-content:center"><button class="btn sm" data-act="pushTest">${ic('send')}Enviar aviso de teste</button><button class="btn sm" data-act="pushDigest">${ic('sun')}Ver o resumo da manhã</button><button class="btn sm ghost" data-act="sysNotifOff">Desligar</button></span>`:ui.sysNotif&&Notification.permission==='granted'?`<span class="meta">✓ Avisos com o app aberto em segundo plano</span>${pushOk()?`<button class="btn sm pri" data-act="sysNotifOn">${ic('bell')}Receber também com o app fechado</button>`:''}<button class="btn sm ghost" data-act="sysNotifOff">Desligar</button>`:`<button class="btn sm pri" data-act="sysNotifOn">${ic('bell')}Ativar avisos neste aparelho</button>`}</div>`:isIOS()&&!isStandalone()?`<div class="meta" style="margin-top:8px">No iPhone, os avisos funcionam com o Baseus instalado na tela de início.</div>`:''}${GDRIVE?`<div class="row wrap" style="justify-content:center;margin-top:8px">${ui.gState==='connected'||gOk()?`<span class="meta">✓ Google Drive conectado</span><button class="btn sm ghost" data-act="gDisconnect">Desconectar</button>`:`<button class="btn sm" data-act="gConnect">Conectar Google Drive</button>`}</div>`:''}</div></div>`;
  m.hidden=false;ui.modal='__profile'}
 const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -1597,6 +1597,22 @@ function installHelp(){const m=document.getElementById('modal');const ios=isIOS(
  m.innerHTML=`<div class="backdrop" data-act="closeModal"></div><div class="sheet narrow" role="dialog" aria-modal="true" aria-label="Instalar o Baseus"><div class="sheet-h"><b class="grow">Instalar o Baseus</b><button class="icon-btn" data-act="closeModal" aria-label="Fechar">${ic('x')}</button></div>
  <div class="sheet-b one"><ol class="inst-l">${steps.map(s=>`<li>${s}</li>`).join('')}</ol><div class="meta">Instalado, o Baseus abre em tela cheia, com ícone próprio${ios?', e é o único jeito de receber avisos no iPhone':''}.</div></div></div>`;
  m.hidden=false;ui.modal='__install'}
+/* ---------- avisos push (Edge Function "push") ---------- */
+const pushOk=()=>!!CLOUD&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+async function pFn(action,extra={}){const{data}=await sb.auth.getSession();const tok=data&&data.session&&data.session.access_token;
+ const r=await fetch(CLOUD.url+'/functions/v1/push',{method:'POST',headers:{Authorization:'Bearer '+(tok||''),apikey:CLOUD.key,'Content-Type':'application/json'},body:JSON.stringify({action,...extra})});
+ let j={};try{j=await r.json()}catch(e){}if(!r.ok&&!j.error)j.error='erro '+r.status;return j}
+const b64u=s=>{const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const swReady=()=>Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error('o app precisa ser aberto pelo endereço app.stagemed.com.br')),6000))]);
+async function pushEnable(){const reg=await swReady();const k=await pFn('key');if(!k.key)throw new Error(k.error||'sem chave do servidor');
+ let sub=await reg.pushManager.getSubscription();
+ if(sub&&sub.options&&sub.options.applicationServerKey){const a=new Uint8Array(sub.options.applicationServerKey),b=b64u(k.key);if(a.length!==b.length||a.some((x,i)=>x!==b[i])){await sub.unsubscribe();sub=null}}
+ if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k.key)});
+ const r=await pFn('subscribe',{sub:sub.toJSON(),ua:navigator.userAgent.slice(0,200)});if(!r.ok)throw new Error(r.error||'falha ao registrar');ui.push=true}
+async function pushDisable(){ui.push=false;if(!('serviceWorker' in navigator))return;const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();if(sub){try{await pFn('unsubscribe',{endpoint:sub.endpoint})}catch(e){}await sub.unsubscribe()}}
+async function pushCheck(){if(!pushOk()||Notification.permission!=='granted')return;try{const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();ui.push=!!sub;if(sub)pFn('subscribe',{sub:sub.toJSON(),ua:navigator.userAgent.slice(0,200)}).catch(()=>{})}catch(e){}}
+function openTarget(a){if(!a)return;const i=a.indexOf(':'),k=a.slice(0,i),id=a.slice(i+1);if(k==='post'&&S.posts.find(p=>p.id===id))openPost(id);else if(k==='todo'){location.hash='#tarefas';setTimeout(()=>todoSheet(id),150)}}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(!e.data||e.data.type!=='abrir')return;const u=new URL(e.data.url,location.origin);const a=u.searchParams.get('abrir');if(a)openTarget(a);else if(u.hash&&u.hash!==location.hash)location.hash=u.hash});
 const metricsDays=()=>{const n=Number((S.settings||{}).metricsDays);return n>=1&&n<=60?Math.round(n):7};
 function vAuto(){
  const R=S.rules||[];
@@ -3242,8 +3258,12 @@ const A={
  admToggle:()=>{ui.admOpen=!ui.admOpen;try{localStorage.setItem('baseus-adm-open',ui.admOpen?'1':'0')}catch(e){}renderNav()},
  adTab:el=>{ui.ad=ui.ad||{client:'all',camp:'all',st:'ativos'};ui.ad.st=el.dataset.v;render()},
  profile:()=>profileSheet(),
- sysNotifOn:async()=>{try{const p=await Notification.requestPermission();if(p==='granted'){ui.sysNotif=true;try{localStorage.setItem('baseus-sysnotif','1')}catch(e){}toast('Avisos do sistema ligados.')}else toast('O navegador bloqueou os avisos.')}catch(e){toast('Este navegador não aceita avisos.')}profileSheet()},
- sysNotifOff:()=>{ui.sysNotif=false;try{localStorage.removeItem('baseus-sysnotif')}catch(e){}profileSheet()},
+ sysNotifOn:async()=>{try{const p=await Notification.requestPermission();if(p==='granted'){ui.sysNotif=true;try{localStorage.setItem('baseus-sysnotif','1')}catch(e){}
+   if(pushOk()){toast('Ativando os avisos…');try{await pushEnable();toast('Avisos ligados. Chegam mesmo com o Baseus fechado.')}catch(e){toast('Os avisos com o app aberto estão ligados, mas os com o app fechado falharam: '+(e.message||e))}}else toast('Avisos do sistema ligados.')}
+  else if(p==='denied')toast('O navegador bloqueou os avisos. Libere em Configurações do site → Notificações → Permitir.');else toast('Você fechou o pedido sem escolher. Clique de novo e escolha Permitir.')}catch(e){toast('Este navegador não aceita avisos.')}profileSheet()},
+ sysNotifOff:async()=>{ui.sysNotif=false;try{localStorage.removeItem('baseus-sysnotif')}catch(e){}try{await pushDisable()}catch(e){}profileSheet()},
+ pushTest:async()=>{toast('Enviando…');try{const r=await pFn('test');toast(r.sent?'Aviso de teste enviado. Ele aparece em alguns segundos.':'Nenhum aparelho seu está com os avisos ativos.'+(r.error?' ('+r.error+')':''))}catch(e){toast('Não deu para enviar: '+(e.message||e))}},
+ pushDigest:async()=>{toast('Montando o resumo…');try{const r=await pFn('digest-me');toast(r.sent?'Resumo enviado. É esse aviso que chega às 7h30.':'Não deu para enviar o resumo.'+(r.error?' ('+r.error+')':''))}catch(e){toast('Não deu para enviar: '+(e.message||e))}},
  vaultClose:()=>vaultLock(''),
  credNew:()=>{if(!VAULT.open){toast('Abra o cofre primeiro.');return}credForm('')},
  credEdit:el=>credForm(el.dataset.id),
@@ -3576,7 +3596,7 @@ async function enter(session){
  if(isAdmin(me)&&S.settings.metricsOwner===undefined){const g=S.team.find(u=>/grazi/i.test(u.name));S.settings.metricsOwner=g?g.id:'';save()}
  S.posts.forEach(p=>applyRules(p,true));ensureCodes();
  setTimeout(()=>{try{const mid=realId;(S.todos||[]).filter(t=>t.auto&&!t.done&&t.owner===mid).slice(0,3).forEach(t=>notify({who:'Lembrete',text:t.title,sub:'Pendente em Minhas tarefas',todo:t.id}))}catch(e){}},1500);
- hideAuth();applyTheme();route();subscribe();setTimeout(()=>showUrgent(showNews),900);
+ hideAuth();applyTheme();route();subscribe();pushCheck();{const a=new URLSearchParams(location.search).get('abrir');if(a){history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>openTarget(a),700)}}setTimeout(()=>showUrgent(showNews),900);
 }
 function cloudSave(){if(!sb||!realId)return;clearTimeout(syncT);syncT=setTimeout(push,400)}
 async function push(){
@@ -3604,7 +3624,7 @@ function notify(o){
  box.prepend(el);while(box.children.length>4)box.lastChild.remove();
  requestAnimationFrame(()=>el.classList.add('in'));
  setTimeout(()=>{el.classList.remove('in');setTimeout(()=>el.remove(),300)},7000);
- if(document.hidden&&ui.sysNotif&&'Notification' in window&&Notification.permission==='granted'){try{new Notification((o.who?o.who+': ':'')+o.text,{body:o.sub||'',icon:'icon.png',tag:o.post||o.todo||''})}catch(e){}}
+ if(document.hidden&&ui.sysNotif&&!ui.push&&'Notification' in window&&Notification.permission==='granted'){try{new Notification((o.who?o.who+': ':'')+o.text,{body:o.sub||'',icon:'icon.png',tag:o.post||o.todo||''})}catch(e){}}
 }
 function avOf(name){const u=S.team.find(x=>x.name===name);return u?av(u.id):null}
 function notifyChange(coll,prev,cur){
@@ -3662,10 +3682,11 @@ async function clientBoot(){
  }catch(e){showAuth('erro',String(e.message||e))}};
  sc.onerror=()=>showAuth('erro');document.head.appendChild(sc)}
 /* ---------- novidades: aparece uma vez por versão ---------- */
-const NEWS={id:'2026-12-07e',title:'Novidades no Baseus',sub:'Agora dá para instalar o Baseus como um app no computador e no celular.',items:[
- {perm:null,icon:'download',c:'#1A3FF5',t:'Instale o Baseus',d:'Clique na sua foto (Meu perfil) e em "Instalar o Baseus neste aparelho". Ele ganha ícone próprio e abre em tela cheia, sem a barra do navegador.'},
- {perm:null,icon:'user',c:'#E07A1F',t:'No iPhone, pelo Safari',d:'Abra o Baseus no Safari, toque em Compartilhar e em "Adicionar à Tela de Início". O botão em Meu perfil mostra o passo a passo.'},
- {perm:null,icon:'bell',c:'#2E7D52',t:'Avisos com o app fechado: em breve',d:'Instalar agora já deixa tudo pronto para a próxima novidade, que é receber avisos de tarefas, comentários e aprovações mesmo com o Baseus fechado.'}
+const NEWS={id:'2026-12-07f',title:'Avisos com o Baseus fechado',sub:'Agora o Baseus avisa no celular e no computador mesmo quando está fechado.',items:[
+ {perm:null,icon:'bell',c:'#1A3FF5',t:'Ligue os avisos',d:'Clique na sua foto (Meu perfil) e em "Ativar avisos neste aparelho". Faça isso em cada celular ou computador onde quer receber. Dá para testar com "Enviar aviso de teste".'},
+ {perm:null,icon:'bolt',c:'#D93636',t:'Tarefa urgente chega na hora',d:'Quando uma tarefa vira urgente, quem está nela recebe o aviso. Também avisa quando alguém comenta, passa um conteúdo para você ou marca você numa tarefa.'},
+ {perm:null,icon:'sun',c:'#E07A1F',t:'Resumo da manhã às 7h30',d:'De segunda a sábado chega um resumo do seu dia: conteúdos para produzir, conteúdos atrasados, tarefas urgentes e o que vence hoje.'},
+ {perm:null,icon:'user',c:'#2E7D52',t:'No iPhone',d:'Primeiro instale o Baseus na Tela de Início pelo Safari (Compartilhar > Adicionar à Tela de Início). Depois abra por esse ícone e ative os avisos.'}
 ]};
 /* ---------- aviso de tarefa urgente: aparece ao abrir o app até a tarefa ser concluída ---------- */
 const urgList=()=>myTodos().filter(t=>!t.done&&t.urg==='urgente').sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
