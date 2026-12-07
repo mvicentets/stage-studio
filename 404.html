@@ -438,6 +438,7 @@ select.csel option{background:var(--surface);color:var(--fg);font-weight:500}
 .pp-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:18px}
 .pp-grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;margin-top:16px}
 .pp-grid .caption{margin:0;font-size:14px}
+.crv-refs{display:flex;flex-direction:column;gap:8px;margin:6px 0 14px}.crv-ref{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line,rgba(0,0,0,.1));border-radius:10px;background:var(--surface-2);color:inherit;text-decoration:none;min-width:0}.crv-ref:hover{border-color:var(--accent)}.crv-ref .ell{display:flex;flex-direction:column;flex:1;min-width:0}.crv-ref small{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.crv-ref .i{flex:none;width:16px;height:16px;color:var(--accent)}
 .rte-bar{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}.rte-bar button{min-width:36px;height:34px;padding:0 10px;border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:8px;font:inherit;font-size:13px;cursor:pointer}.rte-bar button:hover{background:var(--surface-2)}.rte-bar .sep{width:1px;background:var(--line);margin:4px 2px}
 .rte{min-height:260px;max-height:60vh;overflow:auto;cursor:text;outline:none}.rte:empty:before{content:attr(data-ph);color:var(--faint)}
 .richtext{line-height:1.6;word-wrap:break-word}.richtext p{margin:0 0 8px}.richtext p:last-child{margin-bottom:0}.richtext h3{font-size:16px;font-weight:700;margin:14px 0 6px}.richtext h3:first-child{margin-top:0}.richtext ul,.richtext ol{margin:0 0 8px;padding-left:22px}.richtext li{margin:2px 0}.richtext mark{background:#fff1a8;color:#2b2400;padding:0 2px;border-radius:3px}
@@ -1982,6 +1983,8 @@ function planForm(id,client){
 }
 function planFor(client,ym){let k=S.plans.find(x=>x.client===client&&x.month===ym);if(!k){k={id:uid('pl'),client,month:ym,theme:'',notes:'',items:[]};S.plans.push(k)}return k}
 /* ---------- banco de ideias ---------- */
+const refHost=u=>{try{const h=new URL(u).hostname.replace(/^www\./,'');return/instagram/.test(h)?(/\/reels?\//.test(u)?'Reel do Instagram':'Post do Instagram'):/tiktok/.test(h)?'Vídeo do TikTok':/youtu/.test(h)?'Vídeo do YouTube':h}catch(e){return'Link'}};
+const crefsHtml=p=>{const L=urlsIn(p.clientRefs);return L.length?`<div class="p-lbl">Referências para assistir</div><div class="crv-refs">${L.map(u=>`<a class="crv-ref" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${ic('play')}<span class="ell"><b>${esc(refHost(u))}</b><small>${esc(u.replace(/^https?:\/\/(www\.)?/,''))}</small></span>${ic('link')}</a>`).join('')}</div>`:''};
 const urlsIn=t=>[...new Set(((t||'').match(/(https?:\/\/|www\.)[^\s<>"']+/gi)||[]).map(u=>(/^https?:/i.test(u)?u:'https://'+u).replace(/[).,;]+$/,'')))];
 function refInfo(u){let h='';try{h=new URL(u).hostname.replace(/^www\./,'')}catch(e){h=u}
  if(/instagram\.com/.test(h))return /\/reels?\//.test(u)?['Reel do Instagram','play','#E1306C']:/\/stories\//.test(u)?['Story do Instagram','play','#E1306C']:['Post do Instagram','link','#E1306C'];
@@ -2222,6 +2225,7 @@ function portalItem(p,tab){
    <div class="row meta wrap" style="margin-top:6px">${ftag(p.format)}<span>Postagem prevista: ${fmtD(p.date)}${p.time?' às '+p.time:''}</span></div>
    ${hasRich(p.copyText)?`<div class="p-lbl">Texto</div><div class="copytext richtext">${cleanRich(p.copyText)}</div>${p.caption?'<div class="p-lbl">Legenda</div>':''}`:''}
    ${p.caption||!hasRich(p.copyText)?`<div class="caption">${esc(p.caption)}</div>`:''}
+   ${crefsHtml(p)}
    ${tab==='pendentes'?(ui.adjOpen===p.id?`<div class="adj"><label class="lbl" for="adj-${p.id}">O que você quer mudar?</label><textarea class="in" id="adj-${p.id}" placeholder="Ex.: trocar a foto do slide 2, mudar a última frase da legenda…"></textarea><div class="row"><button class="btn pri" data-act="sendAdj" data-id="${p.id}">Enviar pedido de ajuste</button><button class="btn ghost" data-act="adjCancel">Cancelar</button></div></div>`
     :`<div class="row wrap"><button class="btn pri" data-act="approve" data-id="${p.id}">${ic('check')}Aprovar</button><button class="btn" data-act="adjOpen" data-id="${p.id}">${ic('back')}Pedir ajuste</button></div>`)
    :tab==='ajustes'?`<div class="meta">Seu pedido: “${esc(lastC?lastC.txt:'—')}”. A equipe já está ajustando.</div>`:`<span class="pill t-${tone(p)}">${p.status==='Copy aprovada'?'Copy aprovada':PH[phase(p)][0]}</span>`}
@@ -2305,6 +2309,7 @@ function pPostView(p){
   <div class="pp-grid"><div>${left}</div><div style="min-width:0">
    ${hasRich(p.copyText)?`<div class="p-lbl" style="margin-top:0">Texto</div><div class="copytext richtext">${cleanRich(p.copyText)}</div>${p.caption?'<div class="p-lbl">Legenda</div>':''}`:''}
    ${p.caption||!hasRich(p.copyText)?`<div class="caption">${esc(p.caption)||'<span class="faint">A legenda ainda não foi escrita.</span>'}</div>`:''}
+   ${crefsHtml(p)}
    ${ph==='producao'?'<div class="note">A equipe ainda está trabalhando neste conteúdo.</div>':''}
    ${ui.adjOpen===p.id?`<div class="adj"><label class="lbl" for="adj-${p.id}">O que você quer mudar?</label><textarea class="in" id="adj-${p.id}" placeholder="Ex.: trocar a foto do slide 2, mudar a última frase da legenda…"></textarea><div class="row"><button class="btn pri" data-act="sendAdj" data-id="${p.id}">Enviar pedido de ajuste</button><button class="btn ghost" data-act="adjCancel">Cancelar</button></div></div>`:''}
    <div style="margin-top:20px"><div class="lbl">Comentários</div>${cmts||'<div class="faint" style="padding:4px 0 8px">Nenhum comentário.</div>'}
@@ -2685,7 +2690,7 @@ function renderModal(){
  document.body.classList.add('modal-open');
  const st=ST[p.stage];ui.acts=actionsFor(p);
  const ids=navList().map(x=>x.id);const i=ids.indexOf(p.id);
- const tabs=[['legenda','Legenda'],['texto',hasRich(p.copyText)?'Texto •':'Texto'],['briefing','Briefing'],['comentarios',`Comentários (${p.comments.length})`],['historico','Histórico']];
+ const tabs=[['legenda','Legenda'],['texto',hasRich(p.copyText)||urlsIn(p.clientRefs).length?'Texto •':'Texto'],['briefing','Briefing'],['comentarios',`Comentários (${p.comments.length})`],['historico','Histórico']];
  let body='';
  if(ui.mtab==='legenda')body=`<textarea class="in" id="m-caption" data-inp="pf" data-k="caption" aria-label="Legenda">${esc(p.caption)}</textarea><div class="row between meta" style="margin-top:6px"><span>${p.caption.length} caracteres</span><button class="btn ghost sm" data-act="copyCaption">Copiar legenda</button></div>`;
  if(ui.mtab==='texto')body=`<div class="rte-bar" role="toolbar" aria-label="Formatação do texto" onmousedown="if(event.target.closest('button'))event.preventDefault()">
@@ -2694,7 +2699,10 @@ function renderModal(){
   <button type="button" data-act="rte" data-cmd="insertUnorderedList" title="Lista com marcadores">• Lista</button><button type="button" data-act="rte" data-cmd="insertOrderedList" title="Lista numerada">1. Lista</button><button type="button" data-act="rte" data-cmd="mark" title="Destacar"><mark style="background:#fff1a8;padding:0 3px">Destaque</mark></button><span class="sep"></span>
   <button type="button" data-act="rte" data-cmd="clear" title="Tirar formatação">Limpar</button></div>
   <div class="in rte richtext" id="m-copytext" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto" data-inp="rte" data-ph="Roteiro, texto dos slides ou copy para o cliente aprovar. Dá para colar do Google Docs que a formatação vem junto.">${cleanRich(p.copyText)}</div>
-  <div class="row between meta" style="margin-top:6px"><span>Aparece no portal do cliente acima da legenda.</span><span class="row" style="gap:6px"><button class="btn ghost sm" data-act="exportDocsOne">${ic('download')}Baixar PDF</button><button class="btn ghost sm" data-act="copyText">Copiar texto</button></span></div>`;
+  <div class="row between meta" style="margin-top:6px"><span>Aparece no portal do cliente acima da legenda.</span><span class="row" style="gap:6px"><button class="btn ghost sm" data-act="exportDocsOne">${ic('download')}Baixar PDF</button><button class="btn ghost sm" data-act="copyText">Copiar texto</button></span></div>
+  <label class="p-lbl" for="m-crefs" style="display:block;margin-top:16px">Referências para o cliente</label>
+  <textarea class="in" id="m-crefs" data-inp="pf" data-k="clientRefs" style="min-height:70px" placeholder="Cole aqui links de reels, vídeos ou posts de referência, um por linha. O cliente vê como botões clicáveis no portal." aria-label="Referências para o cliente">${esc(p.clientRefs||'')}</textarea>
+  <div class="meta" style="margin-top:6px">Aparecem no portal como links que o cliente consegue abrir.</div>`;
  if(ui.mtab==='briefing')body=`<textarea class="in" id="m-brief" data-inp="pf" data-k="briefing" placeholder="Ideia central, referências e direcionamento para copy e design" aria-label="Briefing">${esc(p.briefing)}</textarea>`;
  if(ui.mtab==='comentarios')body=`${p.comments.map(c=>`<div class="cmt"><span class="av">${esc(initials(c.who))}</span><div class="grow"><div class="row"><b>${esc(c.who)}</b>${c.client?'<span class="pill t-amber">Cliente</span>':''}<span class="meta">${esc(c.t)}</span></div><p>${esc(c.txt)}</p></div></div>`).join('')||'<div class="faint" style="padding:8px 0 14px">Nenhum comentário ainda.</div>'}
    <div style="margin-top:12px"><textarea class="in" id="m-cmt" style="min-height:80px" placeholder="Escreva um comentário para a equipe"></textarea><div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="addCmt">Comentar</button></div></div>`;
@@ -3287,11 +3295,9 @@ async function clientBoot(){
  }catch(e){showAuth('erro',String(e.message||e))}};
  sc.onerror=()=>showAuth('erro');document.head.appendChild(sc)}
 /* ---------- novidades: aparece uma vez por versão ---------- */
-const NEWS={id:'2026-12-03f',title:'Novidades no Baseus',sub:'O Início virou um painel para acompanhar a agência de um jeito visual.',items:[
- {perm:null,icon:'bolt',c:'#E5484D',t:'Urgente agora',d:'No topo do Início ficam os números que pedem ação: atrasados, ajustes pedidos, conteúdos com o cliente, suas tarefas urgentes e gravações da semana. Clique em qualquer um para abrir a lista.'},
- {perm:null,icon:'play',c:'#E07A1F',t:'Próximas gravações',d:'As gravações marcadas aparecem com data, horário e local, e embaixo os roteiros que ainda esperam gravação, separados por cliente.'},
- {perm:null,icon:'cal',c:'#1A3FF5',t:'Semana da agência',d:'Os próximos 7 dias lado a lado: quantos posts saem em cada dia (bolinha cheia = já agendado), gravações, reuniões e tarefas em equipe.'},
- {perm:null,icon:'pie',c:'#2E7D52',t:'Entregas do mês por cliente',d:'Quanto do mês já está postado ou agendado, se estamos no ritmo, e quais clientes têm atraso ou estão sem post na semana.'}
+const NEWS={id:'2026-12-07a',title:'Novidades no Baseus',sub:'Agora dá para mandar referências de vídeo junto com a copy.',items:[
+ {perm:null,icon:'link',c:'#1A3FF5',t:'Referências para o cliente',d:'Na tarefa, aba Texto, tem um campo novo: "Referências para o cliente". Cole links de reels, TikToks ou vídeos (um por linha).'},
+ {perm:null,icon:'play',c:'#E07A1F',t:'Cliente clica e assiste',d:'No portal de aprovação, os links aparecem como botões abaixo do texto. O cliente toca e o vídeo abre direto, sem precisar copiar nada.'}
 ]};
 /* ---------- aviso de tarefa urgente: aparece ao abrir o app até a tarefa ser concluída ---------- */
 const urgList=()=>myTodos().filter(t=>!t.done&&t.urg==='urgente').sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
