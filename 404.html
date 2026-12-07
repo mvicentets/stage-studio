@@ -1599,9 +1599,14 @@ function installHelp(){const m=document.getElementById('modal');const ios=isIOS(
  m.hidden=false;ui.modal='__install'}
 /* ---------- avisos push (Edge Function "push") ---------- */
 const pushOk=()=>!!CLOUD&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
-async function pFn(action,extra={}){const{data}=await sb.auth.getSession();const tok=data&&data.session&&data.session.access_token;
- const r=await fetch(CLOUD.url+'/functions/v1/push',{method:'POST',headers:{Authorization:'Bearer '+(tok||''),apikey:CLOUD.key,'Content-Type':'application/json'},body:JSON.stringify({action,...extra})});
- let j={};try{j=await r.json()}catch(e){}if(!r.ok&&!j.error)j.error='erro '+r.status;return j}
+/* chamada às funções do Supabase: se a sessão caiu no servidor, tenta renovar e, se não der, pede login de novo */
+function sessionGone(){if(ui.relogin)return;ui.relogin=true;try{sb.auth.signOut({scope:'local'})}catch(e){}showAuth('login','Sua sessão expirou. Entre de novo para continuar.')}
+async function fnCall(fn,action,extra={},retry=true){const{data}=await sb.auth.getSession();const tok=data&&data.session&&data.session.access_token;
+ const r=await fetch(CLOUD.url+'/functions/v1/'+fn,{method:'POST',headers:{Authorization:'Bearer '+(tok||''),apikey:CLOUD.key,'Content-Type':'application/json'},body:JSON.stringify({action,...extra})});
+ let j={};try{j=await r.json()}catch(e){}
+ if(r.status===401&&retry&&tok){const{data:d2}=await sb.auth.refreshSession().catch(()=>({data:null}));if(d2&&d2.session)return fnCall(fn,action,extra,false);sessionGone();j.error='Sua sessão expirou. Entre de novo.'}
+ if(!r.ok&&!j.error)j.error='erro '+r.status;return{status:r.status,...j}}
+async function pFn(action,extra={}){return fnCall('push',action,extra)}
 const b64u=s=>{const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 const swReady=()=>Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error('o app precisa ser aberto pelo endereço app.stagemed.com.br')),6000))]);
 async function pushEnable(){const reg=await swReady();const k=await pFn('key');if(!k.key)throw new Error(k.error||'sem chave do servidor');
@@ -1885,9 +1890,7 @@ try{const t=JSON.parse(sessionStorage.getItem('baseus-gtok')||'null');if(t&&t.ex
 const gOk=()=>gTok&&gTok.exp>Date.now()+60000;
 function gLoad(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=()=>res();sc.onerror=()=>rej(new Error('Não carregou o Google'));document.head.appendChild(sc)})}
 if(GDRIVE)setTimeout(()=>gLoad().catch(()=>{}),1500);
-async function gFn(action,extra={}){const{data}=await sb.auth.getSession();const tok=data&&data.session&&data.session.access_token;
- const r=await fetch(CLOUD.url+'/functions/v1/gdrive',{method:'POST',headers:{Authorization:'Bearer '+tok,apikey:CLOUD.key,'Content-Type':'application/json'},body:JSON.stringify({action,...extra})});
- let j={};try{j=await r.json()}catch(e){}return{status:r.status,...j}}
+async function gFn(action,extra={}){return fnCall('gdrive',action,extra)}
 function gSet(j){gTok={t:j.access_token,exp:Date.now()+(Number(j.expires_in)||3600)*1000};try{sessionStorage.setItem('baseus-gtok',JSON.stringify(gTok))}catch(e){}ui.gState='connected'}
 async function gEnsure(){if(gOk())return true;if(!sb)return false;const j=await gFn('token');if(j.access_token){gSet(j);return true}ui.gState=j.status===404?'none':'erro';return false}
 if(GDRIVE)setTimeout(async()=>{for(let i=0;i<20&&!(sb&&realId);i++)await new Promise(r=>setTimeout(r,500));if(sb&&realId){await gEnsure().catch(()=>{});if(ui.modal)renderModal()}},2000);
@@ -2828,9 +2831,7 @@ const AG_DEF=gv=>{const w={};[1,2,3,4,5].forEach(d=>{w[d]=gv?[['08:00','12:00'],
 const agCfg=()=>{const k=agGV()?'gravacao':'agenda';if(!S.settings[k])S.settings[k]=AG_DEF(agGV());const a=S.settings[k];if(!a.week)a.week={};if(!a.off)a.off=[];return a};
 const agFmt=(iso,o)=>new Intl.DateTimeFormat('pt-BR',{timeZone:TZ,...o}).format(new Date(iso));
 const bookNew=()=>(S.bookings||[]).filter(b=>!b.seen&&b.status!=='cancelado').length;
-async function aFn(action,extra={}){const{data}=await sb.auth.getSession();const tok=data&&data.session&&data.session.access_token;
- const r=await fetch(CLOUD.url+'/functions/v1/agenda',{method:'POST',headers:{Authorization:'Bearer '+tok,apikey:CLOUD.key,'Content-Type':'application/json'},body:JSON.stringify({action,...extra})});
- let j={};try{j=await r.json()}catch(e){}return{status:r.status,...j}}
+async function aFn(action,extra={}){return fnCall('agenda',action,extra)}
 let agClient=null;
 function agConnect(){
  if(!(window.google&&google.accounts&&google.accounts.oauth2)){toast('Carregando o Google… toque de novo em 2 segundos.');gLoad().catch(()=>{});return}
@@ -3592,7 +3593,7 @@ document.addEventListener('submit',async e=>{const f=e.target.closest('[data-aut
  const m=f.dataset.auth,email=(f.email&&f.email.value.trim())||'',pass=f.pass&&f.pass.value;const btn=f.querySelector('button');btn.disabled=true;
  try{
   if(m==='pin'){const r=await portalResolve(pass);if(r==='pin'||!r)throw new Error(r==='pin'?'Senha incorreta.':'Link não encontrado.');try{localStorage.setItem('baseus-pin-'+portalSlug,pass)}catch(e){}portalTok=r;if(!await portalLoad())return;hideAuth();applyTheme();ui.view='portal';render();return}
-  if(m==='login'){const{data,error}=await sb.auth.signInWithPassword({email,password:pass});if(error)throw error;await enter(data.session)}
+  if(m==='login'){const{data,error}=await sb.auth.signInWithPassword({email,password:pass});if(error)throw error;if(ui.relogin){location.reload();return}await enter(data.session)}
   if(m==='primeiro'){const{data,error}=await sb.auth.signUp({email,password:pass,options:{emailRedirectTo:redirect()}});if(error)throw error;if(data.session)await enter(data.session);else showAuth('confirme')}
   if(m==='esqueci'){const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:redirect()});if(error)throw error;showAuth('enviado')}
   if(m==='nova'){const{error}=await sb.auth.updateUser({password:pass});if(error)throw error;const{data}=await sb.auth.getSession();toast('Senha salva.');await enter(data.session)}
@@ -3760,7 +3761,7 @@ function boot(){
   const{data}=await sb.auth.getSession();
   if(isRec||recovering){showAuth('nova');return}
   if(location.hash.includes('access_token'))history.replaceState(null,'',location.pathname);
-  if(data.session)await enter(data.session);else showAuth('login');
+  if(data.session){await enter(data.session);sb.auth.getUser().then(({error})=>{if(error&&(error.status===401||error.status===403))sessionGone()}).catch(()=>{})}else showAuth('login');
  }catch(e){showAuth('erro',String(e.message||e))}};
  sc.onerror=()=>showAuth('erro');document.head.appendChild(sc);
 }
