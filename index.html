@@ -1035,13 +1035,124 @@ button.me:hover{background:var(--hover)}
 .rep-opts{margin:4px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
 @media(max-width:860px){.rep-wrap{grid-template-columns:1fr}.rep-clis{max-height:220px}.rep-doc{padding:18px 16px}.rep-hero{flex-wrap:wrap}.rep-brand{align-items:flex-start}.rep-fr{grid-template-columns:1fr 110px}.rep-bar{grid-column:1/-1;grid-row:2}}
 @media print{
- @page{margin:12mm}
  body.rep-print{background:#fff}
  body.rep-print .side,body.rep-print .mtop,body.rep-print .mback,body.rep-print .fab,body.rep-print .toast,body.rep-print .notifs,body.rep-print .modal,body.rep-print #view>:not(.rep-doc){display:none!important}
  body.rep-print .app{display:block}body.rep-print .main{padding:0!important;margin:0!important;max-width:none!important}
  body.rep-print .rep-doc{border:0;padding:0;max-width:none}
  body.rep-print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  body.rep-print .tbl-wrap{overflow:visible}
+}
+/* relatório em PDF — modelo de apresentação Stage */
+#repDeck{display:none}
+.dk-pg{--ink:#111;--cream:#F3F2EE;--mut:#76767a;--ln:#d9d8d3;width:297mm;height:210mm;box-sizing:border-box;padding:44px 60px 40px;position:relative;overflow:hidden;background:var(--cream);color:var(--ink);font-family:'Satoshi','Inter',-apple-system,sans-serif;display:flex;flex-direction:column;break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.dk-pg:last-child{break-after:auto;page-break-after:auto}
+.dk-pg h1,.dk-pg h2,.dk-pg p,.dk-pg td,.dk-pg th,.dk-pg b{color:inherit}
+.dk-pg.dark{background:#111;color:#F2F2F2;--mut:#8d8d92;--ln:#2c2c2e}
+.dk-pg em{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.01em}
+.dk-mono,.dk-hd,.dk-ft,.dk-tag,.dk-tg,.dk-dw,.dk-d{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace}
+.dk-hd{display:grid;grid-template-columns:1.25fr 1fr 1fr .7fr;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--ln);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase}
+.dk-hd div{display:flex;flex-direction:column;gap:5px;min-width:0}.dk-hd .r{text-align:right}
+.dk-hd span{color:var(--mut)}.dk-hd b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-ft{margin-top:auto;display:flex;align-items:center;gap:24px;font-size:10px;letter-spacing:.09em;color:var(--mut);padding-top:16px}
+.dk-bar{flex:1;height:2px;background:var(--ln);border-radius:2px;overflow:hidden}
+.dk-bar i,.dk-gr{background:linear-gradient(90deg,#FF3D1F,#FF7A21 22%,#FFB21E 42%,#1E48FF 72%,#22F08F)}
+.dk-bar i{display:block;height:100%}
+.dk-gr{-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+.dk-tag{display:inline-flex;align-items:center;gap:7px;background:#1E48FF;color:#fff;border-radius:99px;padding:5px 12px;font-size:10px;letter-spacing:.09em;align-self:flex-start}
+.dk-tag::before{content:'';width:5px;height:5px;border-radius:50%;background:#fff}
+.dk-h{font-size:56px;line-height:1.02;letter-spacing:-.035em;font-weight:500;margin:18px 0 0}
+.dk-h em{font-size:1.06em}
+.dk-lead{font-size:15px;line-height:1.65;color:var(--mut);margin:18px 0 0;max-width:460px}
+.dk-row{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-top:26px}
+.dk-row .dk-h{margin:0}.dk-side{max-width:330px;margin:0 0 6px}
+.dk-two{display:grid;grid-template-columns:1.2fr 1fr;gap:70px;margin-top:40px}
+.dk-two>div:first-child{display:flex;flex-direction:column}
+.dk-list{display:flex;flex-direction:column}
+.dk-list div{display:flex;justify-content:space-between;align-items:baseline;padding:15px 0;border-bottom:1px solid var(--ln);font-size:15px}
+.dk-list b{font-weight:500;font-size:22px;letter-spacing:-.02em}
+.dk-kcs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:auto}
+.dk-kc{border-radius:16px;color:#fff;padding:24px 22px;display:flex;align-items:center;gap:14px;min-height:96px}
+.dk-kc .n{font-size:44px;letter-spacing:-.04em;line-height:1;font-weight:500;white-space:nowrap}
+.dk-kc .l{font-size:12.5px;line-height:1.35;display:flex;flex-direction:column;gap:3px}.dk-kc small{font-size:11px;opacity:.8}
+.dk-pg:has(.dk-kcs) .dk-ft{margin-top:22px}
+/* capa */
+.dk-cover-t{font-size:132px;line-height:.92;letter-spacing:-.05em;font-weight:500;margin:56px 0 0;position:relative;z-index:1}
+.dk-cover-t em{font-size:1.04em;letter-spacing:-.03em}
+.dk-dot{display:inline-block;width:.15em;height:.15em;border-radius:50%;background:#22F08F;margin-left:.04em}
+.dk-cover-l{font-size:19px;max-width:620px;margin-top:34px;position:relative;z-index:1}
+.dk-pills{position:absolute;right:60px;top:440px;width:330px;height:240px;z-index:1}
+.dk-pill{display:inline-flex;align-items:center;gap:9px;background:#fff;color:#111;border-radius:99px;padding:10px 20px;font-size:16px;font-weight:600;white-space:nowrap}
+.dk-pill i{width:9px;height:9px;border-radius:50%;flex:none}
+.dk-pills .dk-pill{position:absolute;transform:rotate(var(--rot));box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.dk-pill.blue{background:#1E48FF;color:#fff}.dk-pill.green{background:#22F08F;color:#111}
+.dk-p0{left:20px;top:0}.dk-p1{right:0;top:52px}.dk-p2{left:0;top:104px}.dk-p3{right:40px;top:150px}.dk-p4{left:30px;top:196px}
+.dk-pill.sm{font-size:11.5px;padding:4px 11px;gap:6px;font-weight:600;border:1px solid var(--ln)}.dk-pill.sm i{width:7px;height:7px}
+.dk-wm{position:absolute;left:40px;bottom:-95px;font-size:300px;font-weight:700;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1px #2a2a2c;white-space:nowrap;line-height:1}
+.dk-cover-f{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:1;font-size:10.5px;letter-spacing:.09em;color:var(--mut)}
+.dk-logo .logo,.dk-logo svg{height:58px;width:auto;color:#fff;display:block}
+/* destaques */
+.dk-tops{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px;flex:1;min-height:0}
+.dk-top{background:#fff;color:#111;border-radius:18px;padding:14px;display:flex;gap:16px;min-height:0}
+.dk-th{position:relative;width:150px;flex:none;border-radius:12px;overflow:hidden}
+.dk-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dk-chip{position:absolute;left:10px;top:10px;display:inline-flex;align-items:center;gap:6px;color:#fff;font-size:12px;font-weight:600}
+.dk-chip i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.dk-th .dk-chip{background:rgba(0,0,0,.35);padding:4px 9px;border-radius:99px}
+.dk-tb{display:flex;flex-direction:column;gap:10px;padding:8px 4px 4px 0;min-width:0}
+.dk-tb>.dk-mono{font-size:10px;letter-spacing:.08em;color:#8d8d92}
+.dk-tb>b{font-size:19px;line-height:1.2;letter-spacing:-.02em;font-weight:600;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.dk-tn{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.dk-tn span{display:flex;flex-direction:column;font-size:11.5px;color:#76767a}.dk-tn b{font-size:24px;color:#111;letter-spacing:-.03em;font-weight:500;line-height:1.1}
+/* calendário */
+.dk-cal{display:grid;grid-template-columns:280px 1fr;grid-template-rows:minmax(0,1fr);gap:40px;margin-top:26px;flex:1;min-height:0}
+.dk-cal-l{display:flex;flex-direction:column}.dk-cal-l .dk-h{font-size:50px}
+.dk-leg{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:24px}
+.dk-leg .dk-pill{background:#fff;font-size:13px;padding:7px 14px}
+.dk-cnt{margin-top:auto}
+.dk-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto repeat(var(--w),minmax(0,1fr));gap:7px;min-height:0;height:100%}
+.dk-lg{display:flex;align-items:center;gap:9px}.dk-lg i{width:9px;height:9px;border-radius:50%}
+.dk-thn{position:absolute;left:12px;bottom:10px;color:#fff;display:flex;flex-direction:column}.dk-thn .dk-mono{font-size:10px;opacity:.85}.dk-thn b{font-size:44px;font-weight:500;letter-spacing:-.03em;line-height:1}.dk-thn.ink{color:#111}
+.dk-dw{font-size:10px;letter-spacing:.09em;color:var(--mut);padding:0 4px 2px}
+.dk-c{background:#fff;border:1px solid #e4e3de;border-radius:12px;position:relative;display:flex;flex-direction:column;gap:4px;min-height:0;overflow:hidden}
+.dk-c.out{background:none;border:1px dashed #d4d3cd}
+.dk-c.has{border:0;background:none}
+.dk-d{position:absolute;right:9px;top:7px;font-size:10px;color:#a3a3a7}
+.dk-cp{flex:1;border-radius:11px;color:#fff;padding:8px 10px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;min-height:0;overflow:hidden}
+.dk-cp .dk-chip{left:11px;top:9px;font-size:11px}.dk-cp .dk-d{color:rgba(255,255,255,.7)}
+.dk-cp .s{font-size:9.5px;opacity:.85;letter-spacing:.05em}.dk-cp b{font-size:28px;font-weight:500;letter-spacing:-.03em;line-height:1}
+.dk-cp .v{position:absolute;right:10px;bottom:10px}
+.dk-cp.ink{color:#111}.dk-cp.ink .dk-d{color:rgba(0,0,0,.5)}
+.dk-c.has .dk-cp+.dk-cp{margin-top:0}
+.dk-c.has:has(.dk-cp+.dk-cp) .dk-cp{justify-content:center;padding:4px 10px}.dk-c.has:has(.dk-cp+.dk-cp) .dk-cp b{font-size:19px}.dk-c.has:has(.dk-cp+.dk-cp) .dk-cp .s,.dk-c.has:has(.dk-cp+.dk-cp) .dk-chip{display:none}
+/* tabela */
+.dk-tbl{width:100%;border-collapse:collapse;margin-top:22px;font-size:13px;color:#111;font-family:inherit}
+.dk-tbl th{font-family:'JetBrains Mono',monospace;font-weight:400;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);text-align:left;padding:0 10px 10px;border-bottom:1px solid var(--ln)}
+.dk-tbl td{color:inherit;padding:11px 10px;border-bottom:1px solid var(--ln);vertical-align:middle}
+.dk-tbl td b{font-weight:600;margin-right:10px}.dk-tbl .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dk-tbl td.dk-mono{font-size:11px;color:var(--mut);white-space:nowrap}
+.dk-tbl .dk-pill.sm{background:#fff;vertical-align:1px}
+/* campanhas (colunas) */
+.dk-cols{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:16px;margin-top:30px;align-items:start}
+.dk-col{background:#1a1a1b;border:1px solid #2c2c2e;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.dk-col-h{display:flex;align-items:center;gap:9px;font-size:15px;margin-bottom:4px}.dk-col-h i{width:8px;height:8px;border-radius:50%;flex:none}
+.dk-col-h span:first-of-type{flex:1;min-width:0}.dk-col-h .dk-mono{font-size:10px;color:var(--mut);letter-spacing:.08em}
+.dk-mc{background:#fff;color:#111;border-radius:12px;padding:14px 15px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.dk-mc b{font-size:14px;font-weight:600;line-height:1.35}
+.dk-mc.done{background:#2a2a2b;color:#8d8d92}.dk-mc.done b{font-weight:500}
+.dk-tg{font-size:10px;letter-spacing:.07em;padding:3px 8px;border-radius:6px}
+.dk-tg.blue{background:#E6EAFF;color:#1E48FF}.dk-tg.orange{background:#FFEBDD;color:#D25A0A}.dk-tg.green{background:#DDFBEA;color:#138A4E}
+/* fechamento */
+.dk-end-t{font-size:96px;line-height:.98;letter-spacing:-.045em;font-weight:500;margin:60px 0 0}
+.dk-end-t em{font-size:1.05em}
+.dk-end-l{font-size:17px;max-width:640px;margin-top:26px}
+.dk-band{margin:auto -60px 0;border-top:1px solid #2c2c2e;border-bottom:1px solid #2c2c2e;padding:26px 60px;display:flex;align-items:center;gap:30px;white-space:nowrap;font-size:42px;letter-spacing:-.03em}
+.dk-band b{font-weight:600}.dk-band i{font-style:normal;color:#1E48FF;font-size:.85em}.dk-band em{font-size:1.05em}
+.dk-pg.dark.end .dk-cover-f{margin-top:48px}
+@media print{
+ @page{size:297mm 210mm;margin:0}
+ body.rep-deck-print{background:#fff!important;margin:0}
+ body.rep-deck-print>*:not(#repDeck){display:none!important}
+ body.rep-deck-print #repDeck{display:block!important}
 }
 </style>
 
@@ -2577,13 +2688,91 @@ function vRelatorios(){
  </div></section>`;
  return head+`<div class="rep-wrap">${list}${ctl}</div><div class="rep-doc">${repHtml(R,c)}</div>`;
 }
-function repPrint(){const de=document.documentElement,was=de.getAttribute('data-theme');de.setAttribute('data-theme','light');document.body.classList.add('rep-print');
- const done=()=>{document.body.classList.remove('rep-print');if(was===null)de.removeAttribute('data-theme');else de.setAttribute('data-theme',was);try{applyTheme()}catch(e){}window.removeEventListener('afterprint',done)};
- window.addEventListener('afterprint',done);setTimeout(()=>{window.print();setTimeout(done,500)},50)}
+function dkFonts(){return new Promise(res=>{let l=document.getElementById('dkFonts');if(l){l.dataset.ok?res():l.addEventListener('load',res);setTimeout(res,2500);return}l=document.createElement('link');l.id='dkFonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap';l.onload=()=>{l.dataset.ok=1;res()};l.onerror=res;document.head.appendChild(l);setTimeout(res,2500)})}
+async function repPrint(){
+ let R,c;if(ui.view==='relatorios'){c=S.clients.find(x=>x.id===ui.repCli);if(!c)return;R=repBuild(c.id,ui.repYm)}else{c=cl(ui.portalClient);R=repRec(c,ui.pRepYm).snap}
+ if(!R)return;toast('Preparando o PDF…');
+ let d=document.getElementById('repDeck');if(!d){d=document.createElement('div');d.id='repDeck';document.body.appendChild(d)}
+ d.innerHTML=repDeck(R,c);await dkFonts();
+ const imgs=[...d.querySelectorAll('img')];
+ await Promise.race([Promise.all([document.fonts.load('italic 40px "Instrument Serif"'),document.fonts.load('400 12px "JetBrains Mono"'),...imgs.map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r}))]).catch(()=>{}),new Promise(r=>setTimeout(r,5000))]);
+ const t0=document.title;document.title=`Relatório ${ymLabel(R.ym)} - ${c.name}`;document.body.classList.add('rep-deck-print');
+ const done=()=>{document.body.classList.remove('rep-deck-print');document.title=t0;window.removeEventListener('afterprint',done)};
+ window.addEventListener('afterprint',done);window.print();setTimeout(done,1500)}
 function pReps(c){
  const L=repPubList(c);if(!L.includes(ui.pRepYm))ui.pRepYm=L[0];const r=repRec(c,ui.pRepYm);
  if(!r.snap)return'<div class="empty">Nenhum relatório publicado ainda.</div>';
  return`<div class="row wrap rep-pbar" style="gap:8px;margin-bottom:14px"><select class="sel" data-chg="pRep" aria-label="Mês do relatório">${L.map(k=>opt(k,ymLabel(k),ui.pRepYm)).join('')}</select><span class="grow"></span><button class="btn" data-act="repPrint">${ic('download')}Salvar PDF</button></div><div class="rep-doc">${repHtml(r.snap,c)}</div>`;
+}
+/* ---------- RELATÓRIO EM PDF: modelo de apresentação da Stage (páginas na horizontal) ---------- */
+const DK={blue:'#1E48FF',orange:'#FF7A21',yellow:'#FFB21E',red:'#FF3D1F',green:'#22F08F'};
+const DK_FC={reels:DK.blue,carrossel:DK.orange,estatico:DK.yellow,stories:DK.green,anuncio:DK.red};
+const DK_FI={estatico:1,stories:1};/* formatos com texto escuro */
+const DK_FN={reels:'Reel',carrossel:'Carrossel',estatico:'Estático',stories:'Stories',anuncio:'Anúncio'};
+function dkImg(id){const p=S.posts.find(x=>x.id===id);if(!p)return'';const sl=(p.slides||[]).find(x=>x&&x.url);if(sl)return sl.url;if(p.mediaUrl&&!(p.mediaType||'').startsWith('video'))return p.mediaUrl;const d=p.driveUrl&&driveId(p.driveUrl);return d?`https://drive.google.com/thumbnail?id=${d}&sz=w600`:''}
+function repDeck(R,c){
+ const nf=n=>Math.round(n||0).toLocaleString('pt-BR'),t=R.t,pv=R.prev||{};const m=Number(R.ym.split('-')[1]),y=R.ym.slice(0,4);
+ const MES_=MESES[m-1],mes=MES_.toLowerCase(),pm=MESES[(m+10)%12].toLowerCase(),nx=MESES[m%12].toLowerCase();
+ const cname=String(c.name||'').toUpperCase(),cshort=String(c.short||c.name||'').toUpperCase();
+ const logo=(document.querySelector('.brand .logo')||document.querySelector('svg.logo')||{}).outerHTML||'<b>STAGE</b>';
+ const pct=(a,b)=>{if(!b)return'';const d=Math.round((a-b)/b*100);return`${d>0?'▲':d<0?'▼':'='} ${Math.abs(d)}%`};
+ const er=t.alcance?(t.inter/t.alcance*100).toFixed(1).replace('.',',')+'%':'—';
+ const posts=R.posts.map((p,i)=>({...p,n:String(i+1).padStart(2,'0')}));
+ const top=R.top.map(id=>posts.find(p=>p.id===id)).filter(Boolean);
+ const fmts=Object.entries(R.fmt).sort((a,b)=>b[1].n-a[1].n);
+ const pages=[];
+ const head=(cols)=>`<div class="dk-hd">${cols.map(([a,b],i)=>`<div${i===cols.length-1?' class="r"':''}><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div>`;
+ const it=s=>`<em>${s}</em>`,gr=s=>`<em class="dk-gr">${s}</em>`;
+ /* 1. capa */
+ pages.push({dark:1,cover:1,html:`${head([['[ STAGE ]','RELATÓRIO MENSAL'],['CLIENTE',cname],['PERÍODO',MES_.toUpperCase()+' '+y],['PUBLICADOS',t.n+' CONTEÚDO'+(t.n===1?'':'S')]])}
+  <h1 class="dk-cover-t">${esc(MES_)},<br>${gr('em números')}<i class="dk-dot"></i></h1>
+  <p class="dk-lead dk-cover-l">O que foi ao ar, o que funcionou e o que vem por aí no perfil de ${esc(c.name)}.</p>
+  <div class="dk-pills">${[[`${t.n} conteúdo${t.n===1?'':'s'}`,DK.green,0,-4],[`${nf(t.alcance)} visualizações`,DK.yellow,0,3],pct(t.alcance,pv.alcance)?[pct(t.alcance,pv.alcance)+' vs. '+pm,'#fff',1,-2]:null,fmts[0]?[DK_FN[fmts[0][0]]+(fmts[0][1].n>1?'s':''),DK_FC[fmts[0][0]],2,4]:null,[`Engajamento ${er}`,DK.green,3,-3]].filter(Boolean).map(([l,col,k,rot],i)=>`<span class="dk-pill dk-p${i} ${k===1?'blue':k===3?'green':''}" style="--rot:${rot}deg"><i style="background:${k===1?'#fff':k===3?'#111':col}"></i>${esc(l)}</span>`).join('')}</div>
+  <div class="dk-wm">${esc(String(c.short||c.name||'').toLowerCase().replace(/\s+/g,''))}</div>
+  <div class="dk-cover-f"><span class="dk-logo">${logo}</span><span class="dk-mono">PREPARADO PELA STAGE®</span></div>`});
+ /* 2. visão geral */
+ const rows=[['Curtidas',t.curtidas],['Comentários',t.comentarios],['Compartilhamentos',t.compart],['Salvamentos',t.salvos],['Novos seguidores',t.seguidores]];
+ const card=(n,l,s,col)=>`<div class="dk-kc" style="background:${col}"><span class="n">${n}</span><span class="l">${l}${s?`<small>${s}</small>`:''}</span></div>`;
+ pages.push({html:`${head([['[ 01 — VISÃO GERAL ]','O MÊS EM NÚMEROS'],['PUBLICADOS',t.n+' CONTEÚDO'+(t.n===1?'':'S')],['COMPARAÇÃO','VS. '+pm.toUpperCase()],['PÁGINA','@P']])}
+  <div class="dk-two"><div><span class="dk-tag">O MÊS</span><h2 class="dk-h">O que o perfil<br>entregou ${it('em '+esc(mes)+'.')}</h2>
+   <p class="dk-lead">${R.resumo?repTxt(R.resumo):`${t.n} conteúdo${t.n===1?'':'s'} no ar, ${nf(t.alcance)} visualizações e ${nf(t.inter)} interações ao longo do mês.`}</p></div>
+   <div class="dk-list">${rows.map(([l,v])=>`<div><span>${l}</span><b>${nf(v)}</b></div>`).join('')}</div></div>
+  <div class="dk-kcs">${card(nf(t.alcance),'visualizações',pct(t.alcance,pv.alcance)?pct(t.alcance,pv.alcance)+' vs. '+pm:'',DK.blue)}${card(nf(t.inter),'interações',pct(t.inter,pv.inter)?pct(t.inter,pv.inter)+' vs. '+pm:'',DK.blue)}${card(er,'de engajamento','interações ÷ visualizações',DK.blue)}${card(t.n,`conteúdo${t.n===1?'':'s'} no ar`,pct(t.n,pv.n)?pct(t.n,pv.n)+' vs. '+pm:'',DK.orange)}</div>`});
+ /* 3. destaques */
+ if(top.length)pages.push({dark:1,html:`${head([['[ 02 — DESTAQUES ]','O QUE MAIS FUNCIONOU'],['CRITÉRIO','VISUALIZAÇÕES'],['MELHOR POST',nf(top[0].m.alcance)+' VISUALIZAÇÕES'],['PÁGINA','@P']])}
+  <div class="dk-row"><h2 class="dk-h">Os conteúdos que<br>${it('mais rodaram.')}</h2><p class="dk-lead dk-side">Os ${top.length===1?'destaque':top.length+' destaques'} de ${esc(mes)}, em ordem de visualizações.</p></div>
+  <div class="dk-tops">${top.map((p,i)=>{const im=dkImg(p.id);return`<article class="dk-top"><div class="dk-th" style="background:${DK_FC[p.format]||DK.blue}">${im?`<img src="${esc(im)}" alt="">`:`<span class="dk-thn ${DK_FI[p.format]?'ink':''}"><span class="dk-mono">Post</span><b>${p.n}</b></span>`}<span class="dk-chip ${DK_FI[p.format]?'ink':''}"><i></i>${DK_FN[p.format]||''}</span></div>
+   <div class="dk-tb"><span class="dk-mono">${String(i+1).padStart(2,'0')} / ${String(top.length).padStart(2,'0')} · ${fmtD(p.date).toUpperCase()}</span><b>${esc(p.title)}</b>
+   <div class="dk-tn"><span><b>${nf(p.m.alcance)}</b>visualizações</span><span><b>${nf(p.inter)}</b>interações</span><span><b>${nf(p.m.salvos)}</b>salvos</span></div></div></article>`}).join('')}</div>`});
+ /* 4. calendário */
+ const first=new Date(Number(y),m-1,1),days=new Date(Number(y),m,0).getDate(),off=(first.getDay()+6)%7,weeks=Math.ceil((off+days)/7);
+ const byDay={};posts.forEach(p=>{const d=Number((p.date||'').slice(8,10));if(d)(byDay[d]=byDay[d]||[]).push(p)});
+ let cells='';for(let i=0;i<weeks*7;i++){const d=i-off+1;if(d<1||d>days){cells+='<div class="dk-c out"></div>';continue}const L=byDay[d]||[];
+  cells+=L.length?`<div class="dk-c has">${L.map(p=>`<div class="dk-cp ${DK_FI[p.format]?'ink':''}" style="background:${DK_FC[p.format]||DK.blue}"><span class="dk-chip"><i></i>${DK_FN[p.format]||''}</span><span class="dk-mono s">Post</span><b>${p.n}</b></div>`).join('')}</div>`:`<div class="dk-c"><span class="dk-d">${d}</span></div>`}
+ pages.push({html:`${head([['[ 03 — CALENDÁRIO ]',MES_.toUpperCase()+' '+y],...fmts.slice(0,2).map(([f,x])=>[(DK_FN[f]+'s').toUpperCase(),x.n+' NO MÊS']),...(fmts.length<2?[['VISUALIZAÇÕES',nf(t.alcance)]]:[]),['PÁGINA','@P']].slice(0,4))}
+  <div class="dk-cal"><div class="dk-cal-l"><span class="dk-tag">${esc(MES_.toUpperCase())}</span><h2 class="dk-h">${esc(MES_)},<br>${it('dia a dia.')}</h2><p class="dk-lead">Cada conteúdo publicado no mês, no dia em que foi ao ar.</p>
+   <div class="dk-list dk-cnt">${fmts.map(([f,x])=>`<div><span class="dk-lg"><i style="background:${DK_FC[f]}"></i>${DK_FN[f]}${x.n>1?'s':''}</span><b>${x.n}</b></div>`).join('')}</div></div>
+   <div class="dk-grid" style="--w:${weeks}">${['SEG','TER','QUA','QUI','SEX','SÁB','DOM'].map(d=>`<span class="dk-dw">${d}</span>`).join('')}${cells}</div></div>`});
+ /* 5. post a post (11 por página) */
+ for(let i=0;i<posts.length;){const P=posts.slice(i,i+(i?12:9));pages.push({html:`${head([['[ 04 — POST A POST ]','TODOS OS CONTEÚDOS'],['CONTEÚDOS',`${i+1}–${i+P.length} DE ${posts.length}`],['ENGAJAMENTO','INTERAÇÕES ÷ VISUALIZAÇÕES'],['PÁGINA','@P']])}
+  ${i?'':`<div class="dk-row"><h2 class="dk-h">Post ${it('a post.')}</h2><p class="dk-lead dk-side">Os números de cada conteúdo publicado em ${esc(mes)}.</p></div>`}
+  <table class="dk-tbl"><thead><tr><th>Nº</th><th>Data</th><th>Conteúdo</th><th class="r">Visualizações</th><th class="r">Curtidas</th><th class="r">Coment.</th><th class="r">Compart.</th><th class="r">Salvos</th><th class="r">Engaj.</th></tr></thead><tbody>
+  ${P.map(p=>`<tr><td class="dk-mono">${p.n}</td><td class="dk-mono">${fmtD(p.date).toUpperCase()}</td><td><b>${esc(p.title)}</b><span class="dk-pill sm"><i style="background:${DK_FC[p.format]||DK.blue}"></i>${DK_FN[p.format]||''}</span></td>${['alcance','curtidas','comentarios','compart','salvos'].map(k=>`<td class="r">${p.m[k]?nf(p.m[k]):'—'}</td>`).join('')}<td class="r">${p.m.alcance?(p.inter/p.m.alcance*100).toFixed(1).replace('.',',')+'%':'—'}</td></tr>`).join('')}
+  </tbody></table>`});i+=P.length}
+ /* 6. tráfego pago */
+ for(let i=0;i<R.camps.length;i+=4){const K=R.camps.slice(i,i+4);pages.push({dark:1,html:`${head([['[ 05 — TRÁFEGO PAGO ]','CAMPANHAS DO MÊS'],['CAMPANHAS',String(R.camps.length)],['OTIMIZAÇÕES',String(R.camps.reduce((a,k)=>a+k.opts.length,0))+' NO MÊS'],['PÁGINA','@P']])}
+  <div class="dk-row"><h2 class="dk-h">Tráfego pago,<br>${it('ajustado no mês.')}</h2><p class="dk-lead dk-side">Cada campanha ativa e o que foi otimizado em ${esc(mes)}.</p></div>
+  <div class="dk-cols" style="--n:${Math.max(K.length,3)}">${K.map(k=>`<div class="dk-col"><div class="dk-col-h"><i style="background:${k.status==='Ativa'?DK.green:DK.yellow}"></i><span>${esc(k.name)}</span><span class="dk-mono">${esc(k.status.toUpperCase())}</span></div>
+   <div class="dk-mc"><b>${esc([k.platform,k.objetivo].filter(Boolean).join(' · ')||'Campanha')}</b>${k.budget?`<span class="dk-tg blue">VERBA ${esc(brl(k.budget))}</span>`:''}</div>
+   ${k.opts.length?k.opts.map(h=>`<div class="dk-mc"><b>${esc(h.notes||'Otimização registrada')}</b><span class="dk-tg ${h.to!=null&&h.from!=null&&h.to!==h.from?'orange':'green'}">${esc(fmtD(h.date).toUpperCase())}${h.to!=null&&h.from!=null&&h.to!==h.from?' · VERBA '+esc(brl(h.from))+' → '+esc(brl(h.to)):''}</span></div>`).join(''):'<div class="dk-mc done"><b>Sem otimizações neste mês</b></div>'}</div>`).join('')}</div>`})}
+ /* 7. fechamento */
+ pages.push({dark:1,end:1,html:`${head([['[ STAGE ]','ESTRATÉGIA E CONTEÚDO'],['CLIENTE',cname],['PRÓXIMO MÊS',R.next?`${R.next} CONTEÚDO${R.next>1?'S':''} PLANEJADO${R.next>1?'S':''}`:nx.toUpperCase()],['PÁGINA','@P']])}
+  <h2 class="dk-end-t">Bora para<br>${gr(esc(nx)+'?')}</h2>
+  ${R.proximos?`<p class="dk-lead dk-end-l">${repTxt(R.proximos)}</p>`:''}
+  <div class="dk-band"><b>Conteúdo</b><i>✳</i><em>Resultado</em><i>✳</i><b>Ajustes</b><i>✳</i><em>Próximo ciclo</em><i>✳</i></div>
+  <div class="dk-cover-f"><span class="dk-logo">${logo}</span><span class="dk-mono">STAGE® · DO PROJETO AO CLIENTE</span></div>`});
+ const N=pages.length,pp=n=>String(n).padStart(2,'0');
+ return pages.map((p,i)=>`<section class="dk-pg ${p.dark?'dark':''}">${p.html.replace('@P',`${pp(i+1)} / ${pp(N)}`)}${p.cover||p.end?'':`<div class="dk-ft"><span>STAGE × ${esc(cshort)}</span><span class="dk-bar"><i style="width:${(i+1)/N*100}%"></i></span><span>${pp(i+1)} / ${pp(N)}</span></div>`}</section>`).join('');
 }
 const repSet=(c,ym,patch)=>{const s=repStore(c);s[ym]=Object.assign(s[ym]||{},patch);return s[ym]};
 
@@ -3453,11 +3642,11 @@ async function clientBoot(){
  }catch(e){showAuth('erro',String(e.message||e))}};
  sc.onerror=()=>showAuth('erro');document.head.appendChild(sc)}
 /* ---------- novidades: aparece uma vez por versão ---------- */
-const NEWS={id:'2026-12-07c',title:'Novidades no Baseus',sub:'Agora dá para montar o relatório mensal de cada cliente e mandar pelo portal.',items:[
+const NEWS={id:'2026-12-07d',title:'Novidades no Baseus',sub:'Agora dá para montar o relatório mensal de cada cliente e mandar pelo portal.',items:[
  {perm:'relatorios',icon:'pie',c:'#1A3FF5',t:'Relatórios, no menu Gestão',d:'Escolha o cliente e o mês. O relatório se monta sozinho com as métricas do Banco de posts, os destaques do mês e as campanhas.'},
  {perm:'relatorios',icon:'msg',c:'#E07A1F',t:'Escreva o resumo',d:'Preencha "Resumo do mês" e "Próximo mês" com as suas palavras. Se faltar métrica em algum post, o app avisa e leva direto para o Banco de posts.'},
  {perm:'relatorios',icon:'send',c:'#2E7D52',t:'Publique no portal',d:'Em "Publicar no portal" o cliente passa a ver a aba Relatórios. Se os números mudarem depois, é só clicar em "Atualizar no portal".'},
- {perm:'relatorios',icon:'download',c:'#8B5CF6',t:'PDF em um clique',d:'"Imprimir / salvar PDF" gera um arquivo limpo, sem o menu, para mandar pelo WhatsApp ou e-mail.'}
+ {perm:'relatorios',icon:'download',c:'#8B5CF6',t:'PDF com a cara da Stage',d:'"Imprimir / salvar PDF" gera uma apresentação no modelo da Stage: capa, números do mês, destaques, calendário, post a post, tráfego pago e próximo mês. Pronta para mandar ao cliente.'}
 ]};
 /* ---------- aviso de tarefa urgente: aparece ao abrir o app até a tarefa ser concluída ---------- */
 const urgList=()=>myTodos().filter(t=>!t.done&&t.urg==='urgente').sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
