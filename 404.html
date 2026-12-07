@@ -733,7 +733,7 @@ body:has(.bulk) .fab{display:none}
 .prod-tag{background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent-ink);font-weight:600}
 .dup-btn:hover{color:var(--accent-ink);background:var(--accent-soft)}
 .todo-add{display:flex;gap:8px;padding:10px;margin-bottom:18px;flex-wrap:wrap}
-.todo-add #todoNew{flex:1 1 220px;min-width:0}.todo-add input[type=date]{flex:0 0 150px}
+.todo-add #todoNew{flex:1 1 220px;min-width:0}.todo-add input[type=date]{flex:0 0 150px}.todo-add select{flex:0 0 150px}.todo-rep{white-space:nowrap}
 .todo-g{margin-bottom:18px}.todo-g .grp-h{margin-bottom:8px}
 button.grp-h.linkish{background:none;border:0;color:inherit;font:inherit;cursor:pointer;display:flex;align-items:center;gap:8px;padding:0}
 button.grp-h.linkish svg{width:14px;height:14px}
@@ -1641,6 +1641,20 @@ function vAuto(){
 const meId=()=>(CLOUD?REAL():ME()).id;
 const myTodos=()=>(S.todos||[]).filter(t=>t.owner===meId()||(t.shared||[]).includes(meId()));
 const URG=[['baixa','Baixa','gray'],['media','Média','blue'],['alta','Alta','amber'],['urgente','Urgente','red']];
+/* tarefas que se repetem: ao concluir, a próxima é criada sozinha */
+const REP=[['','Não repete'],['util','Todo dia útil'],['semanal','Toda semana'],['mensal','Todo mês']];
+const repLbl=t=>{const r=REP.find(x=>x[0]===t.rep);return r&&t.rep?r[1]:''};
+const isoAdd=(iso,f)=>{const[y,m,d]=iso.split('-').map(Number);const x=new Date(Date.UTC(y,m-1,d));f(x);return x.toISOString().slice(0,10)};
+function repStep(iso,rep,day){
+ if(rep==='util')return isoAdd(iso,x=>{do x.setUTCDate(x.getUTCDate()+1);while([0,6].includes(x.getUTCDay()))});
+ if(rep==='semanal')return isoAdd(iso,x=>x.setUTCDate(x.getUTCDate()+7));
+ return isoAdd(iso,x=>{const m=x.getUTCMonth()+1;x.setUTCDate(1);x.setUTCMonth(m);const last=new Date(Date.UTC(x.getUTCFullYear(),x.getUTCMonth()+1,0)).getUTCDate();x.setUTCDate(Math.min(day,last))})}
+function repNextDue(t){const base=t.due||TODAY_ISO,day=t.repDay||+base.slice(8,10);let n=repStep(base,t.rep,day),i=0;while(n<=TODAY_ISO&&i++<400)n=repStep(n,t.rep,day);return n}
+function repSpawn(t){if(!t.rep||t.repNext&&S.todos.some(x=>x.id===t.repNext))return;
+ const n={id:uid('t'),owner:t.owner,title:t.title,due:repNextDue(t),done:false,created:new Date().toISOString(),rep:t.rep,repDay:t.repDay||+(t.due||TODAY_ISO).slice(8,10)};
+ if(t.notes)n.notes=t.notes;if((t.shared||[]).length)n.shared=[...t.shared];if(t.urg&&t.urg!=='urgente')n.urg=t.urg;
+ S.todos.push(n);t.repNext=n.id;return n}
+function repUndo(t){if(!t.repNext)return;const n=S.todos.find(x=>x.id===t.repNext);if(n&&!n.done)S.todos=S.todos.filter(x=>x.id!==n.id);delete t.repNext}
 const urgT=t=>URG.find(u=>u[0]===t.urg);
 function todoSheet(id){const t=S.todos.find(x=>x.id===id);if(!t)return;const own=t.owner===meId();const sh=t.shared||[];
  if(!own&&!sh.includes(meId())){const m=document.getElementById('modal');ui.modal='__todo';ui.todoOpen=id;const ppl=[t.owner,...sh];
@@ -1648,7 +1662,7 @@ function todoSheet(id){const t=S.todos.find(x=>x.id===id);if(!t)return;const own
    <div class="sheet-h"><b class="grow">${esc(t.title)}</b><button class="icon-btn" data-act="closeModal" aria-label="Fechar">${ic('x')}</button></div>
    <div class="sheet-b one"><div class="form-grid">
     <div class="field"><label>Prazo</label><div>${fmtD(t.due)}${t.done?' · <span class="pill t-green">Concluída</span>':''}</div></div>
-    ${urgT(t)?`<div class="field"><label>Urgência</label><div><span class="pill t-${urgT(t)[2]}">${urgT(t)[1]}</span></div></div>`:''}
+    ${urgT(t)?`<div class="field"><label>Urgência</label><div><span class="pill t-${urgT(t)[2]}">${urgT(t)[1]}</span></div></div>`:''}${t.rep?`<div class="field"><label>Repetir</label><div>${repLbl(t)}</div></div>`:''}
     <div class="field" style="grid-column:1/-1"><label>Pessoas na tarefa</label><div class="row wrap" style="gap:6px">${ppl.map(u=>`<span class="chip person-chip on" style="--c:${ucolor(u)}">${av(u)}${esc(user(u).name)}</span>`).join('')}</div></div>
     ${t.notes?`<div class="field" style="grid-column:1/-1"><label>Detalhes</label><div style="white-space:pre-wrap">${esc(t.notes)}</div></div>`:''}
    </div><div class="meta" style="margin-top:10px">Tarefa em equipe criada por ${esc(user(t.owner).name)}. Você está vendo pelo Calendário; só quem participa pode editar.</div></div>
@@ -1660,6 +1674,7 @@ function todoSheet(id){const t=S.todos.find(x=>x.id===id);if(!t)return;const own
   <div class="sheet-b one"><div class="form-grid">
    <div class="field"><label for="td-due">Prazo</label><input class="in" type="date" id="td-due" value="${esc(t.due||'')}" data-chg="todoDue" data-id="${t.id}"></div>
    <div class="field"><label>Urgência</label><div class="row wrap" style="gap:6px">${URG.map(u=>`<button class="chip urg ${t.urg===u[0]?'on':''} t-${u[2]}" data-act="todoUrg" data-id="${t.id}" data-v="${u[0]}">${u[1]}</button>`).join('')}</div></div>
+   <div class="field" style="grid-column:1/-1"><label>Repetir</label><div class="row wrap" style="gap:6px">${REP.map(r=>`<button class="chip ${(t.rep||'')===r[0]?'on':''}" data-act="todoRep" data-id="${t.id}" data-v="${r[0]}">${r[1]}</button>`).join('')}</div>${t.rep?`<div class="meta" style="margin-top:4px">${t.done?(t.repNext?'A próxima já foi criada.':''):`Ao concluir, a próxima é criada para ${fmtD(repNextDue(t))}.`}</div>`:''}</div>
    <div class="field" style="grid-column:1/-1"><label>Pessoas na tarefa</label><div class="row wrap" style="gap:6px">${S.team.filter(u=>u.id!==t.owner).map(u=>`<button class="chip person-chip ${sh.includes(u.id)?'on':''}" style="--c:${ucolor(u.id)}" data-act="todoShare" data-id="${t.id}" data-v="${u.id}" ${own?'':'disabled'}>${av(u.id)}${esc(u.name)}</button>`).join('')||'<span class="meta">Só você na equipe.</span>'}</div><div class="meta" style="margin-top:4px">${own?'Quem você marcar também vê e pode editar esta tarefa. Com prazo e mais de uma pessoa, ela aparece no Calendário para toda a equipe.':`Criada por ${esc(user(t.owner).name)}. Só quem criou muda as pessoas.`}</div></div>
    <div class="field" style="grid-column:1/-1"><label for="td-notes">Detalhes</label><textarea class="in" id="td-notes" rows="6" placeholder="Escreva os detalhes, links, o que precisa ser feito…" data-chg="todoNotes" data-id="${t.id}">${esc(t.notes||'')}</textarea></div>
   </div></div>
@@ -1671,9 +1686,9 @@ function vTarefas(){
  const doneToday=done.filter(t=>!t.doneAt||msDay(t.doneAt)===TODAY_ISO),archived=done.filter(t=>t.doneAt&&msDay(t.doneAt)!==TODAY_ISO);
  const grp=[['Atrasadas',open.filter(t=>t.due&&t.due<TODAY_ISO),'red'],['Hoje',open.filter(t=>t.due===TODAY_ISO),'accent'],['Próximas',open.filter(t=>t.due&&t.due>TODAY_ISO),'gray'],['Sem data',open.filter(t=>!t.due),'gray']];
  const item=t=>`<div class="todo ${t.done?'done':''}"><button class="tchk ${t.done?'on':''}" data-act="todoDone" data-id="${t.id}" aria-label="${t.done?'Desmarcar':'Concluir'}">${t.done?ic('check'):''}</button>
-  <button class="todo-t" data-act="todoOpen" data-id="${t.id}"><span class="ell">${esc(t.title)}</span>${t.notes?`<span class="meta todo-n ell">${esc(t.notes.split('\n')[0])}</span>`:''}</button>${urgT(t)?`<span class="pill t-${urgT(t)[2]}">${urgT(t)[1]}</span>`:''}${(t.shared||[]).length||t.owner!==meId()?`<span class="todo-people">${[t.owner,...(t.shared||[])].filter(x=>x!==meId()).slice(0,3).map(av).join('')}</span>`:''}${dpick(t.due,'todoDue',t.id,!t.done&&t.due&&t.due<TODAY_ISO,'Prazo')}${t.owner===meId()?`<button class="icon-btn del-btn" data-act="todoDel" data-id="${t.id}" aria-label="Excluir">${ic('trash')}</button>`:''}</div>`;
+  <button class="todo-t" data-act="todoOpen" data-id="${t.id}"><span class="ell">${esc(t.title)}</span>${t.notes?`<span class="meta todo-n ell">${esc(t.notes.split('\n')[0])}</span>`:''}</button>${t.rep?`<span class="pill t-gray todo-rep" title="Repete: ${repLbl(t)}">↻ ${({util:'dia útil',semanal:'semanal',mensal:'mensal'})[t.rep]||''}</span>`:''}${urgT(t)?`<span class="pill t-${urgT(t)[2]}">${urgT(t)[1]}</span>`:''}${(t.shared||[]).length||t.owner!==meId()?`<span class="todo-people">${[t.owner,...(t.shared||[])].filter(x=>x!==meId()).slice(0,3).map(av).join('')}</span>`:''}${dpick(t.due,'todoDue',t.id,!t.done&&t.due&&t.due<TODAY_ISO,'Prazo')}${t.owner===meId()?`<button class="icon-btn del-btn" data-act="todoDel" data-id="${t.id}" aria-label="Excluir">${ic('trash')}</button>`:''}</div>`;
  return`<div class="page-head"><div><h1>Minhas tarefas</h1><div class="sub">Suas tarefas internas e as que marcaram você. Não entram no fluxo de conteúdo nem ficam ligadas a cliente.</div></div></div>
- <form class="todo-add box" data-todo-form><input class="in" id="todoNew" placeholder="Adicionar tarefa… (ex.: responder orçamento)" autocomplete="off"><input class="in" type="date" id="todoNewDue" aria-label="Prazo"><button class="btn pri">${ic('plus')}Adicionar</button></form>
+ <form class="todo-add box" data-todo-form><input class="in" id="todoNew" placeholder="Adicionar tarefa… (ex.: responder orçamento)" autocomplete="off"><input class="in" type="date" id="todoNewDue" aria-label="Prazo"><select class="in" id="todoNewRep" aria-label="Repetir">${REP.map(r=>`<option value="${r[0]}">${r[0]?'↻ '+r[1]:r[1]}</option>`).join('')}</select><button class="btn pri">${ic('plus')}Adicionar</button></form>
  ${grp.filter(g=>g[1].length).map(([t,l,tone])=>`<section class="todo-g"><div class="grp-h"><span class="pill up t-${tone}">${t}</span><span class="faint">${l.length}</span></div><div class="box todo-list">${l.sort((a,b)=>(URG.findIndex(u=>u[0]===b.urg))-(URG.findIndex(u=>u[0]===a.urg))||(a.due||'9').localeCompare(b.due||'9')).map(item).join('')}</div></section>`).join('')||(done.length?'':'<div class="empty">Nada por aqui. Escreva acima a primeira tarefa.</div>')}
  ${doneToday.length?`<section class="todo-g"><div class="grp-h"><span class="pill up t-green">Concluídas hoje</span><span class="faint">${doneToday.length}</span></div><div class="box todo-list">${doneToday.map(item).join('')}</div></section>`:''}
  ${archived.length?`<section class="todo-g"><button class="grp-h linkish" data-act="todoShowDone">${ic(ui.todoDone?'chevD':'chevR')}<span class="pill up t-gray">Arquivadas</span><span class="faint">${archived.length}</span></button>${ui.todoDone?`<div class="box todo-list">${archived.map(item).join('')}</div><button class="btn ghost sm" data-act="todoClear" style="margin-top:8px">Apagar arquivadas</button>`:''}</section>`:''}`;
@@ -3302,7 +3317,8 @@ const A={
  clipFinal:el=>{const p=S.posts.find(x=>x.id===ui.modal);const c=clipsOf(p).find(x=>x.id===el.dataset.v);if(!c)return;p.clips=clipsOf(p);p.driveUrl=`https://drive.google.com/file/d/${c.id}/view`;p.driveName=c.name;p.driveSize=c.size;hist(p,`Definiu ${c.name} como versão final`);save();renderModal();render()},
  clipDel:el=>{const p=S.posts.find(x=>x.id===ui.modal);p.clips=clipsOf(p).filter(x=>x.id!==el.dataset.v);if(driveId(p.driveUrl)===el.dataset.v){const nx=p.clips[0];if(nx){p.driveUrl=`https://drive.google.com/file/d/${nx.id}/view`;p.driveName=nx.name;p.driveSize=nx.size}else{delete p.driveUrl;delete p.driveName;delete p.driveSize}}save();renderModal();render()},
  driveClear:()=>{const p=S.posts.find(x=>x.id===ui.modal);delete p.driveUrl;delete p.driveName;delete p.driveSize;save();renderModal();render()},
- todoDone:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);t.done=!t.done;t.doneAt=t.done?new Date().toISOString():'';t.doneBy=t.done?meId():'';save();render();if(ui.modal==='__todo')todoSheet(t.id)},
+ todoDone:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);t.done=!t.done;t.doneAt=t.done?new Date().toISOString():'';t.doneBy=t.done?meId():'';let n=null;if(t.done)n=repSpawn(t);else repUndo(t);save();render();if(ui.modal==='__todo')todoSheet(t.id);if(n)toast(`Próxima “${n.title}” criada para ${fmtD(n.due)}.`)},
+ todoRep:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);t.rep=el.dataset.v;if(t.rep){if(!t.due)t.due=TODAY_ISO;t.repDay=+t.due.slice(8,10)}else{delete t.repDay}save();render();todoSheet(t.id)},
  todoOpen:el=>todoSheet(el.dataset.id),
  todoUrg:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);t.urg=t.urg===el.dataset.v?'':el.dataset.v;save();render();todoSheet(t.id)},
  todoShare:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);if(t.owner!==meId())return;const sh=t.shared=t.shared||[];const i=sh.indexOf(el.dataset.v);if(i>=0)sh.splice(i,1);else sh.push(el.dataset.v);save();render();todoSheet(t.id)},
@@ -3497,7 +3513,7 @@ const C={
  rowOwner:el=>{const p=S.posts.find(x=>x.id===el.dataset.id);if(!p)return;p.owner=el.value;hist(p,`Passou para ${user(el.value).name}`);render()},
  rowDate:el=>{const p=S.posts.find(x=>x.id===el.dataset.id);if(!p||!el.value)return;p.date=el.value;hist(p,`Mudou a data para ${fmtD(p.date)}`);render()},
  todoTitle:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);const v=el.value.trim();if(!v){el.value=t.title;return}t.title=v;save();render()},
- todoDue:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);t.due=el.value;save();render()},
+ todoDue:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);t.due=el.value;if(t.rep){if(!t.due)t.due=TODAY_ISO;t.repDay=+t.due.slice(8,10)}save();render()},
  todoNotes:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);t.notes=el.value;save();render()},
  clientPhoto:el=>{const f=el.files&&el.files[0];if(!f||!f.type.startsWith('image/')){toast('Escolha uma imagem.');return}const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=200;const s2=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-s2)/2,(img.height-s2)/2,s2,s2,0,0,200,200);URL.revokeObjectURL(img.src);ui.kfPhoto=c.toDataURL('image/jpeg',.85);
   const keep={n:val('kf-name'),a:val('kf-area'),fe:val('kf-fee'),co:val('kf-color'),cp:val('kf-copy'),st:val('kf-status'),pr:val('kf-prod'),pe:val('kf-people')};clientForm(ui.kfId,true);
@@ -3549,7 +3565,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('dragstart',e=>{const c=e.target.closest('[data-drag]');if(!c)return;e.dataTransfer.setData('text/plain',c.dataset.drag);e.dataTransfer.effectAllowed='move';setTimeout(()=>c.classList.add('dragging'),0)});
 document.addEventListener('dragend',e=>{document.querySelectorAll('.dragging,.over').forEach(x=>x.classList.remove('dragging','over'))});
 document.addEventListener('submit',e=>{if(e.target.closest('[data-newpost]')){e.preventDefault();createPost();return}const f=e.target.closest('[data-todo-form]');if(!f)return;e.preventDefault();const i=document.getElementById('todoNew'),d=document.getElementById('todoNewDue');const v=i.value.trim();if(!v){i.focus();return}
- S.todos.push({id:uid('t'),owner:(CLOUD?REAL():ME()).id,title:v,due:d.value||'',done:false,created:new Date().toISOString()});save();render();setTimeout(()=>{const n=document.getElementById('todoNew');if(n)n.focus()},30)});
+ const rp=(document.getElementById('todoNewRep')||{}).value||'';const nt={id:uid('t'),owner:(CLOUD?REAL():ME()).id,title:v,due:d.value||(rp?TODAY_ISO:''),done:false,created:new Date().toISOString()};if(rp){nt.rep=rp;nt.repDay=+nt.due.slice(8,10)}S.todos.push(nt);save();render();setTimeout(()=>{const n=document.getElementById('todoNew');if(n)n.focus()},30)});
 document.addEventListener('scroll',e=>{const t=e.target;if(!t.classList||!t.classList.contains('car-t'))return;const n=t.closest('.car').querySelector('.car-n');if(n)n.textContent=`${Math.round(t.scrollLeft/t.clientWidth)+1}/${t.children.length}`},true);
 document.addEventListener('dragover',e=>{const z=e.target.closest('[data-filedrop]');if(z&&[...(e.dataTransfer.types||[])].includes('Files')){e.preventDefault();z.classList.add('over')}},true);
 document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('[data-filedrop]');if(z&&!z.contains(e.relatedTarget))z.classList.remove('over')});
@@ -3705,11 +3721,10 @@ async function clientBoot(){
  }catch(e){showAuth('erro',String(e.message||e))}};
  sc.onerror=()=>showAuth('erro');document.head.appendChild(sc)}
 /* ---------- novidades: aparece uma vez por versão ---------- */
-const NEWS={id:'2026-12-07f',title:'Avisos com o Baseus fechado',sub:'Agora o Baseus avisa no celular e no computador mesmo quando está fechado.',items:[
- {perm:null,icon:'bell',c:'#1A3FF5',t:'Ligue os avisos',d:'Clique na sua foto (Meu perfil) e em "Ativar avisos neste aparelho". Faça isso em cada celular ou computador onde quer receber. Dá para testar com "Enviar aviso de teste".'},
- {perm:null,icon:'bolt',c:'#D93636',t:'Tarefa urgente chega na hora',d:'Quando uma tarefa vira urgente, quem está nela recebe o aviso. Também avisa quando alguém comenta, passa um conteúdo para você ou marca você numa tarefa.'},
- {perm:null,icon:'sun',c:'#E07A1F',t:'Resumo da manhã às 7h30',d:'De segunda a sábado chega um resumo do seu dia: conteúdos para produzir, conteúdos atrasados, tarefas urgentes e o que vence hoje.'},
- {perm:null,icon:'user',c:'#2E7D52',t:'No iPhone',d:'Primeiro instale o Baseus na Tela de Início pelo Safari (Compartilhar > Adicionar à Tela de Início). Depois abra por esse ícone e ative os avisos.'}
+const NEWS={id:'2026-12-07g',title:'Tarefas que se repetem',sub:'Tarefas fixas agora se criam sozinhas: não precisa escrever de novo toda vez.',items:[
+ {perm:null,icon:'todo',c:'#1A3FF5',t:'Escolha "Repetir"',d:'Em Minhas tarefas, ao adicionar ou abrindo a tarefa, escolha: todo dia útil, toda semana ou todo mês. Ex.: "Enviar relatório" todo dia 5, "Otimizar campanhas" toda segunda.'},
+ {perm:null,icon:'check',c:'#2E7D52',t:'Concluiu, a próxima aparece',d:'Ao marcar como concluída, a próxima já é criada com o novo prazo, com os mesmos detalhes e as mesmas pessoas. Se desmarcar, ela some.'},
+ {perm:null,icon:'bell',c:'#E07A1F',t:'Ative os avisos no celular',d:'Os avisos com o app fechado só chegam onde você ativou: toque na sua foto e em "Ativar avisos neste aparelho" no celular também. No iPhone, instale o Baseus na Tela de Início antes.'}
 ]};
 /* ---------- aviso de tarefa urgente: aparece ao abrir o app até a tarefa ser concluída ---------- */
 const urgList=()=>myTodos().filter(t=>!t.done&&t.urg==='urgente').sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
