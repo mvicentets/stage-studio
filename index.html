@@ -314,6 +314,14 @@ textarea.in{min-height:250px;resize:vertical;line-height:1.6}
 .caption{white-space:pre-wrap;line-height:1.6;background:var(--surface-2);border-radius:10px;padding:12px 14px;font-size:13.5px;margin:12px 0}
 .kind{font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:650;color:var(--amber)}
 .adj{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.cmt.to-cli{background:color-mix(in srgb,var(--accent) 6%,transparent);border-radius:10px;padding-inline:10px;margin-left:24px}
+.cmt-re{margin-top:6px}.cmt-re .row{margin-top:6px}
+.dif{border:1px solid color-mix(in srgb,#E07A1F 45%,var(--line));background:color-mix(in srgb,#E07A1F 6%,var(--surface));border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.dif-t{white-space:pre-wrap;line-height:1.6;font-size:14px;margin-top:8px;overflow-wrap:anywhere}
+.dif-t ins{text-decoration:none;color:var(--green);background:color-mix(in srgb,var(--green) 16%,transparent);border-radius:3px;padding:0 2px;font-weight:600}
+.dif-t del{color:var(--red,#E5484D);background:color-mix(in srgb,var(--red,#E5484D) 12%,transparent);border-radius:3px;padding:0 2px}
+.dif-k{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin-top:6px}.dif-k ins{text-decoration:none;color:var(--green);font-weight:600}.dif-k del{color:var(--red,#E5484D)}
+.cedit .rte{min-height:180px}.cedit textarea{min-height:140px}
 .adj textarea{min-height:80px}
 
 /* campanhas, clientes, financeiro */
@@ -1166,6 +1174,14 @@ button.me:hover{background:var(--hover)}
  body.rep-deck-print>*:not(#repDeck){display:none!important}
  body.rep-deck-print #repDeck{display:block!important}
 }
+.avz-l{display:flex;flex-direction:column;gap:8px}
+.avz{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);transition:box-shadow .3s,border-color .3s}
+.avz.new{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+.avz.hl{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent);border-color:var(--accent)}
+.avz-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;margin-top:7px}.avz-dot.off{background:transparent}
+.avz-b{flex:1;min-width:0}.avz-b b{display:block;font-size:14.5px;line-height:1.35}.avz-b p{margin:4px 0 0;white-space:pre-wrap;color:var(--muted);font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
+.avz-f{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.mtop .bell{position:relative}.mtop .bell .bn{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--red,#E5484D);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;line-height:1}
 .inst-l{margin:0 0 12px;padding-left:20px;display:flex;flex-direction:column;gap:10px;line-height:1.5}
 </style>
 
@@ -1183,6 +1199,7 @@ button.me:hover{background:var(--hover)}
   <header class="mtop">
     <button class="icon-btn" data-act="menu" aria-label="Abrir menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <svg class="logo" role="img" aria-label="Stage" viewBox="0 0 286 305" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M37.2292 203.226L41.0692 176.739C42.5092 167.349 41.5492 163.737 37.9492 159.403L21.1492 138.695C14.9092 130.989 12.2692 123.043 13.7092 112.93L17.7892 83.0723C19.9492 66.4578 31.7092 56.5855 48.7492 56.5855C66.2692 56.5855 76.8292 67.421 74.4292 85.2394L69.1492 123.043H48.9892L54.0292 86.9249C54.9892 79.7012 52.8292 75.3671 47.0692 75.3671C41.7892 75.3671 38.9092 78.9789 37.9492 85.9618L34.8292 108.355C33.6292 116.783 34.1092 120.635 37.9492 125.21L54.9892 146.4C62.4292 155.55 63.6292 162.774 62.1892 173.128L57.3892 206.597C54.9892 223.212 43.7092 233.325 26.1892 233.325C9.14917 233.325 -1.89083 222.971 0.269173 206.838L6.26917 163.978H26.4292L20.9092 203.467C19.9492 210.691 22.3492 214.543 28.1092 214.543C33.6292 214.543 36.0292 210.691 37.2292 203.226Z" fill="currentColor"/><path d="M140.616 47.1947H115.349L93.7492 201.3H73.1092L94.7092 47.1947H62.1892L66.6163 28.4131H145.861L140.616 47.1947Z" fill="currentColor"/><path d="M145.861 37.8039H172.021L167.941 210.691H148.261L149.941 167.83H130.741L94.9939 305H75.3139L145.861 37.8039ZM147.781 98.0013L135.061 149.771H150.661L152.581 98.0013L153.781 74.4039H153.301L147.781 98.0013Z" fill="currentColor"/><path d="M243.369 66.4579H223.209L228.249 30.3395C229.209 23.3566 227.049 18.7816 221.289 18.7816C215.529 18.7816 211.929 23.3566 210.969 30.3395L194.889 146.4C193.929 153.383 196.329 157.958 201.849 157.958C207.369 157.958 211.209 153.383 212.169 146.4L218.169 102.817H208.569L211.209 83.3131H240.969L228.249 174.813H210.249L211.449 166.867C208.569 172.646 202.089 176.739 194.169 176.739C181.449 176.739 171.369 166.386 173.769 149.771L190.809 26.9684C193.209 10.3539 205.929 0 223.209 0C240.249 0 251.289 10.3539 248.889 26.9684L243.369 66.4579Z" fill="currentColor"/><path d="M249.656 75.3671H286L283.36 94.1486H267.656L259.976 149.049H283.016L280.376 167.83H257.336L248.696 229.472H275.816L273.176 248.254H225.416L249.656 75.3671Z" fill="currentColor"/></svg><span class="t" id="mtTitle">Início</span><button class="icon-btn" data-act="search" aria-label="Buscar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg></button>
+    <a class="icon-btn bell" id="mtBell" href="#avisos" aria-label="Avisos"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bn" hidden></span></a>
     <button class="icon-btn" id="mtPlus" data-act="newPost" aria-label="Novo conteúdo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   </header>
   <div class="mback" data-act="menu"></div>
@@ -1221,6 +1238,21 @@ function cleanRich(html){if(!html)return'';const src=new DOMParser().parseFromSt
  walk(src,out);let h=out.innerHTML;let prev;do{prev=h;h=h.replace(/<(b|i|u|mark|p|h3|li|ul|ol)><\/\1>/g,'')}while(h!==prev);return h.replace(/^(<br>)+|(<br>)+$/g,'').trim()}
 const richText=html=>{if(!html)return'';const d=document.createElement('div');d.innerHTML=cleanRich(html.replace(/<\/(p|h3|li)>|<br>/g,m=>m+'\n'));return d.textContent.replace(/\n{3,}/g,'\n\n').trim()};
 const hasRich=html=>!!richText(html);
+/* compara dois textos palavra a palavra: o que o cliente acrescentou fica verde, o que tirou fica riscado em vermelho */
+function diffHtml(a,b){const tok=s=>String(s||'').match(/\s+|[^\s]+/g)||[];const A=tok(a),B=tok(b);const n=A.length,m=B.length;
+ if(n*m>4e6)return`<del>${esc(a)}</del><ins>${esc(b)}</ins>`;
+ const L=Array.from({length:n+1},()=>new Uint16Array(m+1));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ const out=[];const push=(k,t)=>{const l=out[out.length-1];if(l&&l[0]===k)l[1]+=t;else out.push([k,t])};let i=0,j=0;
+ while(i<n&&j<m){if(A[i]===B[j]){push('=',A[i]);i++;j++}else if(L[i+1][j]>=L[i][j+1])push('-',A[i++]);else push('+',B[j++])}
+ while(i<n)push('-',A[i++]);while(j<m)push('+',B[j++]);
+ return out.map(([k,t])=>k==='='?esc(t):/^\s+$/.test(t)?esc(t):k==='+'?`<ins>${esc(t)}</ins>`:`<del>${esc(t)}</del>`).join('')}
+const cEdit=p=>p&&p.clientEdit&&!p.clientEdit.closed?p.clientEdit:null;
+function difBox(p,k){const e=cEdit(p);if(!e)return'';const was=k==='copyText'?richText(e.baseCopyText):String(e.baseCaption||''),now=k==='copyText'?richText(e.copyText):String(e.caption||'');
+ const mudou=was.trim()!==now.trim();
+ return`<div class="dif"><div class="row between wrap" style="gap:8px"><b>✏️ ${esc(e.who||'O cliente')} editou ${k==='copyText'?'o texto':'a legenda'} no portal</b><span class="meta">${esc(e.t||'')}</span></div>
+  ${mudou?`<div class="dif-k"><ins>verde = o cliente escreveu</ins><del>vermelho riscado = o cliente tirou</del></div><div class="dif-t">${diffHtml(was,now)}</div>`:`<div class="meta" style="margin-top:6px">Não mudou nada ${k==='copyText'?'no texto':'na legenda'}.</div>`}
+  <div class="row wrap" style="gap:8px;margin-top:10px"><button class="btn sm pri" data-act="cEditUse">${ic('check')}Usar a versão do cliente</button><button class="btn sm ghost" data-act="cEditClose">Fechar comparação</button></div>
+  <div class="meta" style="margin-top:6px">“Usar a versão do cliente” troca o texto e a legenda pelo que ele escreveu. O que está no editor abaixo é a versão da equipe.</div></div>`}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const opt=(v,l,sel)=>`<option value="${esc(v)}"${String(v)===String(sel)?' selected':''}>${esc(l)}</option>`;
 const ymOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}`;
@@ -1258,7 +1290,7 @@ const IC={
  sun:'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5',
  moon:'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z', monitor:'M3 5h18v12H3zM8 21h8M12 17v4',
  list:'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01', grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
- msg:'M4 5h16v11H9l-5 4z', upload:'M12 16V4M7 9l5-5 5 5M4 20h16', back:'M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3', link:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'
+ msg:'M4 5h16v11H9l-5 4z', upload:'M12 16V4M7 9l5-5 5 5M4 20h16', edit:'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4', back:'M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3', link:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'
 };
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
 
@@ -1392,7 +1424,7 @@ const ME=()=>S.team.find(u=>u.id===ui.as)||S.team[0];
 const PERMS=[['inicio','Início'],['calendario','Calendário'],['portal','Portal do cliente'],['campanhas','Campanhas'],['financeiro','Financeiro'],['clientes','Clientes'],['banco','Banco de posts'],['relatorios','Relatórios'],['freelas','Freelas'],['senhas','Cofre de senhas'],['anuncios','Anúncios']];
 const isAdmin=u=>u.role==='admin';
 function allowedStages(){const u=ME();return isAdmin(u)?STAGES.map(s=>s.id):((u.perms&&u.perms.stages)||[])}
-function can(view){if(view==='tarefas')return true;const u=ME();if(isAdmin(u))return true;if(view==='equipe'||view==='automacoes'||view==='leads'||view==='agenda')return false;if(view==='producao')return allowedStages().length>0;if(view.startsWith('etapa-'))return allowedStages().includes(view.slice(6));if(view==='otimizacao')view='campanhas';if(view==='ideias')return allowedStages().length>0;return!!(u.perms&&u.perms[view])}
+function can(view){if(view==='tarefas')return true;if(view==='avisos')return!!CLOUD;const u=ME();if(isAdmin(u))return true;if(view==='equipe'||view==='automacoes'||view==='leads'||view==='agenda')return false;if(view==='producao')return allowedStages().length>0;if(view.startsWith('etapa-'))return allowedStages().includes(view.slice(6));if(view==='otimizacao')view='campanhas';if(view==='ideias')return allowedStages().length>0;return!!(u.perms&&u.perms[view])}
 function firstAllowed(){return['inicio','producao',...STAGES.map(s=>'etapa-'+s.id),'calendario','portal','banco','campanhas','anuncios','financeiro','clientes'].find(can)||'equipe'}
 
 /* ---------- estado da interface ---------- */
@@ -1418,7 +1450,7 @@ function applyTheme(){
 const themeSeg=()=>[['system','monitor','Auto'],['light','sun','Claro'],['dark','moon','Escuro']].map(([v,i,l])=>`<button data-act="theme" data-v="${v}" class="${S.settings.theme===v?'on':''}" title="Tema ${l}">${ic(i)}${l}</button>`).join('');
 
 /* ---------- navegação ---------- */
-const NAV_TOP=[['inicio','home','Início'],['tarefas','todo','Minhas tarefas'],['calendario','cal','Calendário'],['portal','check','Portal do cliente']];
+const NAV_TOP=[['inicio','home','Início'],['avisos','bell','Avisos'],['tarefas','todo','Minhas tarefas'],['calendario','cal','Calendário'],['portal','check','Portal do cliente']];
 const NAV_ADS=[['campanhas','mega','Campanhas'],['otimizacao','bolt','Em otimização'],['anuncios','target','Anúncios']];
 const NAV_GES=[['relatorios','pie','Relatórios'],['freelas','wallet','Freelas'],['agenda','cal','Agenda'],['leads','bell','Leads']];
 const NAV_ADM=[['senhas','lock','Cofre de senhas'],['automacoes','bolt','Automações'],['financeiro','wallet','Financeiro'],['clientes','users','Clientes'],['equipe','sliders','Equipe e acessos']];
@@ -1431,7 +1463,7 @@ function renderNav(){
  const n=x=>x?`<span class="n">${x}</span>`:'';
  const active=s=>S.posts.filter(p=>(!s||p.stage===s)&&phase(p)!=='postado').length;
  document.getElementById('nav').innerHTML=
-  NAV_TOP.filter(x=>can(x[0])).map(x=>a(x[0],ic(x[1]),x[2],x[0]==='portal'&&pend?`<span class="count">${pend}</span>`:x[0]==='tarefas'?n(myTodos().filter(t=>!t.done).length):'')).join('')
+  NAV_TOP.filter(x=>can(x[0])).map(x=>a(x[0],ic(x[1]),x[2],x[0]==='avisos'&&AVZ.unread?`<span class="count">${AVZ.unread}</span>`:x[0]==='portal'&&pend?`<span class="count">${pend}</span>`:x[0]==='tarefas'?n(myTodos().filter(t=>!t.done).length):'')).join('')
   +(allowedStages().length?'<div class="nav-h">Produção de conteúdo</div>'
   +a('producao',ic('list'),'Todas as tarefas',n(S.posts.filter(p=>allowedStages().includes(p.stage)&&phase(p)!=='postado').length))
   +a('ideias',ic('star'),'Banco de ideias',n(S.ideas.filter(x=>!x.postId&&!x.planId).length))
@@ -1626,7 +1658,7 @@ async function pushEnable(){const reg=await swReady();const k=await pFn('key');i
 async function pushDisable(){ui.push=false;if(!('serviceWorker' in navigator))return;const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();if(sub){try{await pFn('unsubscribe',{endpoint:sub.endpoint})}catch(e){}await sub.unsubscribe()}}
 async function pushCheck(){if(!pushOk()||Notification.permission!=='granted')return;try{const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();ui.push=!!sub;if(sub)pFn('subscribe',{sub:sub.toJSON(),ua:navigator.userAgent.slice(0,200)}).catch(()=>{})}catch(e){}}
 function openTarget(a){if(!a)return;const i=a.indexOf(':'),k=a.slice(0,i),id=a.slice(i+1);if(k==='post'&&S.posts.find(p=>p.id===id))openPost(id);else if(k==='todo'){location.hash='#tarefas';setTimeout(()=>todoSheet(id),150)}}
-if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(!e.data||e.data.type!=='abrir')return;const u=new URL(e.data.url,location.origin);const a=u.searchParams.get('abrir');if(a)openTarget(a);else if(u.hash&&u.hash!==location.hash)location.hash=u.hash});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(!e.data||e.data.type!=='abrir')return;const u=new URL(e.data.url,location.origin);const a=u.searchParams.get('abrir'),v=u.searchParams.get('aviso');if(v){closeModal();avzLoad().then(()=>avzOpen(v))}else if(a)openTarget(a);else if(u.hash&&u.hash!==location.hash)location.hash=u.hash});
 const pubOwner=()=>{const id=(S.settings||{}).pubOwner;return id&&(S.team||[]).some(u=>u.id===id)?id:''};
 const metricsDays=()=>{const n=Number((S.settings||{}).metricsDays);return n>=1&&n<=60?Math.round(n):7};
 function vAuto(){
@@ -1722,6 +1754,30 @@ function vTarefas(){
  ${doneToday.length?`<section class="todo-g"><div class="grp-h"><span class="pill up t-green">Concluídas hoje</span><span class="faint">${doneToday.length}</span></div><div class="box todo-list">${doneToday.map(item).join('')}</div></section>`:''}
  ${archived.length?`<section class="todo-g"><button class="grp-h linkish" data-act="todoShowDone">${ic(ui.todoDone?'chevD':'chevR')}<span class="pill up t-gray">Arquivadas</span><span class="faint">${archived.length}</span></button>${ui.todoDone?`<div class="box todo-list">${archived.map(item).join('')}</div><button class="btn ghost sm" data-act="todoClear" style="margin-top:8px">Apagar arquivadas</button>`:''}</section>`:''}`;
 }
+/* ---------- Avisos: tudo o que chegou no celular fica guardado aqui ---------- */
+const AVZ={list:null,unread:0,hl:null,fresh:new Set(),t:null};
+function avzBadge(){const b=document.querySelector('#mtBell .bn');if(b){b.hidden=!AVZ.unread;b.textContent=AVZ.unread>9?'9+':AVZ.unread}}
+async function avzLoad(){if(!sb||!realId)return;const{data,error}=await sb.from('notifs').select('id,title,body,url,created_at,read_at').order('created_at',{ascending:false}).limit(80);
+ if(error){AVZ.list=AVZ.list||[];AVZ.err=/notifs/.test(error.message)?'O painel de avisos ainda está sendo instalado.':error.message}else{AVZ.list=data||[];AVZ.err=''}
+ AVZ.unread=AVZ.list.filter(n=>!n.read_at).length;avzBadge();renderNav();if(ui.view==='avisos'){render();avzSeen();if(AVZ.hl)avzScroll()}}
+function avzSeen(){clearTimeout(AVZ.t);AVZ.t=setTimeout(async()=>{if(ui.view!=='avisos'||document.hidden)return;const ids=(AVZ.list||[]).filter(n=>!n.read_at).map(n=>n.id);if(!ids.length)return;ids.forEach(i=>AVZ.fresh.add(i));const now=new Date().toISOString();(AVZ.list||[]).forEach(n=>{if(!n.read_at)n.read_at=now});AVZ.unread=0;avzBadge();renderNav();await sb.from('notifs').update({read_at:now}).in('id',ids)},1200)}
+function avzOpen(id){AVZ.hl=Number(id)||null;if(location.hash!=='#avisos')location.hash='avisos';else route();avzScroll()}
+function avzScroll(){setTimeout(()=>{const e=document.querySelector('.avz.hl');e&&e.scrollIntoView({block:'center',behavior:'smooth'})},350)}
+function avzGo(url){const u=new URL(url||'/',location.origin);const a=u.searchParams.get('abrir');if(a)return openTarget(a);if(u.hash)return go(u.hash.slice(1));go('inicio')}
+function avzLive(){if(!sb||!realId||AVZ.ch)return;AVZ.ch=sb.channel('notifs-live').on('postgres_changes',{event:'INSERT',schema:'public',table:'notifs',filter:'user_id=eq.'+realId},pl=>{const n=pl.new;if(!n||!AVZ.list)return;if(AVZ.list.some(x=>x.id===n.id))return;AVZ.list.unshift(n);AVZ.unread++;avzBadge();renderNav();if(ui.view==='avisos'){render();avzSeen()}}).subscribe()}
+function vAvisos(){
+ const L=AVZ.list;const head=`<div class="page-head"><div><h1>Avisos</h1><div class="sub">Tudo o que chegou para você: aprovações, ajustes, comentários, tarefas e o resumo da manhã. Toque em “Abrir” para ir direto ao conteúdo.</div></div></div>`;
+ if(L===null){avzLoad();return head+'<div class="empty">Carregando…</div>'}
+ if(AVZ.err)return head+`<div class="empty">${esc(AVZ.err)}</div>`;
+ if(!L.length)return head+'<div class="empty">Nenhum aviso ainda. Quando alguém aprovar, comentar ou passar algo para você, aparece aqui.</div>';
+ avzSeen();
+ const dk=iso=>new Date(iso).toLocaleDateString('en-CA',{timeZone:TZ});const ontem=iso(addDays(TODAY,-1));
+ const lbl=d=>d===TODAY_ISO?'Hoje':d===ontem?'Ontem':fmtD(d);
+ const hr=iso=>new Date(iso).toLocaleTimeString('pt-BR',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});
+ const G=[];L.forEach(n=>{const d=dk(n.created_at);let g=G.find(x=>x[0]===d);if(!g)G.push(g=[d,[]]);g[1].push(n)});
+ const item=n=>{const novo=!n.read_at||AVZ.fresh.has(n.id);const link=n.url&&n.url!=='/';return`<article class="avz ${novo?'new':''} ${AVZ.hl===n.id?'hl':''}"><span class="avz-dot ${novo?'':'off'}"></span><div class="avz-b"><b>${esc(n.title)}</b>${n.body?`<p>${esc(n.body)}</p>`:''}<div class="avz-f"><span class="faint" style="font-size:12px">${hr(n.created_at)}</span><span class="grow"></span>${link?`<button class="btn sm ${AVZ.hl===n.id?'pri':''}" data-act="avzGo" data-v="${esc(n.url)}">${ic('link')}Abrir</button>`:''}</div></div></article>`};
+ return head+G.map(([d,l])=>`<section class="todo-g"><div class="grp-h"><span class="pill up t-gray">${lbl(d)}</span><span class="faint">${l.length}</span></div><div class="avz-l">${l.map(item).join('')}</div></section>`).join('');
+}
 /* ---------- Cofre de senhas ---------- */
 const SVCS=['Instagram','Facebook','Meta Business','WordPress','Hospedagem / painel','Google / Gmail','TikTok','YouTube','LinkedIn','Site / domínio','Outro'];
 const VAULT={open:false,list:null,err:'',reveal:{},t:null,q:''};
@@ -1729,6 +1785,7 @@ function vaultLock(msg){VAULT.open=false;VAULT.list=null;VAULT.reveal={};VAULT.e
 function vaultTouch(){clearTimeout(VAULT.t);if(VAULT.open)VAULT.t=setTimeout(()=>vaultLock('Cofre fechado por inatividade.'),5*60*1000)}
 async function vaultRpc(fn,args){const{data,error}=await sb.rpc(fn,args||{});if(error){if(/reauth/.test(error.message)){vaultLock('Por segurança, digite sua senha de novo.');throw error}if(/sem_permissao/.test(error.message)){vaultLock('Você não tem acesso ao cofre.');throw error}throw error}vaultTouch();return data}
 async function vaultLoad(){VAULT.list=await vaultRpc('creds_list');VAULT.open=true;VAULT.err='';vaultTouch();render()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CLOUD&&realId)avzLoad()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&VAULT.open){VAULT.hid=setTimeout(()=>vaultLock('Cofre fechado porque o app ficou em segundo plano.'),60000)}else clearTimeout(VAULT.hid)});
 ['click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(VAULT.open&&ui.view==='senhas')vaultTouch()},true));
 window.addEventListener('hashchange',()=>{if(VAULT.open&&location.hash!=='#senhas')vaultLock()});
@@ -1791,9 +1848,9 @@ function vAnuncios(){
  ${Object.keys(G).sort((a,b)=>cl(a).name.localeCompare(cl(b).name)).map(k=>`<section class="crv-client"><div class="grp-h"><span class="gtag lg" style="--c:${cl(k).color}">${esc(cl(k).name)}</span><span class="faint">${G[k].length} anúncio${G[k].length>1?'s':''}</span></div>
   ${byCamp(G[k]).map(([cid,arr])=>{const c=cid&&S.campaigns.find(x=>x.id===cid);return`<div class="crv-camp"><span class="nm" title="${esc(c?c.name:'Sem campanha')}">${ic('mega')}${esc(c?c.name:'Sem campanha')} · ${arr.length}</span><span class="ln"></span></div><div class="crv-grid">${arr.map(card).join('')}</div>`}).join('')}</section>`).join('')||'<div class="empty">Nenhum anúncio aqui. Crie um anúncio pelo botão “Novo anúncio”: ele começa em Design gráfico e, quando for aprovado, aparece nesta tela.</div>'}`;
 }
-const VIEWS={agenda:vAgenda,leads:vLeads,anuncios:vAnuncios,senhas:vSenhas,tarefas:vTarefas,automacoes:vAuto,banco:vBanco,inicio:vInicio,producao:vTodas,calendario:vCalendario,portal:vPortal2,campanhas:vCampanhas,otimizacao:vOtimizacao,ideias:vIdeias,financeiro:vFinanceiro,relatorios:vRelatorios,freelas:vFreelas,clientes:vClientes,equipe:vEquipe};
-const LABELS={anuncios:'Anúncios',senhas:'Cofre de senhas',tarefas:'Minhas tarefas',banco:'Banco de posts',automacoes:'Automações',inicio:'Início',producao:'Todas as tarefas',calendario:'Calendário',portal:'Portal do cliente',campanhas:'Campanhas',otimizacao:'Em otimização',ideias:'Banco de ideias',financeiro:'Financeiro',relatorios:'Relatórios',freelas:'Freelas',clientes:'Clientes',equipe:'Equipe e aparência'};
-const FAB={anuncios:['newAd','Novo anúncio'],senhas:['credNew','Nova senha'],tarefas:['todoFocus','Nova tarefa pessoal'],campanhas:['editCamp','Nova campanha'],otimizacao:null,ideias:null,clientes:['editClient','Novo cliente'],equipe:['addUser','Adicionar pessoa'],automacoes:['ruleNew','Nova automação'],financeiro:['finFocus','Novo lançamento'],banco:null,relatorios:null,freelas:['flNew','Novo job'],portal:null,agenda:null,leads:null};
+const VIEWS={avisos:vAvisos,agenda:vAgenda,leads:vLeads,anuncios:vAnuncios,senhas:vSenhas,tarefas:vTarefas,automacoes:vAuto,banco:vBanco,inicio:vInicio,producao:vTodas,calendario:vCalendario,portal:vPortal2,campanhas:vCampanhas,otimizacao:vOtimizacao,ideias:vIdeias,financeiro:vFinanceiro,relatorios:vRelatorios,freelas:vFreelas,clientes:vClientes,equipe:vEquipe};
+const LABELS={avisos:'Avisos',anuncios:'Anúncios',senhas:'Cofre de senhas',tarefas:'Minhas tarefas',banco:'Banco de posts',automacoes:'Automações',inicio:'Início',producao:'Todas as tarefas',calendario:'Calendário',portal:'Portal do cliente',campanhas:'Campanhas',otimizacao:'Em otimização',ideias:'Banco de ideias',financeiro:'Financeiro',relatorios:'Relatórios',freelas:'Freelas',clientes:'Clientes',equipe:'Equipe e aparência'};
+const FAB={avisos:null,anuncios:['newAd','Novo anúncio'],senhas:['credNew','Nova senha'],tarefas:['todoFocus','Nova tarefa pessoal'],campanhas:['editCamp','Nova campanha'],otimizacao:null,ideias:null,clientes:['editClient','Novo cliente'],equipe:['addUser','Adicionar pessoa'],automacoes:['ruleNew','Nova automação'],financeiro:['finFocus','Novo lançamento'],banco:null,relatorios:null,freelas:['flNew','Novo job'],portal:null,agenda:null,leads:null};
 function fabSync(){const v=ui.view;const cfg=v in FAB?FAB[v]:(allowedStages().length?['newPost','Nova tarefa']:null);
  [document.getElementById('fab'),document.getElementById('mtPlus')].forEach(b=>{if(!b)return;b.hidden=!!ui.clientMode||!cfg;if(cfg){b.dataset.act=cfg[0];b.title=cfg[1];b.setAttribute('aria-label',cfg[1]);const sp=b.querySelector('span');if(sp)sp.textContent=cfg[1]}})}
 function render(){try{fabSync()}catch(e){}
@@ -2623,14 +2680,21 @@ function pPostView(p){
  const L=pend?pQueueList():S.posts.filter(x=>x.client===p.client&&x.date&&x.date.slice(0,7)===p.date.slice(0,7)).sort(sortDate);
  const i=L.findIndex(x=>x.id===p.id),prev=L[i-1],next=L[i+1];
  const left=isCopy?`<div class="media ph" style="--c:${c.color};--ar:4/5"><span class="m-fmt">Só a copy</span><span class="m-title">A arte será feita depois que você aprovar o texto.</span></div>`:media(p);
- const cmts=p.comments.map(x=>`<div class="cmt"><span class="av">${esc(initials(x.who))}</span><div class="grow"><div class="row"><b>${esc(x.who)}</b><span class="meta">${esc(x.t)}</span></div><p>${esc(x.txt)}</p></div></div>`).join('');
+ const cmts=(p.comments||[]).filter(x=>x.client||x.toClient).map(x=>`<div class="cmt ${x.toClient?'to-cli':''}"><span class="av">${esc(initials(x.who))}</span><div class="grow"><div class="row wrap"><b>${esc(x.who)}</b>${x.toClient?'<span class="pill t-accent">Equipe Stage</span>':''}<span class="meta">${esc(x.t)}</span></div>${x.re?`<div class="meta ell">↳ “${esc(x.re)}”</div>`:''}<p>${esc(x.txt)}</p></div></div>`).join('');
+ const myEd=p.clientEdit&&ph==='ajuste'?p.clientEdit:null;
+ const editing=ui.editOpen===p.id&&pend;
  return`<div class="pp">
   <div class="pp-top"><button class="btn ghost sm" data-act="pBack">${ic('chevL')}Voltar</button><span class="pill t-${PTONE[ph]}">${p.status==='Copy aprovada'?'Copy aprovada':PCL[ph]}</span><span class="grow"></span><span class="tag row" style="gap:6px">${ic('cal')}${fmtD(p.date)}${p.time?' às '+p.time:''}</span></div>
   <div class="lbl">${isCopy?'Aprovação da copy':'Tema'}</div>
   <div class="row between wrap"><h1>${esc(p.title)}</h1>${ftag(p.format)}</div>${perTag(p)}
   <div class="pp-grid"><div>${left}</div><div style="min-width:0">
-   ${hasRich(p.copyText)?`<div class="p-lbl" style="margin-top:0">Texto</div><div class="copytext richtext">${cleanRich(p.copyText)}</div>${p.caption?'<div class="p-lbl">Legenda</div>':''}`:''}
-   ${p.caption||!hasRich(p.copyText)?`<div class="caption">${esc(p.caption)||'<span class="faint">A legenda ainda não foi escrita.</span>'}</div>`:''}
+   ${editing?`<div class="cedit"><div class="note" style="margin-top:0">Mude o que quiser direto no texto. A equipe vai ver, em outra cor, tudo o que você alterou.</div>
+     ${hasRich(p.copyText)||isCopy?`<div class="p-lbl">Texto</div><div class="in rte richtext" id="ce-txt" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto">${cleanRich(p.copyText)}</div>`:''}
+     <div class="p-lbl">Legenda</div><textarea class="in" id="ce-cap" aria-label="Legenda">${esc(p.caption||'')}</textarea>
+     <div class="row wrap" style="margin-top:10px"><button class="btn pri" data-act="editSend" data-id="${p.id}">${ic('send')}Enviar minha versão</button><button class="btn ghost" data-act="editCancel">Cancelar</button></div></div>`
+   :myEd?`<div class="note" style="margin-top:0">Você editou este texto em ${esc(myEd.t||'')}. Esta é a versão que você enviou; a equipe já está ajustando.</div>${hasRich(myEd.copyText)?`<div class="p-lbl">Texto</div><div class="copytext richtext">${cleanRich(myEd.copyText)}</div>`:''}<div class="p-lbl">Legenda</div><div class="caption">${esc(myEd.caption||'')}</div>`
+   :`${hasRich(p.copyText)?`<div class="p-lbl" style="margin-top:0">Texto</div><div class="copytext richtext">${cleanRich(p.copyText)}</div>${p.caption?'<div class="p-lbl">Legenda</div>':''}`:''}
+   ${p.caption||!hasRich(p.copyText)?`<div class="caption">${esc(p.caption)||'<span class="faint">A legenda ainda não foi escrita.</span>'}</div>`:''}`}
    ${crefsHtml(p)}
    ${ph==='producao'?'<div class="note">A equipe ainda está trabalhando neste conteúdo.</div>':''}
    ${ui.adjOpen===p.id?`<div class="adj"><label class="lbl" for="adj-${p.id}">O que você quer mudar?</label><textarea class="in" id="adj-${p.id}" placeholder="Ex.: trocar a foto do slide 2, mudar a última frase da legenda…"></textarea><div class="row"><button class="btn pri" data-act="sendAdj" data-id="${p.id}">Enviar pedido de ajuste</button><button class="btn ghost" data-act="adjCancel">Cancelar</button></div></div>`:''}
@@ -2639,7 +2703,7 @@ function pPostView(p){
   </div></div>
   <div class="pp-foot">
    <button class="btn ghost" data-act="pOpen" data-id="${prev?prev.id:''}" ${prev?'':'disabled'}>${ic('chevL')}Anterior</button>
-   <div class="row wrap">${pend&&ui.adjOpen!==p.id?`<button class="btn" data-act="adjOpen" data-id="${p.id}">${ic('back')}Pedir ajuste</button><button class="btn pri" data-act="approve" data-id="${p.id}">${ic('check')}Aprovar</button>`:`<span class="pill t-${PTONE[ph]}">${p.status==='Copy aprovada'?'Copy aprovada':PCL[ph]}</span>`}</div>
+   <div class="row wrap">${pend&&ui.adjOpen!==p.id&&!editing?`<button class="btn" data-act="adjOpen" data-id="${p.id}">${ic('back')}Pedir ajuste</button><button class="btn" data-act="editOpen" data-id="${p.id}">${ic('edit')}Editar o texto</button><button class="btn pri" data-act="approve" data-id="${p.id}">${ic('check')}Aprovar</button>`:`<span class="pill t-${PTONE[ph]}">${p.status==='Copy aprovada'?'Copy aprovada':PCL[ph]}</span>`}</div>
    <button class="btn ghost" data-act="pOpen" data-id="${next?next.id:''}" ${next?'':'disabled'}>Próximo${ic('chevR')}</button>
   </div></div>`;
 }
@@ -3191,10 +3255,10 @@ function renderModal(){
  document.body.classList.add('modal-open');
  const st=ST[p.stage];ui.acts=actionsFor(p);
  const ids=navList().map(x=>x.id);const i=ids.indexOf(p.id);
- const tabs=[['legenda','Legenda'],['texto',hasRich(p.copyText)||urlsIn(p.clientRefs).length?'Texto •':'Texto'],['briefing','Briefing'],['comentarios',`Comentários (${p.comments.length})`],['historico','Histórico']];
+ const tabs=[['legenda',cEdit(p)?'Legenda ✏️':'Legenda'],['texto',cEdit(p)?'Texto ✏️':hasRich(p.copyText)||urlsIn(p.clientRefs).length?'Texto •':'Texto'],['briefing','Briefing'],['comentarios',`Comentários (${p.comments.length})`],['historico','Histórico']];
  let body='';
- if(ui.mtab==='legenda')body=`<textarea class="in" id="m-caption" data-inp="pf" data-k="caption" aria-label="Legenda">${esc(p.caption)}</textarea><div class="row between meta" style="margin-top:6px"><span>${p.caption.length} caracteres</span><button class="btn ghost sm" data-act="copyCaption">Copiar legenda</button></div>`;
- if(ui.mtab==='texto')body=`<div class="rte-bar" role="toolbar" aria-label="Formatação do texto" onmousedown="if(event.target.closest('button'))event.preventDefault()">
+ if(ui.mtab==='legenda')body=difBox(p,'caption')+`<textarea class="in" id="m-caption" data-inp="pf" data-k="caption" aria-label="Legenda">${esc(p.caption)}</textarea><div class="row between meta" style="margin-top:6px"><span>${p.caption.length} caracteres</span><button class="btn ghost sm" data-act="copyCaption">Copiar legenda</button></div>`;
+ if(ui.mtab==='texto')body=difBox(p,'copyText')+`<div class="rte-bar" role="toolbar" aria-label="Formatação do texto" onmousedown="if(event.target.closest('button'))event.preventDefault()">
   <button type="button" data-act="rte" data-cmd="bold" title="Negrito (Cmd+B)"><b>B</b></button><button type="button" data-act="rte" data-cmd="italic" title="Itálico (Cmd+I)"><i>I</i></button><button type="button" data-act="rte" data-cmd="underline" title="Sublinhado (Cmd+U)"><u>S</u></button><span class="sep"></span>
   <button type="button" data-act="rte" data-cmd="h3" title="Título">Título</button><button type="button" data-act="rte" data-cmd="p" title="Texto normal">Normal</button><span class="sep"></span>
   <button type="button" data-act="rte" data-cmd="insertUnorderedList" title="Lista com marcadores">• Lista</button><button type="button" data-act="rte" data-cmd="insertOrderedList" title="Lista numerada">1. Lista</button><button type="button" data-act="rte" data-cmd="mark" title="Destacar"><mark style="background:#fff1a8;padding:0 3px">Destaque</mark></button><span class="sep"></span>
@@ -3205,8 +3269,9 @@ function renderModal(){
   <textarea class="in" id="m-crefs" data-inp="pf" data-k="clientRefs" style="min-height:70px" placeholder="Cole aqui links de reels, vídeos ou posts de referência, um por linha. O cliente vê como botões clicáveis no portal." aria-label="Referências para o cliente">${esc(p.clientRefs||'')}</textarea>
   <div class="meta" style="margin-top:6px">Aparecem no portal como links que o cliente consegue abrir.</div>`;
  if(ui.mtab==='briefing')body=`<textarea class="in" id="m-brief" data-inp="pf" data-k="briefing" placeholder="Ideia central, referências e direcionamento para copy e design" aria-label="Briefing">${esc(p.briefing)}</textarea>`;
- if(ui.mtab==='comentarios')body=`${p.comments.map(c=>`<div class="cmt"><span class="av">${esc(initials(c.who))}</span><div class="grow"><div class="row"><b>${esc(c.who)}</b>${c.client?'<span class="pill t-amber">Cliente</span>':''}<span class="meta">${esc(c.t)}</span></div><p>${esc(c.txt)}</p></div></div>`).join('')||'<div class="faint" style="padding:8px 0 14px">Nenhum comentário ainda.</div>'}
-   <div style="margin-top:12px"><textarea class="in" id="m-cmt" style="min-height:80px" placeholder="Escreva um comentário para a equipe"></textarea><div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="addCmt">Comentar</button></div></div>`;
+ if(ui.mtab==='comentarios')body=`${p.comments.map((c,i)=>`<div class="cmt ${c.toClient?'to-cli':''}"><span class="av">${esc(initials(c.who))}</span><div class="grow"><div class="row wrap"><b>${esc(c.who)}</b>${c.client?'<span class="pill t-amber">Cliente</span>':c.toClient?'<span class="pill t-accent">Resposta ao cliente</span>':'<span class="pill t-gray">Só a equipe</span>'}<span class="meta">${esc(c.t)}</span></div>${c.re?`<div class="meta ell">↳ “${esc(c.re)}”</div>`:''}<p>${esc(c.txt)}</p>
+   ${c.client?(ui.reOpen===p.id+':'+i?`<div class="cmt-re"><textarea class="in" id="m-re" style="min-height:70px" placeholder="Sua resposta. O cliente vê no portal, neste conteúdo."></textarea><div class="row"><button class="btn sm pri" data-act="cmtReply" data-v="${i}">${ic('send')}Enviar ao cliente</button><button class="btn sm ghost" data-act="cmtReOpen" data-v="">Cancelar</button></div></div>`:`<button class="btn sm ghost" style="margin-top:6px" data-act="cmtReOpen" data-v="${i}">${ic('back')}Responder ao cliente</button>`):''}</div></div>`).join('')||'<div class="faint" style="padding:8px 0 14px">Nenhum comentário ainda.</div>'}
+   <div style="margin-top:12px"><textarea class="in" id="m-cmt" style="min-height:80px" placeholder="Comentário só para a equipe (o cliente não vê)"></textarea><div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="addCmt">Comentar</button><button class="btn sm" data-act="addCmtCli" title="O cliente vê no portal">${ic('send')}Enviar ao cliente</button></div></div>`;
  if(ui.mtab==='historico')body=[...p.history].reverse().map(h=>`<div class="hist"><time>${esc(h.t||'—')}</time><span><b>${esc(h.who)}</b> ${esc(h.txt)}</span></div>`).join('');
  const stOpts=st.statuses.map(s=>opt(s,s,p.status)).join('');
  const SCR='.sheet,.sheet-b,.sheet-b>*';const keepScroll=m.getAttribute('data-pid')===p.id&&!m.hidden?[...m.querySelectorAll(SCR)].map(e=>e.scrollTop):null;m.setAttribute('data-pid',p.id);
@@ -3249,7 +3314,7 @@ function renderModal(){
  m.hidden=false;
  if(keepScroll)[...m.querySelectorAll(SCR)].forEach((e,k)=>{if(keepScroll[k])e.scrollTop=keepScroll[k]});
 }
-function openPost(id){ui.modal=id;ui.mtab=ui.mtab||'legenda';renderModal()}
+function openPost(id){ui.modal=id;ui.mtab=ui.mtab||'legenda';ui.reOpen=null;const p=S.posts.find(x=>x.id===id),e=cEdit(p);if(e)ui.mtab=richText(e.copyText).trim()!==richText(e.baseCopyText).trim()?'texto':'legenda';renderModal()}
 function closeModal(){ui.modal=null;renderModal();render()}
 function needClient(){if(S.clients.length)return true;toast('Cadastre um cliente primeiro.');location.hash='#clientes';setTimeout(()=>clientForm(),60);return false}
 function newPost(date,pre){if(!needClient())return;ui.npLink=pre&&pre.link||null;
@@ -3258,7 +3323,7 @@ function newPost(date,pre){if(!needClient())return;ui.npLink=pre&&pre.link||null
  m.innerHTML=`<div class="backdrop" data-act="closeModal"></div><div class="sheet narrow" role="dialog" aria-modal="true" aria-label="Nova tarefa">
   <div class="sheet-h"><h2 class="grow">Nova tarefa</h2><button class="icon-btn" data-act="closeModal" aria-label="Fechar">${ic('x')}</button></div>
   <form class="sheet-b one np-form" data-newpost>
-   <div class="field"><label for="np-title">Título</label><input class="in" id="np-title" required placeholder="Ex.: Reel 9 - 3 sinais de artrite" autocomplete="off" data-inp="npPrev"><div class="np-prev" id="np-prev"></div></div>
+   <div class="field"><label for="np-title">Título</label><input class="in" id="np-title" required placeholder="Ex.: 3 sinais de artrite (o formato entra sozinho)" autocomplete="off" data-inp="npPrev"><div class="np-prev" id="np-prev"></div></div>
    <div class="np-sec"><div class="row between np-sec-h"><span class="lbl" style="margin:0">Cliente</span><div class="seg np-mode"><button type="button" class="on" data-act="npMode" data-v="0">Um cliente</button><button type="button" data-act="npMode" data-v="1">${ic('users')}Vários clientes</button></div></div>
     <input type="checkbox" id="np-multi" hidden>
     <div id="np-one"><select class="in" id="np-client" aria-label="Cliente" data-chg="npCount">${S.clients.map(c=>opt(c.id,c.name,cli)).join('')}</select>
@@ -3267,7 +3332,7 @@ function newPost(date,pre){if(!needClient())return;ui.npLink=pre&&pre.link||null
      <div class="np-tools"><span class="faint" id="np-count"></span><span class="grow"></span><button type="button" class="linkbtn" data-act="npAll" data-v="1">Marcar todos</button><button type="button" class="linkbtn" data-act="npAll" data-v="0">Limpar</button></div></div>
    </div>
    <div class="form-grid np-g2">
-    <div class="field"><label for="np-format">Formato</label><select class="in" id="np-format">${Object.keys(FMT).map(k=>opt(k,FMT[k],ui.newFmt||(stg==='design'?'carrossel':'reels'))).join('')}</select></div>
+    <div class="field"><label for="np-format">Formato</label><select class="in" id="np-format" data-chg="npCount">${Object.keys(FMT).map(k=>opt(k,FMT[k],ui.newFmt||(stg==='design'?'carrossel':'reels'))).join('')}</select></div>
     <div class="field"><label for="np-stage">Etapa</label><select class="in" id="np-stage">${STAGES.filter(x=>allowedStages().includes(x.id)).map(x=>opt(x.id,x.name,ui.newFmt==='anuncio'&&allowedStages().includes('design')?'design':stg)).join('')}</select></div>
    </div>
    <div class="form-grid np-g3">
@@ -3283,6 +3348,11 @@ function newPost(date,pre){if(!needClient())return;ui.npLink=pre&&pre.link||null
 const sentCase=t=>{const up=(m,a,b)=>a+b.toLocaleUpperCase('pt-BR');return t.toLocaleLowerCase('pt-BR').replace(/^(["“'(]*)(\p{L})/u,up).replace(/(\s[-–—|]\s+["“'(]*)(\p{L})/gu,up)};
 const fixTitle=t=>{t=(t||'').trim().replace(/\s+/g,' ');const m=t.match(/^(\[[^\]]*\]\s*)(.*)$/);return m?m[1].trimEnd()+' '+sentCase(m[2].replace(/^[-–—:|·]+\s*/,'')):sentCase(t)};
 function migrateTitles(){let n=0;S.posts.forEach(p=>{let t=p.title||'';if(!t.trim())return;if(!t.trim().startsWith('[')&&S.clients.find(c=>c.id===p.client))t=`[${cl(p.client).name}] ${t}`;const nt=fixTitle(t);if(nt!==p.title){if(p.titleBak===undefined)p.titleBak=p.title;p.title=nt;n++}});return n}
+/* nome padrão: [Cliente] Formato | Título. O formato entra sozinho e troca junto se o formato mudar */
+const FMT_PRE={reels:'Reel',carrossel:'Carrossel',estatico:'Estático',stories:'Stories',anuncio:'Anúncio'};
+const FMT_RX=/^(reels?|carross[eé]is|carrossel|carousel|est[aá]tic[oa]s?|stories|story|an[uú]ncios?)\b\s*(n[ºo°.]?\s*)?\d*\s*(?:[|—–:·-]+\s*|$)/i;
+function fmtTitle(t,fmt){let x=String(t||'').trim().replace(/\s+/g,' ');let b='';const m=x.match(/^(\[[^\]]*\])\s*(.*)$/);if(m){b=m[1]+' ';x=m[2]}
+ let i=0;while(FMT_RX.test(x)&&i++<3)x=x.replace(FMT_RX,'').trim();x=x.replace(/^[-–—:|·]+\s*/,'');const pre=FMT_PRE[fmt];return b+(pre?pre+' | '+(x||'Sem título'):x)}
 const withClient=(title,cid,force)=>{const t=title.trim();return fixTitle(!force&&t.startsWith('[')?t:`[${cl(cid).name}] ${t}`)};
 function npChecked(){return[...document.querySelectorAll('#np-many .np-chip.on')].map(x=>x.dataset.id)}
 function npSync(){const mEl=document.getElementById('np-multi');if(!mEl)return;const multi=mEl.checked;document.getElementById('np-one').hidden=multi;document.getElementById('np-many').hidden=!multi;
@@ -3291,13 +3361,13 @@ function npSync(){const mEl=document.getElementById('np-multi');if(!mEl)return;c
  const ids=npChecked(),n=ids.length;const c=document.getElementById('np-count');if(c)c.textContent=`${n} de ${S.clients.length} selecionado${n===1?'':'s'}`;
  const b=document.querySelector('#np-ok span');if(b)b.textContent=multi?`Criar ${n} tarefa${n===1?'':'s'}`:'Criar tarefa';
  const pv=document.getElementById('np-prev'),t=(document.getElementById('np-title').value||'').trim();
- if(pv){const cid=multi?(ids[0]||''):document.getElementById('np-client').value;pv.innerHTML=t&&cid?`Vai ficar: <b>${esc(withClient(t,cid,multi))}</b>${multi&&n>1?` <span class="faint">+ ${n-1} cliente${n>2?'s':''}</span>`:''}`:'O nome do cliente entra sozinho no começo do título.'}}
+ if(pv){const cid=multi?(ids[0]||''):document.getElementById('np-client').value;pv.innerHTML=t&&cid?`Vai ficar: <b>${esc(withClient(fmtTitle(t,(document.getElementById('np-format')||{}).value),cid,multi))}</b>${multi&&n>1?` <span class="faint">+ ${n-1} cliente${n>2?'s':''}</span>`:''}`:'O nome do cliente entra sozinho no começo do título.'}}
 function createPost(){
  const v=id=>document.getElementById(id).value;const title=v('np-title').trim();if(!title){toast('Dê um título para a tarefa.');document.getElementById('np-title').focus();return}
  const stg=v('np-stage')||'ideia';const multi=document.getElementById('np-multi').checked;
  const ids=multi?npChecked():[v('np-client')];if(!ids.length){toast('Marque pelo menos um cliente.');return}
  const per=multi?'':v('np-person');if(!multi&&ppl(ids[0]).length&&!per){toast('Escolha quem grava este conteúdo.');document.getElementById('np-person').focus();return}
- const made=ids.map(cid=>{const p={id:uid('p'),code:newCode(),client:cid,person:per==='geral'?'':per,title:withClient(title,cid,multi),format:v('np-format'),stage:stg,status:ST[stg].statuses[0],
+ const made=ids.map(cid=>{const p={id:uid('p'),code:newCode(),client:cid,person:per==='geral'?'':per,title:withClient(fmtTitle(title,v('np-format')),cid,multi),format:v('np-format'),stage:stg,status:ST[stg].statuses[0],
   date:v('np-date')||iso(addDays(TODAY,7)),time:v('np-time')||'11:00',owner:v('np-owner')||ME().id,caption:'',briefing:'',campaign:'',funnel:'Topo',link:'',comments:[],history:[{t:nowStamp(),who:ME().name,txt:multi?`Criou o conteúdo (junto com mais ${ids.length-1} cliente${ids.length===2?'':'s'})`:'Criou o conteúdo'}]};
   S.posts.push(p);return p});
  const lk=ui.npLink;ui.npLink=null;if(lk&&made[0]){if(lk.plan){const k=S.plans.find(x=>x.id===lk.plan);const it=k&&(k.items||[]).find(x=>x.id===lk.it);if(it)it.postId=made[0].id}if(lk.idea){const x=S.ideas.find(i=>i.id===lk.idea);if(x)x.postId=made[0].id}if((lk.refs||[]).length)made.forEach(p=>{p.briefing=refsTxt(lk.refs);p.refs=lk.refs.slice()})}
@@ -3422,6 +3492,7 @@ const A={
  todoRep:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);t.rep=el.dataset.v;delete t.repDays;if(t.rep){if(!t.due)t.due=TODAY_ISO;t.repDay=+t.due.slice(8,10);if(t.rep==='semanal')t.repDays=[wdOf(t.due)];t.due=t.due<TODAY_ISO?repFirst(t):t.due}else{delete t.repDay}save();render();todoSheet(t.id)},
  todoRepWd:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);const d=+el.dataset.v;const L=t.repDays||[];if(L.includes(d)){if(L.length===1)return toast('Escolha pelo menos um dia.');t.repDays=L.filter(x=>x!==d)}else t.repDays=[...L,d];if(!t.done)t.due=repFirst(t);save();render();todoSheet(t.id)},
  todoOpen:el=>todoSheet(el.dataset.id),
+ avzGo:el=>avzGo(el.dataset.v),
  todoUrg:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);t.urg=t.urg===el.dataset.v?'':el.dataset.v;save();render();todoSheet(t.id)},
  todoShare:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);if(t.owner!==meId())return;const sh=t.shared=t.shared||[];const i=sh.indexOf(el.dataset.v);if(i>=0)sh.splice(i,1);else sh.push(el.dataset.v);save();render();todoSheet(t.id)},
  todoDel:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);if(!t||t.owner!==meId()||t.daily)return;S.todos=S.todos.filter(x=>x.id!==t.id);save();if(ui.modal==='__todo')closeModal();render()},
@@ -3505,7 +3576,7 @@ const A={
  pNav:el=>{const d=Number(el.dataset.d);if(ui.pMode==='semana'){ui.pWeek=addDays(ui.pWeek,7*d);ui.pMonth=new Date(ui.pWeek.getFullYear(),ui.pWeek.getMonth(),1)}else ui.pMonth=new Date(ui.pMonth.getFullYear(),ui.pMonth.getMonth()+d,1);render()},
  pToday:()=>{ui.pMonth=new Date(TODAY.getFullYear(),TODAY.getMonth(),1);ui.pWeek=addDays(TODAY,-TODAY.getDay());render()},
  pOpen:el=>{if(!el.dataset.id)return;ui.pPost=el.dataset.id;ui.pQueue=false;ui.adjOpen=null;render()},
- pBack:()=>{ui.pPost=null;ui.adjOpen=null;render()},
+ pBack:()=>{ui.pPost=null;ui.adjOpen=null;ui.editOpen=null;render()},
  pComment:el=>{const p=S.posts.find(x=>x.id===el.dataset.id);const t=document.getElementById('pc-'+p.id).value.trim();if(!t)return;if(ui.clientMode)return portalAct(p.id,'comment',t,'Comentário enviado.');p.comments.push({who:cl(p.client).name,client:true,t:nowStamp(),txt:t});save();toast('Comentário enviado.');render()},
  sendMsg:()=>{const t=document.getElementById('pmsg').value.trim();if(!t)return;if(ui.clientMode)return portalAct('', 'msg',t,'Mensagem enviada.');const c=cl(ui.portalClient);S.msgs.push({client:c.id,who:c.name,fromClient:true,t:nowStamp(),txt:t});save();render()},
  groupBy:el=>{ui.groupBy=el.dataset.v;saveUi();render()},
@@ -3516,7 +3587,7 @@ const A={
  calToday:()=>{ui.calMonth=new Date(TODAY.getFullYear(),TODAY.getMonth(),1);render()},
  calMode:el=>{ui.calMode=el.dataset.v;if(ui.calMode==='feed'&&ui.calClient==='all'&&S.clients[0]){ui.calClient=S.clients[0].id;saveUi()}render()},
  portalTab:el=>{ui.portalTab=el.dataset.v;ui.adjOpen=null;render()},
- adjOpen:el=>{ui.adjOpen=el.dataset.id;render();setTimeout(()=>{const t=document.getElementById('adj-'+el.dataset.id);t&&t.focus()},20)},
+ adjOpen:el=>{ui.editOpen=null;ui.adjOpen=el.dataset.id;render();setTimeout(()=>{const t=document.getElementById('adj-'+el.dataset.id);t&&t.focus()},20)},
  adjCancel:()=>{ui.adjOpen=null;render()},
  approve:el=>{if(ui.clientMode)return portalAct(el.dataset.id,'approve','','Aprovado. A equipe já foi avisada no painel.');const p=S.posts.find(x=>x.id===el.dataset.id),c=cl(p.client);
   if(p.stage==='copy'){p.status='Copy aprovada';hist(p,'Aprovou a copy',c.name);autoFlow(p)}else{if(p.format==='anuncio'){p.stage='ads';p.status='Pronto para subir'}else{p.stage='pub';p.status='Para agendar'}hist(p,'Aprovou a arte e a legenda',c.name)}
@@ -3528,6 +3599,19 @@ const A={
  mtab:el=>{ui.mtab=el.dataset.v;renderModal()},
  mNav:el=>{const ids=navList().map(x=>x.id);const i=ids.indexOf(ui.modal)+Number(el.dataset.d);if(ids[i]){ui.modal=ids[i];renderModal()}},
  doAct:el=>{const a=ui.acts[Number(el.dataset.i)];const p=S.posts.find(x=>x.id===ui.modal);if(a&&a[1]){a[1]();save();if(!document.getElementById('pubw'))toast(`${p.title.slice(0,40)}${p.title.length>40?'…':''} → ${ST[p.stage].name} · ${p.status}`);renderModal();render()}},
+ cmtReOpen:el=>{ui.reOpen=el.dataset.v===''?null:ui.modal+':'+el.dataset.v;renderModal();setTimeout(()=>{const t=document.getElementById('m-re');t&&t.focus()},20)},
+ cmtReply:el=>{const p=S.posts.find(x=>x.id===ui.modal);const t=(document.getElementById('m-re')||{}).value;if(!p||!t||!t.trim())return;const q=p.comments[Number(el.dataset.v)];p.comments.push({who:ME().name,client:false,toClient:true,t:nowStamp(),txt:t.trim(),re:q?String(q.txt).slice(0,120):''});ui.reOpen=null;save();renderModal();toast('Resposta enviada. O cliente vê no portal.')},
+ addCmtCli:()=>{const p=S.posts.find(x=>x.id===ui.modal);const t=document.getElementById('m-cmt').value.trim();if(!t)return;p.comments.push({who:ME().name,client:false,toClient:true,t:nowStamp(),txt:t});save();renderModal();toast('Enviado. O cliente vê no portal.')},
+ cEditUse:()=>{const p=S.posts.find(x=>x.id===ui.modal),e=cEdit(p);if(!e)return;p.copyText=e.copyText||'';p.caption=e.caption||'';e.closed=true;e.used=true;hist(p,'Usou a versão do cliente no texto e na legenda');renderModal();toast('Texto e legenda trocados pela versão do cliente.')},
+ cEditClose:()=>{const p=S.posts.find(x=>x.id===ui.modal),e=cEdit(p);if(!e)return;e.closed=true;save();renderModal()},
+ editOpen:el=>{ui.editOpen=el.dataset.id;ui.adjOpen=null;render()},
+ editCancel:()=>{ui.editOpen=null;render()},
+ editSend:el=>{const p=S.posts.find(x=>x.id===el.dataset.id);if(!p)return;const ed=document.getElementById('ce-txt'),cp=document.getElementById('ce-cap');
+  const copyText=ed?cleanRich(ed.innerHTML):(p.copyText||''),caption=cp?cp.value:(p.caption||'');
+  if(richText(copyText).trim()===richText(p.copyText).trim()&&caption.trim()===String(p.caption||'').trim()){toast('Você não mudou nada no texto.');return}
+  ui.editOpen=null;
+  if(ui.clientMode)return portalAct(p.id,'edit',JSON.stringify({copyText,caption}),'Pronto! A equipe vai ver exatamente o que você mudou.');
+  const c=cl(p.client);p.clientEdit={copyText,caption,baseCopyText:p.copyText||'',baseCaption:p.caption||'',who:c.name,t:nowStamp()};p.status=p.stage==='copy'?'Ajuste de copy':'Ajuste';hist(p,'Editou o texto direto no portal',c.name);toast('Pronto! A equipe vai ver exatamente o que você mudou.');render()},
  addCmt:()=>{const p=S.posts.find(x=>x.id===ui.modal);const t=document.getElementById('m-cmt').value.trim();if(!t)return;p.comments.push({who:ME().name,client:false,t:nowStamp(),txt:t});save();renderModal()},
  rte:el=>{const ed=document.getElementById('m-copytext');if(!ed)return;ed.focus();const c=el.dataset.cmd;
   if(c==='h3'||c==='p')document.execCommand('formatBlock',false,c==='h3'?'<h3>':'<p>');
@@ -3600,7 +3684,7 @@ const C={
  ideaUsed:el=>{(ui.ideaF=ui.ideaF||{cli:'all',q:'',used:false}).used=el.checked;render()},
  ideaToPlan:el=>{const x=S.ideas.find(i=>i.id===el.dataset.id);if(!x||!el.value)return;const ym=ui.planYm||ymOf(TODAY);const k=planFor(el.value,ym);(k.items=k.items||[]).push({id:uid('it'),text:x.text.split('\n')[0].slice(0,160),format:x.format||'',done:false,links:x.links||[]});x.planId=k.id;save();render();toast(`Levada ao planejamento de ${cl(el.value).name} · ${ymLabel(ym)}.`)},
  campCli:el=>{ui.campCli=el.value;render()},
- titleFix:el=>{const p=S.posts.find(x=>x.id===ui.modal);if(!p)return;const v=fixTitle(el.value);if(!v)return;p.title=v;el.value=v;save();render()},
+ titleFix:el=>{const p=S.posts.find(x=>x.id===ui.modal);if(!p)return;const v=fixTitle(fmtTitle(el.value,p.format));if(!v)return;p.title=v;el.value=v;save();render()},
  npMulti:()=>npSync(),
  npCount:()=>npSync(),
  agSet:el=>{const a=agCfg();a[el.dataset.k]=el.dataset.n?Number(el.value):el.value.trim();save()},
@@ -3613,7 +3697,7 @@ const C={
  as:el=>{ui.as=el.value;saveUi();applyTheme();render();toast(`Vendo como ${ME().name}`)},
  role:el=>{const u=S.team.find(x=>x.id===el.dataset.id);if(u.role==='admin'&&el.value!=='admin'&&S.team.filter(isAdmin).length<=1){toast('Precisa existir pelo menos um administrador.');render();return}u.role=el.value;save();applyTheme();render()},
  accentHex:el=>{const v=el.value.trim();if(/^#?[0-9a-f]{6}$/i.test(v)){S.settings.accent=v.startsWith('#')?v:'#'+v;save();applyTheme();render()}else toast('Use um código como #1A1A1A')},
- pf:el=>{const p=S.posts.find(x=>x.id===ui.modal);const k=el.dataset.k;p[k]=el.value;if(k==='client'){p.campaign='';p.person=''}save();renderModal();render()},
+ pf:el=>{const p=S.posts.find(x=>x.id===ui.modal);const k=el.dataset.k;p[k]=el.value;if(k==='client'){p.campaign='';p.person=''}if(k==='format'){const nt=fixTitle(fmtTitle(p.title,p.format));if(nt!==p.title){p.title=nt;hist(p,`Formato mudou para ${FMT[p.format]}: título virou “${nt}”`)}}save();renderModal();render()},
  stage:el=>{const p=S.posts.find(x=>x.id===ui.modal);move(p,el.value);renderModal();render()},
  status:el=>{const p=S.posts.find(x=>x.id===ui.modal);setStatus(p,el.value);renderModal();render()},
  media:el=>{const p=S.posts.find(x=>x.id===ui.modal);const fs=[...(el.files||[])];if(!fs.length)return;const imgs=fs.filter(f=>f.type.startsWith('image/')),vids=fs.filter(f=>f.type.startsWith('video/'));if(imgs.length&&(IMG_FMT.includes(p.format)||p.format==='anuncio'||imgs.length>1)){addImages(p,imgs)}if(vids.length){if(GDRIVE)driveQueue(p,vids);else startUpload(p,vids[0])}else if(!imgs.length)toast('Escolha imagens ou vídeos.')},
@@ -3761,7 +3845,7 @@ async function enter(session){
  if(isAdmin(me)&&S.settings.metricsOwner===undefined){const g=S.team.find(u=>/grazi/i.test(u.name));S.settings.metricsOwner=g?g.id:'';save()}
  S.posts.forEach(p=>applyRules(p,true));ensureCodes();
  setTimeout(()=>{try{const mid=realId;(S.todos||[]).filter(t=>t.auto&&!t.done&&t.owner===mid).slice(0,3).forEach(t=>notify({who:'Lembrete',text:t.title,sub:'Pendente em Minhas tarefas',todo:t.id}))}catch(e){}},1500);
- hideAuth();applyTheme();route();subscribe();pushCheck();{const a=new URLSearchParams(location.search).get('abrir');if(a){history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>openTarget(a),700)}}setTimeout(()=>showUrgent(showNews),900);
+ hideAuth();applyTheme();route();subscribe();pushCheck();avzLoad();avzLive();{const q=new URLSearchParams(location.search),a=q.get('abrir'),v=q.get('aviso');if(a||v)history.replaceState(null,'',location.pathname+(v?'#avisos':location.hash));if(v){avzOpen(v)}else if(a)setTimeout(()=>openTarget(a),700);if(!a&&!v)setTimeout(()=>showUrgent(showNews),900)}
 }
 function cloudSave(){if(!sb||!realId)return;clearTimeout(syncT);syncT=setTimeout(push,400)}
 async function push(){
@@ -3799,7 +3883,7 @@ function notifyChange(coll,prev,cur){
   if(!prev){const who=(cur.history||[])[0]&&(cur.history||[])[0].who;if(who&&who!==me)notify({who,av:avOf(who),text:cur.owner===mid?'Criou uma tarefa para você':'Criou uma tarefa',sub:cur.title,post:cur.id});return}
   const pc=(prev.comments||[]).length,cc=(cur.comments||[]).length;
   if(cc>pc){const c=cur.comments[cc-1];if(c&&c.who!==me){notify({who:c.who,av:avOf(c.who),text:(c.client?'Cliente comentou: ':'Comentou: ')+c.txt,sub:cur.title,post:cur.id});return}}
-  if((cur.history||[]).length>ph&&h&&h.who!==me){notify({who:h.who,av:avOf(h.who),text:h.txt,sub:cur.title,post:cur.id});return}
+  if((cur.history||[]).length>ph&&h&&h.who!==me&&h.who!=='Automação'){notify({who:h.who,av:avOf(h.who),text:h.txt,sub:cur.title,post:cur.id});return}
   if(prev.owner!==cur.owner&&cur.owner===mid)notify({who:'',text:'Uma tarefa passou para você',sub:cur.title,post:cur.id});
  }
  if(coll==='todos'){
@@ -3847,9 +3931,13 @@ async function clientBoot(){
  }catch(e){showAuth('erro',String(e.message||e))}};
  sc.onerror=()=>showAuth('erro');document.head.appendChild(sc)}
 /* ---------- novidades: aparece uma vez por versão ---------- */
-const NEWS={id:'2026-12-10a',title:'Novidades no Baseus',sub:'O app agora monta a lista do dia de cada um.',items:[
- {perm:null,icon:'sun',c:'#1A3FF5',t:'Tarefas do dia',d:'Em Minhas tarefas aparecem sozinhas, marcadas com "Do dia", as coisas que os conteúdos pedem hoje: postar, finalizar o que posta nos próximos dias, fazer ajuste do cliente e cobrar aprovação. Elas se concluem sozinhas quando o conteúdo anda.'},
- {perm:null,icon:'send',c:'#2E7D52',t:'Publicação é da social media',d:'Todo card que entra na Gestão de publicação passa a ser da Grazi, venha do portal ou de qualquer etapa. Dá para trocar a pessoa em Automações.'}
+const NEWS={id:'2026-12-10b',title:'Novidades no Baseus',sub:'Avisos mais claros, cliente editando o texto e resposta aos comentários.',items:[
+ {perm:null,icon:'list',c:'#1A3FF5',t:'Nome padrão dos conteúdos',d:'Ao criar uma tarefa, escreva só o assunto: o app monta sozinho "[Cliente] Reel | assunto" (ou Carrossel, Estático, Stories, Anúncio). Se trocar o formato depois, o nome acompanha.'},
+ {perm:null,icon:'edit',c:'#E07A1F',t:'O cliente edita o texto',d:'No portal, além de Aprovar e Pedir ajuste, o cliente pode tocar em "Editar o texto" e mudar a copy e a legenda direto. No conteúdo, nas abas Texto e Legenda, aparece em verde o que ele escreveu e riscado em vermelho o que ele tirou. Um botão usa a versão dele.'},
+ {perm:null,icon:'msg',c:'#7A5AF8',t:'Responder o cliente',d:'Na aba Comentários do conteúdo, cada comentário do cliente tem "Responder ao cliente", e ele vê a resposta no portal. Os comentários normais da equipe agora ficam só para a equipe: o cliente não vê mais.'},
+ {perm:null,icon:'bell',c:'#1A3FF5',t:'Painel de avisos',d:'Novo item "Avisos" no menu (e o sino no topo, no celular). Tudo o que chega no celular fica guardado lá. Tocar num aviso abre o painel com a mensagem completa e um botão "Abrir" que leva direto ao conteúdo.'},
+ {perm:null,icon:'check',c:'#2E7D52',t:'Mensagens mais claras',d:'Os avisos agora dizem o que aconteceu, por exemplo "✅ Dra. Ana aprovou a arte e a legenda", com o nome do conteúdo e o próximo passo. Os avisos automáticos que só confundiam foram tirados.'},
+ {perm:null,icon:'sun',c:'#E07A1F',t:'Tarefas do dia',d:'Em Minhas tarefas aparecem sozinhas, marcadas com "Do dia", as tarefas que os conteúdos pedem hoje. Elas se concluem sozinhas quando o conteúdo anda. E todo card da Gestão de publicação agora é da Grazi.'}
 ]};
 /* ---------- aviso de tarefa urgente: aparece ao abrir o app até a tarefa ser concluída ---------- */
 const urgList=()=>myTodos().filter(t=>!t.done&&t.urg==='urgente').sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
