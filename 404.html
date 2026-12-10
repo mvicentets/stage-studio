@@ -3148,12 +3148,40 @@ function vEquipe(){
     <input class="in num" id="accentHex" value="${S.settings.accent}" data-chg="accentHex" style="width:110px" aria-label="Cor em hexadecimal"></div>
     <div class="swatches" style="margin-top:12px">${PRESETS.map(c=>`<button class="swatch ${c.toLowerCase()===S.settings.accent.toLowerCase()?'on':''}" style="--c:${c}" data-act="accent" data-v="${c}" aria-label="Usar ${c}"></button>`).join('')}</div></div>
   </div></section>
-  <section class="box"><div class="box-h"><h2>Dados do protótipo</h2></div><div class="box-b">
+  ${CLOUD?bkBox():`<section class="box"><div class="box-h"><h2>Dados do protótipo</h2></div><div class="box-b">
    <p class="muted" style="margin-top:0">O que vocês mudam aqui fica salvo só neste navegador. Para começar do zero com os exemplos:</p>
-   ${CLOUD?'':`<button class="btn danger" data-act="reset">Restaurar dados de exemplo</button>`}
-  </div></section>
+   <button class="btn danger" data-act="reset">Restaurar dados de exemplo</button>${bkBtns()}
+  </div></section>`}
  </div>`;
 }
+/* ---------- Backup: baixa tudo (clientes, conteúdos, tarefas…) num arquivo para guardar no Drive ---------- */
+const bkLast=()=>{try{return localStorage.getItem('baseus-backup-last')||''}catch(e){return''}};
+const bkBtns=()=>`<div class="row wrap" style="gap:8px;margin-top:12px"><button class="btn pri" data-act="bkDown">${ic('download')}Baixar backup</button><label class="btn">${ic('upload')}Restaurar de um arquivo<input type="file" accept=".json,application/json" data-chg="bkRestore" hidden></label></div>`;
+function bkBox(){const l=bkLast();const dias=l?Math.floor((Date.now()-Date.parse(l))/864e5):null;
+ return`<section class="box"><div class="box-h"><h2>Backup dos dados</h2></div><div class="box-b">
+  <p class="muted" style="margin-top:0">Baixa um arquivo com tudo do Baseus: clientes, conteúdos, legendas, textos, comentários, tarefas, planejamentos, ideias, financeiro, leads e configurações. Guarde no seu Google Drive. Faça pelo menos uma vez por semana.</p>
+  <div class="meta">${l?`Último backup neste aparelho: <b>${new Date(l).toLocaleDateString('pt-BR')}</b>${dias>=7?' <span class="pill t-amber">faz mais de uma semana</span>':''}`:'<span class="pill t-amber">Nenhum backup feito neste aparelho ainda</span>'}</div>
+  ${bkBtns()}
+  <div class="meta" style="margin-top:10px">Ficam de fora: as senhas do Cofre (são criptografadas e não devem circular em arquivo) e os arquivos de foto e vídeo, que continuam no armazenamento e no Google Drive.</div>
+ </div></section>`}
+async function bkItems(){if(!CLOUD)return[...COLLS.flatMap(c=>(S[c]||[]).map(x=>({coll:c,id:x.id,data:JSON.parse(ser(x))}))),{coll:'settings',id:'main',data:shared()}];
+ const all=[];for(let from=0;;from+=1000){const{data,error}=await sb.from('items').select('coll,id,data,updated_at').order('coll').order('id').range(from,from+999);if(error)throw error;all.push(...(data||[]));if(!data||data.length<1000)break}return all}
+function bkSave(itens,nome){const cont={};itens.forEach(r=>{cont[r.coll]=(cont[r.coll]||0)+1});
+ const file={app:'Baseus | Stage',tipo:'backup',versao:1,geradoEm:new Date().toISOString(),por:(CLOUD?REAL():ME()).name,resumo:cont,total:itens.length,itens};
+ const b=new Blob([JSON.stringify(file)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome||`baseus-backup-${TODAY_ISO}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ try{localStorage.setItem('baseus-backup-last',file.geradoEm)}catch(e){}return file}
+async function bkDown(nome){toast('Preparando o backup…');const it=await bkItems();return bkSave(it,nome)}
+const BK_N={posts:'conteúdos',clients:'clientes',todos:'tarefas',team:'pessoas',plans:'planejamentos',ideas:'ideias',fin:'lançamentos',leads:'leads',bookings:'reuniões',campaigns:'campanhas',msgs:'mensagens',freelas:'freelas',rules:'automações'};
+async function bkRestore(file){let j;try{j=JSON.parse(await file.text())}catch(e){toast('Este arquivo não é um backup do Baseus.');return}
+ if(!j||j.tipo!=='backup'||!Array.isArray(j.itens)){toast('Este arquivo não é um backup do Baseus.');return}
+ const quando=new Date(j.geradoEm).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+ const res=Object.entries(j.resumo||{}).filter(([k])=>BK_N[k]).map(([k,n])=>`${n} ${BK_N[k]}`).join(', ');
+ if(!confirm(`Restaurar o backup de ${quando}?\n\nTem ${res}.\n\nTudo o que está no arquivo volta a ficar como estava nesse dia. O que foi criado depois continua no app.\n\nAntes, o app baixa um backup de agora, por segurança.`))return;
+ try{await bkDown(`baseus-backup-antes-de-restaurar-${TODAY_ISO}.json`)}catch(e){if(!confirm('Não consegui baixar o backup de agora ('+e.message+'). Restaurar mesmo assim?'))return}
+ const rows=j.itens.filter(r=>r&&r.coll&&r.id&&r.data).map(r=>({coll:r.coll,id:r.id,data:r.data,updated_at:new Date().toISOString()}));
+ if(!CLOUD){COLLS.forEach(c=>{const L=rows.filter(r=>r.coll===c).map(r=>r.data);if(L.length)S[c]=[...(S[c]||[]).filter(x=>!L.some(y=>y.id===x.id)),...L]});const st=rows.find(r=>r.coll==='settings');if(st)Object.assign(S.settings,st.data);save();render();toast(`Backup restaurado: ${rows.length} itens.`);return}
+ toast('Restaurando…');for(let i=0;i<rows.length;i+=300){const{error}=await sb.from('items').upsert(rows.slice(i,i+300));if(error){toast('Parou no meio: '+error.message);return}}
+ toast(`Backup restaurado: ${rows.length} itens. Recarregando…`);setTimeout(()=>location.reload(),1500)}
 function vEquipeOld(){
  return`<div class="page-head"><div><h1>Equipe e aparência</h1><div class="sub">Tema, cor da marca e as 3 pessoas que usam o app.</div></div></div>
  <div class="grid2">
@@ -3492,6 +3520,7 @@ const A={
  todoRep:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);t.rep=el.dataset.v;delete t.repDays;if(t.rep){if(!t.due)t.due=TODAY_ISO;t.repDay=+t.due.slice(8,10);if(t.rep==='semanal')t.repDays=[wdOf(t.due)];t.due=t.due<TODAY_ISO?repFirst(t):t.due}else{delete t.repDay}save();render();todoSheet(t.id)},
  todoRepWd:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);const d=+el.dataset.v;const L=t.repDays||[];if(L.includes(d)){if(L.length===1)return toast('Escolha pelo menos um dia.');t.repDays=L.filter(x=>x!==d)}else t.repDays=[...L,d];if(!t.done)t.due=repFirst(t);save();render();todoSheet(t.id)},
  todoOpen:el=>todoSheet(el.dataset.id),
+ bkDown:async()=>{try{const f=await bkDown();toast(`Backup baixado: ${f.total} itens. Guarde o arquivo no seu Drive.`);render()}catch(e){toast('Não foi possível gerar o backup: '+e.message)}},
  avzGo:el=>avzGo(el.dataset.v),
  todoUrg:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);t.urg=t.urg===el.dataset.v?'':el.dataset.v;save();render();todoSheet(t.id)},
  todoShare:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);if(t.owner!==meId())return;const sh=t.shared=t.shared||[];const i=sh.indexOf(el.dataset.v);if(i>=0)sh.splice(i,1);else sh.push(el.dataset.v);save();render();todoSheet(t.id)},
@@ -3731,6 +3760,7 @@ const C={
   toast(W.length?`${W.length} ${W.length>1?'tarefas':'tarefa'} ${n>0?'adiada':'antecipada'}${W.length>1?'s':''} em ${dd}.`+(L.length>W.length?` ${L.length-W.length} sem data ficou como estava.`.replace('ficou',L.length-W.length>1?'ficaram':'ficou'):''):'Nenhuma das selecionadas tem data.')},
  bulkOwner:el=>{if(!el.value)return;const u=el.value;bulkApply(p=>{p.owner=u;hist(p,`Passou para ${user(u).name}`)},`Responsável alterado em {n} tarefas.`)},
  metricsDays:el=>{const n=Math.round(Number(el.value));if(!(n>=1&&n<=60)){toast('Escolha de 1 a 60 dias.');render();return}S.settings.metricsDays=n;save();toast(`Lembrete de métricas sai ${n} dia${n>1?'s':''} depois do post entrar no Banco.`);render()},
+ bkRestore:el=>{const f=el.files&&el.files[0];el.value='';if(f)bkRestore(f)},
  pubOwnerSet:el=>{S.settings.pubOwner=el.value;save();toast(el.value?`Cards da Gestão de publicação agora são de ${user(el.value).name}.`:'Gestão de publicação sem responsável fixo.');render()},
  metricsOwner:el=>{S.settings.metricsOwner=el.value;save();toast(el.value?`Lembrete de métricas vai para ${user(el.value).name}.`:'Lembrete de métricas desligado.')},
  adStatus:el=>{const p=S.posts.find(x=>x.id===el.dataset.id);if(!p||p.status===el.value)return;setStatus(p,el.value);save();render()},
@@ -3932,6 +3962,7 @@ async function clientBoot(){
  sc.onerror=()=>showAuth('erro');document.head.appendChild(sc)}
 /* ---------- novidades: aparece uma vez por versão ---------- */
 const NEWS={id:'2026-12-10b',title:'Novidades no Baseus',sub:'Avisos mais claros, cliente editando o texto e resposta aos comentários.',items:[
+ {perm:'equipe',icon:'download',c:'#2E7D52',t:'Backup dos dados',d:'Em Equipe e acessos tem "Baixar backup": um arquivo com todos os dados do Baseus para guardar no seu Drive. Faça uma vez por semana. Se algo der errado, "Restaurar de um arquivo" coloca tudo de volta.'},
  {perm:null,icon:'list',c:'#1A3FF5',t:'Nome padrão dos conteúdos',d:'Ao criar uma tarefa, escreva só o assunto: o app monta sozinho "[Cliente] Reel | assunto" (ou Carrossel, Estático, Stories, Anúncio). Se trocar o formato depois, o nome acompanha.'},
  {perm:null,icon:'edit',c:'#E07A1F',t:'O cliente edita o texto',d:'No portal, além de Aprovar e Pedir ajuste, o cliente pode tocar em "Editar o texto" e mudar a copy e a legenda direto. No conteúdo, nas abas Texto e Legenda, aparece em verde o que ele escreveu e riscado em vermelho o que ele tirou. Um botão usa a versão dele.'},
  {perm:null,icon:'msg',c:'#7A5AF8',t:'Responder o cliente',d:'Na aba Comentários do conteúdo, cada comentário do cliente tem "Responder ao cliente", e ele vê a resposta no portal. Os comentários normais da equipe agora ficam só para a equipe: o cliente não vê mais.'},
