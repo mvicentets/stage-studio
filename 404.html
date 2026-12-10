@@ -1334,7 +1334,11 @@ const peopleTxt=L=>(L||[]).map(x=>x.name+(x.area?' - '+x.area:'')).join('\n');
 function parsePeople(txt,old){old=old||[];const used=new Set();const lines=String(txt||'').split('\n').map(x=>x.trim()).filter(Boolean);
  return lines.map((ln,i)=>{const pr=ln.split(/\s+[-–—]\s+/);const name=pr[0].trim(),area=pr.slice(1).join(' - ').trim();
   let ex=old.find(o=>!used.has(o.id)&&o.name.toLowerCase()===name.toLowerCase());if(!ex&&lines.length===old.length&&old[i]&&!used.has(old[i].id))ex=old[i];
-  const id=ex?ex.id:uid('pe');used.add(id);return{id,name,area}})}
+  const id=ex?ex.id:uid('pe');used.add(id);return Object.assign({},ex||{},{id,name,area})})}
+/* legenda padrão: a da pessoa que grava; se não tiver, a do cliente */
+const capFor=(cid,per)=>{const c=S.clients.find(x=>x.id===cid);if(!c)return'';const pe=per&&(c.people||[]).find(x=>x.id===per);return String((pe&&pe.cap)||c.cap||'').trim()};
+const capStart=cap=>cap?'\n\n'+cap:'';
+function capSwap(p,oldCap){const nw=capFor(p.client,p.person);if(nw===oldCap)return;const t=p.caption||'';if(!t.trim()){p.caption=capStart(nw);return}if(oldCap&&t.includes(oldCap)){p.caption=nw?t.replace(oldCap,nw):t.replace(oldCap,'').replace(/\s+$/,'')}}
 function topic(p){const raw=String(p.title||'').replace(/^\s*\[[^\]]*\]\s*/,'');const m=raw.match(/^[^—|]*?\s[—|]\s*(.+)$/);return((m&&m[1])||raw||p.title||'').trim()}
 function makeCaption(title,c){
  const t=title.split('—');const top=(t.length>1?t.slice(1).join('—'):title).trim();
@@ -3285,7 +3289,7 @@ function renderModal(){
  const ids=navList().map(x=>x.id);const i=ids.indexOf(p.id);
  const tabs=[['legenda',cEdit(p)?'Legenda ✏️':'Legenda'],['texto',cEdit(p)?'Texto ✏️':hasRich(p.copyText)||urlsIn(p.clientRefs).length?'Texto •':'Texto'],['briefing','Briefing'],['comentarios',`Comentários (${p.comments.length})`],['historico','Histórico']];
  let body='';
- if(ui.mtab==='legenda')body=difBox(p,'caption')+`<textarea class="in" id="m-caption" data-inp="pf" data-k="caption" aria-label="Legenda">${esc(p.caption)}</textarea><div class="row between meta" style="margin-top:6px"><span>${p.caption.length} caracteres</span><button class="btn ghost sm" data-act="copyCaption">Copiar legenda</button></div>`;
+ if(ui.mtab==='legenda')body=difBox(p,'caption')+`<textarea class="in" id="m-caption" data-inp="pf" data-k="caption" aria-label="Legenda">${esc(p.caption)}</textarea><div class="row between meta" style="margin-top:6px"><span>${p.caption.length} caracteres</span>${(()=>{const cp=capFor(p.client,p.person);return cp&&!(p.caption||'').includes(cp)?`<button class="btn ghost sm" data-act="capInsert" title="${esc(cp)}">${ic('plus')}Legenda padrão</button>`:''})()}<button class="btn ghost sm" data-act="copyCaption">Copiar legenda</button></div>`;
  if(ui.mtab==='texto')body=difBox(p,'copyText')+`<div class="rte-bar" role="toolbar" aria-label="Formatação do texto" onmousedown="if(event.target.closest('button'))event.preventDefault()">
   <button type="button" data-act="rte" data-cmd="bold" title="Negrito (Cmd+B)"><b>B</b></button><button type="button" data-act="rte" data-cmd="italic" title="Itálico (Cmd+I)"><i>I</i></button><button type="button" data-act="rte" data-cmd="underline" title="Sublinhado (Cmd+U)"><u>S</u></button><span class="sep"></span>
   <button type="button" data-act="rte" data-cmd="h3" title="Título">Título</button><button type="button" data-act="rte" data-cmd="p" title="Texto normal">Normal</button><span class="sep"></span>
@@ -3396,7 +3400,7 @@ function createPost(){
  const ids=multi?npChecked():[v('np-client')];if(!ids.length){toast('Marque pelo menos um cliente.');return}
  const per=multi?'':v('np-person');if(!multi&&ppl(ids[0]).length&&!per){toast('Escolha quem grava este conteúdo.');document.getElementById('np-person').focus();return}
  const made=ids.map(cid=>{const p={id:uid('p'),code:newCode(),client:cid,person:per==='geral'?'':per,title:withClient(fmtTitle(title,v('np-format')),cid,multi),format:v('np-format'),stage:stg,status:ST[stg].statuses[0],
-  date:v('np-date')||iso(addDays(TODAY,7)),time:v('np-time')||'11:00',owner:v('np-owner')||ME().id,caption:'',briefing:'',campaign:'',funnel:'Topo',link:'',comments:[],history:[{t:nowStamp(),who:ME().name,txt:multi?`Criou o conteúdo (junto com mais ${ids.length-1} cliente${ids.length===2?'':'s'})`:'Criou o conteúdo'}]};
+  date:v('np-date')||iso(addDays(TODAY,7)),time:v('np-time')||'11:00',owner:v('np-owner')||ME().id,caption:capStart(capFor(cid,per==='geral'?'':per)),briefing:'',campaign:'',funnel:'Topo',link:'',comments:[],history:[{t:nowStamp(),who:ME().name,txt:multi?`Criou o conteúdo (junto com mais ${ids.length-1} cliente${ids.length===2?'':'s'})`:'Criou o conteúdo'}]};
   S.posts.push(p);return p});
  const lk=ui.npLink;ui.npLink=null;if(lk&&made[0]){if(lk.plan){const k=S.plans.find(x=>x.id===lk.plan);const it=k&&(k.items||[]).find(x=>x.id===lk.it);if(it)it.postId=made[0].id}if(lk.idea){const x=S.ideas.find(i=>i.id===lk.idea);if(x)x.postId=made[0].id}if((lk.refs||[]).length)made.forEach(p=>{p.briefing=refsTxt(lk.refs);p.refs=lk.refs.slice()})}
  save();
@@ -3445,6 +3449,8 @@ function clientForm(id,keepPhoto){
    <div class="field"><label for="kf-color">Cor de identificação</label><input class="in" id="kf-color" type="color" value="${c.color}" style="height:36px;padding:2px"></div>
    <div class="field"><label for="kf-copy">Aprova a copy antes da arte?</label><select class="in" id="kf-copy">${opt('0','Não, só a arte final',c.approvesCopy?'1':'0')}${opt('1','Sim, aprova a copy também',c.approvesCopy?'1':'0')}</select></div>
    <div class="field" style="grid-column:1/-1"><label for="kf-people">Pessoas que gravam (opcional)</label><textarea class="in" id="kf-people" style="min-height:76px" placeholder="Para empresas com várias pessoas. Uma por linha, com a área depois do traço:&#10;Dr. João Lima - Direito Trabalhista&#10;Dra. Ana Souza - Direito de Família">${esc(peopleTxt(c.people))}</textarea><div class="meta">Ao criar uma tarefa deste cliente, você escolhe quem grava. O nome aparece no calendário e no portal.</div></div>
+   <div class="field" style="grid-column:1/-1"><label for="kf-cap">Legenda padrão</label><textarea class="in" id="kf-cap" style="min-height:96px" placeholder="Entra sozinha no fim da legenda de toda tarefa nova deste cliente. Ex.:&#10;———&#10;Dra. Fulana de Tal · Psiquiatra&#10;CRM-MS 12345 · RQE 6789&#10;📍 Rua X, 100 · Campo Grande">${esc(c.cap||'')}</textarea><div class="meta">Coloque CRM, RQE, endereço, contato, hashtags fixas… Aparece no fim da legenda e a equipe escreve o texto em cima.</div></div>
+   ${(c.people||[]).map(x=>`<div class="field" style="grid-column:1/-1"><label for="kf-pcap-${esc(x.id)}">Legenda padrão de ${esc(x.name)}</label><textarea class="in kf-pcap" id="kf-pcap-${esc(x.id)}" data-pid="${esc(x.id)}" style="min-height:76px" placeholder="Opcional. Se preencher, vale no lugar da legenda padrão do cliente quando ${esc(x.name)} gravar. Ex.: CRM-MS 12345">${esc(x.cap||'')}</textarea></div>`).join('')}${(c.people||[]).length?'':''}</div>
   </div></div>
   <div class="sheet-f"><span class="grow"></span><button class="btn ghost" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="saveClient" data-id="${id||''}">Salvar</button></div></div>`;
  m.hidden=false;
@@ -3520,6 +3526,7 @@ const A={
  todoRep:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);t.rep=el.dataset.v;delete t.repDays;if(t.rep){if(!t.due)t.due=TODAY_ISO;t.repDay=+t.due.slice(8,10);if(t.rep==='semanal')t.repDays=[wdOf(t.due)];t.due=t.due<TODAY_ISO?repFirst(t):t.due}else{delete t.repDay}save();render();todoSheet(t.id)},
  todoRepWd:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);const d=+el.dataset.v;const L=t.repDays||[];if(L.includes(d)){if(L.length===1)return toast('Escolha pelo menos um dia.');t.repDays=L.filter(x=>x!==d)}else t.repDays=[...L,d];if(!t.done)t.due=repFirst(t);save();render();todoSheet(t.id)},
  todoOpen:el=>todoSheet(el.dataset.id),
+ capInsert:()=>{const p=S.posts.find(x=>x.id===ui.modal);const cp=capFor(p.client,p.person);if(!p||!cp)return;p.caption=(p.caption||'').replace(/\s+$/,'')+(p.caption&&p.caption.trim()?'\n\n':'\n\n')+cp;save();renderModal();toast('Legenda padrão colocada no fim.')},
  bkDown:async()=>{try{const f=await bkDown();toast(`Backup baixado: ${f.total} itens. Guarde o arquivo no seu Drive.`);render()}catch(e){toast('Não foi possível gerar o backup: '+e.message)}},
  avzGo:el=>avzGo(el.dataset.v),
  todoUrg:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);t.urg=t.urg===el.dataset.v?'':el.dataset.v;save();render();todoSheet(t.id)},
@@ -3686,7 +3693,7 @@ const A={
   S.campaigns=S.campaigns.filter(k=>k.id!==el.dataset.id);S.posts.forEach(p=>{if(p.campaign===el.dataset.id)p.campaign=''});save();closeModal()},
  editClient:el=>clientForm(el.dataset.id),
  saveClient:el=>{const id=el.dataset.id;const name=val('kf-name').trim();if(!name){toast('Coloque o nome do cliente.');return}
-  const d={name,short:name.replace(/^(Dra?\.?|Clínica)\s+/i,'').split(' ')[0],area:val('kf-area'),fee:Number(val('kf-fee'))||0,color:val('kf-color'),approvesCopy:val('kf-copy')==='1',status:val('kf-status'),product:val('kf-prod')};if(ui.kfPhoto!==undefined)d.photo=ui.kfPhoto;{const cur0=S.clients.find(c=>c.id===id);d.people=parsePeople(val('kf-people'),cur0&&cur0.people)}
+  const d={name,short:name.replace(/^(Dra?\.?|Clínica)\s+/i,'').split(' ')[0],area:val('kf-area'),fee:Number(val('kf-fee'))||0,color:val('kf-color'),approvesCopy:val('kf-copy')==='1',status:val('kf-status'),product:val('kf-prod')};if(ui.kfPhoto!==undefined)d.photo=ui.kfPhoto;{const cur0=S.clients.find(c=>c.id===id);d.people=parsePeople(val('kf-people'),cur0&&cur0.people);d.cap=val('kf-cap');document.querySelectorAll('.kf-pcap').forEach(e=>{const pe=d.people.find(x=>x.id===e.dataset.pid);if(pe)pe.cap=e.value})}
   if(CLOUD&&document.getElementById('kf-slug')){const sl=slugify(val('kf-slug'));if(sl&&S.clients.some(c=>c.id!==id&&c.slug===sl)){toast('Esse link já é de outro cliente.');return}if(['admin','app','login','api','conteudo','conteudos'].includes(sl)){toast('Escolha outro nome para o link.');return}d.slug=sl;d.portalPin=val('kf-pin').trim();const cur=S.clients.find(c=>c.id===id);if(sl&&!(cur&&cur.token))d.token=newTok()}
   if(id)Object.assign(S.clients.find(c=>c.id===id),d);else S.clients.push({id:uid('c'),...d});save();toast('Cliente salvo.');closeModal()},
  leadF:el=>{ui.leadF=el.dataset.k;render()},
@@ -3726,7 +3733,7 @@ const C={
  as:el=>{ui.as=el.value;saveUi();applyTheme();render();toast(`Vendo como ${ME().name}`)},
  role:el=>{const u=S.team.find(x=>x.id===el.dataset.id);if(u.role==='admin'&&el.value!=='admin'&&S.team.filter(isAdmin).length<=1){toast('Precisa existir pelo menos um administrador.');render();return}u.role=el.value;save();applyTheme();render()},
  accentHex:el=>{const v=el.value.trim();if(/^#?[0-9a-f]{6}$/i.test(v)){S.settings.accent=v.startsWith('#')?v:'#'+v;save();applyTheme();render()}else toast('Use um código como #1A1A1A')},
- pf:el=>{const p=S.posts.find(x=>x.id===ui.modal);const k=el.dataset.k;p[k]=el.value;if(k==='client'){p.campaign='';p.person=''}if(k==='format'){const nt=fixTitle(fmtTitle(p.title,p.format));if(nt!==p.title){p.title=nt;hist(p,`Formato mudou para ${FMT[p.format]}: título virou “${nt}”`)}}save();renderModal();render()},
+ pf:el=>{const p=S.posts.find(x=>x.id===ui.modal);const k=el.dataset.k;const oc=capFor(p.client,p.person);p[k]=el.value;if(k==='client'){p.campaign='';p.person=''}if(k==='client'||k==='person')capSwap(p,oc);if(k==='format'){const nt=fixTitle(fmtTitle(p.title,p.format));if(nt!==p.title){p.title=nt;hist(p,`Formato mudou para ${FMT[p.format]}: título virou “${nt}”`)}}save();renderModal();render()},
  stage:el=>{const p=S.posts.find(x=>x.id===ui.modal);move(p,el.value);renderModal();render()},
  status:el=>{const p=S.posts.find(x=>x.id===ui.modal);setStatus(p,el.value);renderModal();render()},
  media:el=>{const p=S.posts.find(x=>x.id===ui.modal);const fs=[...(el.files||[])];if(!fs.length)return;const imgs=fs.filter(f=>f.type.startsWith('image/')),vids=fs.filter(f=>f.type.startsWith('video/'));if(imgs.length&&(IMG_FMT.includes(p.format)||p.format==='anuncio'||imgs.length>1)){addImages(p,imgs)}if(vids.length){if(GDRIVE)driveQueue(p,vids);else startUpload(p,vids[0])}else if(!imgs.length)toast('Escolha imagens ou vídeos.')},
@@ -3742,8 +3749,8 @@ const C={
  todoRepDay:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);t.repDay=+el.value;if(!t.done)t.due=repFirst(t);save();render();todoSheet(t.id)},
  todoNotes:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);t.notes=el.value;save();render()},
  clientPhoto:el=>{const f=el.files&&el.files[0];if(!f||!f.type.startsWith('image/')){toast('Escolha uma imagem.');return}const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=200;const s2=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-s2)/2,(img.height-s2)/2,s2,s2,0,0,200,200);URL.revokeObjectURL(img.src);ui.kfPhoto=c.toDataURL('image/jpeg',.85);
-  const keep={n:val('kf-name'),a:val('kf-area'),fe:val('kf-fee'),co:val('kf-color'),cp:val('kf-copy'),st:val('kf-status'),pr:val('kf-prod'),pe:val('kf-people')};clientForm(ui.kfId,true);
-  const set=(i,v)=>{const e=document.getElementById(i);if(e)e.value=v};set('kf-name',keep.n);set('kf-area',keep.a);set('kf-fee',keep.fe);set('kf-color',keep.co);set('kf-copy',keep.cp);set('kf-status',keep.st);set('kf-prod',keep.pr);set('kf-people',keep.pe)};img.src=URL.createObjectURL(f)},
+  const keep={n:val('kf-name'),a:val('kf-area'),fe:val('kf-fee'),co:val('kf-color'),cp:val('kf-copy'),st:val('kf-status'),pr:val('kf-prod'),pe:val('kf-people'),ca:val('kf-cap'),pc:[...document.querySelectorAll('.kf-pcap')].map(e=>[e.id,e.value])};clientForm(ui.kfId,true);
+  const set=(i,v)=>{const e=document.getElementById(i);if(e)e.value=v};set('kf-name',keep.n);set('kf-area',keep.a);set('kf-fee',keep.fe);set('kf-color',keep.co);set('kf-copy',keep.cp);set('kf-status',keep.st);set('kf-prod',keep.pr);set('kf-people',keep.pe);set('kf-cap',keep.ca);keep.pc.forEach(([i,v])=>set(i,v))};img.src=URL.createObjectURL(f)},
  vaultQ:el=>{VAULT.q=el.value;render()},
  rowSel:el=>{if(el.checked)SEL.add(el.dataset.id);else SEL.delete(el.dataset.id);render()},
  grpSel:el=>{const ids=el.dataset.ids.split(',').filter(Boolean);ids.forEach(i=>el.checked?SEL.add(i):SEL.delete(i));render()},
@@ -3961,7 +3968,8 @@ async function clientBoot(){
  }catch(e){showAuth('erro',String(e.message||e))}};
  sc.onerror=()=>showAuth('erro');document.head.appendChild(sc)}
 /* ---------- novidades: aparece uma vez por versão ---------- */
-const NEWS={id:'2026-12-10b',title:'Novidades no Baseus',sub:'Avisos mais claros, cliente editando o texto e resposta aos comentários.',items:[
+const NEWS={id:'2026-12-10c',title:'Novidades no Baseus',sub:'Legenda padrão por cliente, avisos mais claros e mais.',items:[
+ {perm:null,icon:'copy',c:'#7A5AF8',t:'Legenda padrão',d:'No cadastro do cliente (e de cada pessoa que grava) dá para escrever uma legenda padrão: CRM, RQE, endereço, contato, hashtags. Toda tarefa nova já nasce com ela no fim da legenda. Se trocar o cliente ou quem grava, ela troca junto.'},
  {perm:'equipe',icon:'download',c:'#2E7D52',t:'Backup dos dados',d:'Em Equipe e acessos tem "Baixar backup": um arquivo com todos os dados do Baseus para guardar no seu Drive. Faça uma vez por semana. Se algo der errado, "Restaurar de um arquivo" coloca tudo de volta.'},
  {perm:null,icon:'list',c:'#1A3FF5',t:'Nome padrão dos conteúdos',d:'Ao criar uma tarefa, escreva só o assunto: o app monta sozinho "[Cliente] Reel | assunto" (ou Carrossel, Estático, Stories, Anúncio). Se trocar o formato depois, o nome acompanha.'},
  {perm:null,icon:'edit',c:'#E07A1F',t:'O cliente edita o texto',d:'No portal, além de Aprovar e Pedir ajuste, o cliente pode tocar em "Editar o texto" e mudar a copy e a legenda direto. No conteúdo, nas abas Texto e Legenda, aparece em verde o que ele escreveu e riscado em vermelho o que ele tirou. Um botão usa a versão dele.'},
