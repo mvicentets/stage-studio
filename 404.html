@@ -773,6 +773,7 @@ button.grp-h.linkish svg{width:14px;height:14px}
 .isel.plain{background-color:transparent;color:var(--muted);font-weight:500;padding-left:4px}
 .isel:hover{filter:brightness(1.08)}.isel.plain:hover{background-color:var(--hover)}
 .dpick{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted);padding:3px 7px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.dwrap{display:inline-flex;align-items:center;gap:2px}.dclr{width:22px;height:22px;opacity:0;transition:opacity .12s}.dclr svg{width:12px;height:12px}tr:hover .dclr,.dclr:focus-visible{opacity:.75}.dclr:hover{opacity:1}@media (hover:none){.dclr{opacity:.6}}
 .dpick:hover{background:var(--hover)}.dpick svg{width:13px;height:13px;opacity:.7}.dpick.late{color:var(--red)}
 .dpick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;-webkit-appearance:none;appearance:none;font-size:16px}
 .dpick input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
@@ -1438,8 +1439,8 @@ function firstAllowed(){return['inicio','producao',...STAGES.map(s=>'etapa-'+s.i
 const ui={view:'inicio',f:{client:'all',format:'all',owner:'all',phase:'all',q:''},boardMode:'quadro',
   calMonth:new Date(TODAY.getFullYear(),TODAY.getMonth(),1),calMode:'mes',calClient:'all',
   portalClient:'c1',portalTab:'pendentes',finYm:ymOf(TODAY),modal:null,mtab:'legenda',acts:[],adjOpen:null,sv:'lista',groupBy:'status',as:'u1'};
-try{const v=JSON.parse(localStorage.getItem(KEY+'-ui'));if(v){ui.boardMode=v.boardMode||ui.boardMode;ui.calClient=v.calClient||'all';ui.sv=v.sv||'lista';ui.groupBy=v.groupBy||'status';ui.as=v.as||'u1'}}catch(e){}
-const saveUi=()=>{try{localStorage.setItem(KEY+'-ui',JSON.stringify({boardMode:ui.boardMode,calClient:ui.calClient,sv:ui.sv,groupBy:ui.groupBy,as:ui.as}))}catch(e){}};
+try{const v=JSON.parse(localStorage.getItem(KEY+'-ui'));if(v){ui.boardMode=v.boardMode||ui.boardMode;ui.calClient=v.calClient||'all';ui.sv=v.sv||'lista';ui.groupBy=v.groupBy||'status';ui.sort=v.sort||'data';ui.as=v.as||'u1'}}catch(e){}
+const saveUi=()=>{try{localStorage.setItem(KEY+'-ui',JSON.stringify({boardMode:ui.boardMode,calClient:ui.calClient,sv:ui.sv,groupBy:ui.groupBy,sort:ui.sort,as:ui.as}))}catch(e){}};
 
 /* ---------- tema e cor ---------- */
 const HOST_THEME=document.documentElement.getAttribute('data-theme');
@@ -2102,14 +2103,20 @@ function media(p,cls=''){
  return`<div class="media ph ${cls}" style="--c:${c.color};--ar:${AR[p.format]}"><span class="m-fmt">${FMT[p.format]}</span><span class="m-title">${esc(topic(p))}</span><span class="m-client">${esc(c.name)}</span></div>`;
 }
 function sortDate(a,b){return(a.date||'9999').localeCompare(b.date||'9999')}
+/* ordenação da lista: data de publicação, nome (A–Z com números em ordem natural) ou criação */
+const SORTS=[['data','Data de publicação'],['az','Nome (A–Z, 1–9)'],['za','Nome (Z–A, 9–1)'],['novas','Criadas por último'],['antigas','Criadas primeiro']];
+const sortName=p=>String(p.title||'').replace(/^\[[^\]]*\]\s*/,'').replace(/^(Reel|Reels|Carrossel|Estático|Stories|Anúncio)\s*\|\s*/i,'');
+function sortFn(){const k=ui.sort||'data';if(k==='data')return sortDate;
+ if(k==='az'||k==='za'){const d=k==='az'?1:-1;return(a,b)=>d*sortName(a).localeCompare(sortName(b),'pt-BR',{numeric:true,sensitivity:'base'})}
+ const ix=new Map(S.posts.map((p,i)=>[p.id,i]));const d=k==='novas'?-1:1;return(a,b)=>d*(ix.get(a.id)-ix.get(b.id))}
 const isFreelaCli=id=>cl(id).product==='Freela';
 const flowClients=()=>S.clients.filter(c=>c.product!=='Freela');
-function filtered(){const f=ui.f;return S.posts.filter(p=>!p.archived&&!isFreelaCli(p.client)&&(f.client==='all'||p.client===f.client)&&(f.format==='all'||p.format===f.format)&&(f.owner==='all'||p.owner===f.owner)&&(f.phase==='all'||(f.phase==='atrasado'?isLate(p):phase(p)===f.phase))&&(!f.q||(p.title+' '+cl(p.client).name).toLowerCase().includes(f.q.toLowerCase()))).sort(sortDate)}
+function filtered(){const f=ui.f;return S.posts.filter(p=>!p.archived&&!isFreelaCli(p.client)&&(f.client==='all'||p.client===f.client)&&(f.format==='all'||p.format===f.format)&&(f.owner==='all'||p.owner===f.owner)&&(f.phase==='all'||(f.phase==='atrasado'?isLate(p):phase(p)===f.phase))&&(!f.q||(p.title+' '+cl(p.client).name).toLowerCase().includes(f.q.toLowerCase()))).sort(sortFn())}
 const rowStatus=p=>`<select class="isel t-${tone(p)}" data-act="stop" data-chg="rowStatus" data-id="${p.id}" aria-label="Status">${ST[p.stage].statuses.map(x=>opt(x,x,p.status)).join('')}</select>`;
 const rowStage=p=>`<select class="isel plain" data-act="stop" data-chg="rowStage" data-id="${p.id}" aria-label="Etapa">${STAGES.map(x=>opt(x.id,x.name,p.stage)).join('')}</select>`;
 const rowOwner=p=>`<select class="isel plain" data-act="stop" data-chg="rowOwner" data-id="${p.id}" aria-label="Responsável">${S.team.map(u=>opt(u.id,u.name,p.owner)).join('')}</select>`;
 const dpick=(val,chg,id,late,label)=>`<label class="dpick ${late?'late':''}" data-act="stop">${ic('cal')}<span>${val?fmtD(val):'Sem data'}</span><input type="date" value="${esc(val||'')}" data-chg="${chg}" data-id="${id}" aria-label="${label}"></label>`;
-const rowDate=p=>dpick(p.date,'rowDate',p.id,isLate(p),'Data de publicação');
+const rowDate=p=>`<span class="dwrap">${dpick(p.date,'rowDate',p.id,isLate(p),'Data de publicação')}${p.date?`<button class="icon-btn dclr" data-act="rowDateClr" data-id="${p.id}" aria-label="Tirar a data" title="Tirar a data (deixar sem data)">${ic('x')}</button>`:''}</span>`;
 const rowDup=p=>`<button class="icon-btn del-btn dup-btn" data-act="rowDup" data-id="${p.id}" aria-label="Duplicar tarefa" title="Duplicar">${ic('copy')}</button>`;
 const rowDel=p=>`<button class="icon-btn del-btn" data-act="rowDel" data-id="${p.id}" aria-label="Excluir tarefa" title="Excluir">${ic('trash')}</button>`;
 function dateCell(p){return`<span class="meta ${isLate(p)?'late':''}">${fmtD(p.date)}</span>`}
@@ -2240,6 +2247,7 @@ function stageToolbar(groups){
   <select class="sel" data-chg="filter" data-k="client" aria-label="Cliente">${opt('all','Todos os clientes',f.client)}${flowClients().map(c=>opt(c.id,c.name,f.client)).join('')}</select>
   <select class="sel" data-chg="filter" data-k="format" aria-label="Formato">${opt('all','Todos os formatos',f.format)}${Object.entries(FMT).map(([k,v])=>opt(k,v,f.format)).join('')}</select>
   <select class="sel" data-chg="filter" data-k="owner" aria-label="Responsável">${opt('all','Toda a equipe',f.owner)}${S.team.map(u=>opt(u.id,u.name,f.owner)).join('')}</select>
+  ${ui.sv!=='cal'?`<select class="sel" data-chg="sortBy" aria-label="Ordenar" title="Ordenar">${SORTS.map(([v,l])=>opt(v,'Ordenar: '+l,ui.sort||'data')).join('')}</select>`:''}
   <label class="search">${ic('search')}<input class="in" id="q" placeholder="Buscar" value="${esc(f.q)}" data-inp="search"></label>
   ${(f.client!=='all'||f.format!=='all'||f.owner!=='all'||f.phase!=='all'||f.q)?`<button class="btn ghost sm" data-act="clearFilters">Limpar filtros${f.phase!=='all'?' ('+(f.phase==='atrasado'?'Atrasados':PH[f.phase][0])+')':''}</button>`:''}
   <span class="grow"></span><button class="btn ghost sm" data-act="exportDocs" title="Baixa um PDF com o roteiro e a legenda das tarefas filtradas">${ic('download')}Baixar roteiros</button><button class="btn pri sm" data-act="newPost">${ic('plus')}Tarefa</button>
@@ -2415,6 +2423,7 @@ function bulkBar(){
  b.innerHTML=`<b>${SEL.size} selecionada${SEL.size>1?'s':''}</b>
   <select class="isel blk-c" data-chg="bulkStatus" aria-label="Mudar status"><option value="">Mudar status</option>${STAGES.filter(x=>allowedStages().includes(x.id)).map(st=>`<optgroup label="${esc(st.name)}">${st.statuses.map(x=>`<option value="${st.id}|${esc(x)}">${esc(x)}</option>`).join('')}</optgroup>`).join('')}</select>
   <label class="dpick blk-c" data-act="stop">${ic('cal')}<span>Mudar data</span><input type="date" data-chg="bulkDate" aria-label="Mudar data"></label>
+  <button class="btn sm" data-act="bulkNoDate">${ic('x')}Tirar data</button>
   <select class="isel blk-c" data-chg="bulkShift" aria-label="Adiar ou antecipar"><option value="">Adiar / antecipar</option>${[1,2,3,7,14].map(n=>`<option value="${n}">Adiar ${n} dia${n>1?'s':''}</option>`).join('')}${[1,2,3,7].map(n=>`<option value="-${n}">Antecipar ${n} dia${n>1?'s':''}</option>`).join('')}</select>
   <select class="isel blk-c" data-chg="bulkOwner" aria-label="Mudar responsável"><option value="">Mudar responsável</option>${S.team.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select>
   <button class="btn sm" data-act="exportDocsSel">${ic('download')}Baixar roteiros</button>
@@ -3326,7 +3335,7 @@ function renderModal(){
      <div class="field"><label for="m-status">Status</label><select class="in csel t-${tone(p)}" id="m-status" data-chg="status">${stOpts}</select></div>
      <div class="field"><label for="m-format">Formato</label><select class="in csel cli" style="--c:${FMT_COLOR[p.format]}" id="m-format" data-chg="pf" data-k="format">${Object.entries(FMT).map(([k,v])=>opt(k,v,p.format)).join('')}</select></div>
      <div class="field"><label for="m-owner">Responsável</label><select class="in csel cli" style="--c:${TEAM_COLOR[p.owner]||'#888'}" id="m-owner" data-chg="pf" data-k="owner" ${p.stage==='pub'&&!p.archived&&pubOwner()?'disabled title="Na Gestão de publicação, o card é sempre da social media (Automações)"':''}>${S.team.map(u=>opt(u.id,u.name,p.owner)).join('')}</select>${p.stage==='pub'&&!p.archived&&pubOwner()?'<div class="meta">Social media, definida em Automações.</div>':''}</div>
-     <div class="field"><label for="m-date">Data de publicação</label><input class="in" type="date" id="m-date" value="${p.date||''}" data-chg="pf" data-k="date"></div>
+     <div class="field"><label for="m-date">Data de publicação</label><input class="in" type="date" id="m-date" value="${p.date||''}" data-chg="pf" data-k="date">${p.date?`<button type="button" class="btn ghost sm" style="margin-top:4px" data-act="pDateClr">${ic('x')}Deixar sem data</button>`:''}</div>
      <div class="field"><label for="m-time">Horário</label><input class="in" type="time" id="m-time" value="${p.time||''}" data-chg="pf" data-k="time"></div>
      <div class="field"><label for="m-camp">Campanha</label><select class="in ${p.campaign?'csel t-accent':''}" id="m-camp" data-chg="pf" data-k="campaign">${opt('','Nenhuma',p.campaign)}${S.campaigns.filter(k=>k.client===p.client).map(k=>opt(k.id,k.name,p.campaign)).join('')}</select></div>
      <div class="field pubnote-f" style="grid-column:1/-1"><label for="m-pubnote">${ic('bell')} Aviso para quem for agendar</label><textarea class="in" id="m-pubnote" rows="2" style="min-height:58px" data-inp="pf" data-k="pubNote" placeholder="Ex.: colocar a música “Nome da música” antes de agendar">${esc(p.pubNote||'')}</textarea><div class="meta" style="margin-top:4px">Se preenchido, aparece um aviso antes de marcar como Agendado.</div></div>
@@ -3619,6 +3628,9 @@ const A={
  pComment:el=>{const p=S.posts.find(x=>x.id===el.dataset.id);const t=document.getElementById('pc-'+p.id).value.trim();if(!t)return;if(ui.clientMode)return portalAct(p.id,'comment',t,'Comentário enviado.');p.comments.push({who:cl(p.client).name,client:true,t:nowStamp(),txt:t});save();toast('Comentário enviado.');render()},
  sendMsg:()=>{const t=document.getElementById('pmsg').value.trim();if(!t)return;if(ui.clientMode)return portalAct('', 'msg',t,'Mensagem enviada.');const c=cl(ui.portalClient);S.msgs.push({client:c.id,who:c.name,fromClient:true,t:nowStamp(),txt:t});save();render()},
  groupBy:el=>{ui.groupBy=el.dataset.v;saveUi();render()},
+ rowDateClr:el=>{const p=S.posts.find(x=>x.id===el.dataset.id);if(!p||!p.date)return;p.date='';hist(p,'Tirou a data');toast('Data removida. A tarefa ficou sem data.');render()},
+ pDateClr:()=>{const p=S.posts.find(x=>x.id===ui.modal);if(!p||!p.date)return;p.date='';hist(p,'Tirou a data');renderModal();render()},
+ bulkNoDate:()=>bulkApply(p=>{if(p.date){p.date='';hist(p,'Tirou a data')}},'Data tirada de {n} tarefas.'),
  clearFilters:()=>{ui.f={client:'all',format:'all',owner:'all',phase:'all',q:''};render()},
  calNav:el=>{ui.calMonth=new Date(ui.calMonth.getFullYear(),ui.calMonth.getMonth()+Number(el.dataset.d),1);render()},
  svNav:el=>{const m=ui.svMonth||new Date(TODAY.getFullYear(),TODAY.getMonth(),1);ui.svMonth=new Date(m.getFullYear(),m.getMonth()+Number(el.dataset.d),1);render()},
@@ -3764,6 +3776,7 @@ const C={
  flImgs:el=>{const j=S.freelas.find(x=>x.id===el.dataset.id);if(j&&el.files&&el.files.length)flAddImgs(j,el.files);el.value=''},
  flDue:el=>{const j=S.freelas.find(x=>x.id===el.dataset.id);if(!j)return;j.due=el.value;save();render()},
  bulkStatus:el=>{if(!el.value)return;const[st,status]=el.value.split('|');bulkApply(p=>{if(p.stage!==st){p.stage=st;p.status=status;hist(p,`Moveu para ${ST[st].name} · ${status}`)}else setStatus(p,status);autoFlow(p)},`Status alterado em {n} tarefas.`)},
+ sortBy:el=>{ui.sort=el.value;saveUi();render()},
  bulkDate:el=>{if(!el.value)return;const d=el.value;bulkApply(p=>{p.date=d;hist(p,`Mudou a data para ${fmtD(d)}`)},`Data alterada em {n} tarefas.`)},
  bulkShift:el=>{const n=+el.value;if(!n)return;const a=Math.abs(n),dd=`${a} dia${a>1?'s':''}`;const L=S.posts.filter(p=>SEL.has(p.id));const W=L.filter(p=>p.date);
   W.forEach(p=>{p.date=isoAdd(p.date,x=>x.setUTCDate(x.getUTCDate()+n));hist(p,`${n>0?'Adiou':'Antecipou'} ${dd}: ${fmtD(p.date)}`)});save();render();
@@ -3971,15 +3984,9 @@ async function clientBoot(){
  }catch(e){showAuth('erro',String(e.message||e))}};
  sc.onerror=()=>showAuth('erro');document.head.appendChild(sc)}
 /* ---------- novidades: aparece uma vez por versão ---------- */
-const NEWS={id:'2026-12-10c',title:'Novidades no Baseus',sub:'Legenda padrão por cliente, avisos mais claros e mais.',items:[
- {perm:null,icon:'copy',c:'#7A5AF8',t:'Legenda padrão',d:'No cadastro do cliente (e de cada pessoa que grava) dá para escrever uma legenda padrão: CRM, RQE, endereço, contato, hashtags. Toda tarefa nova já nasce com ela no fim da legenda. Se trocar o cliente ou quem grava, ela troca junto.'},
- {perm:'equipe',icon:'download',c:'#2E7D52',t:'Backup dos dados',d:'Em Equipe e acessos tem "Baixar backup": um arquivo com todos os dados do Baseus para guardar no seu Drive. Faça uma vez por semana. Se algo der errado, "Restaurar de um arquivo" coloca tudo de volta.'},
- {perm:null,icon:'list',c:'#1A3FF5',t:'Nome padrão dos conteúdos',d:'Ao criar uma tarefa, escreva só o assunto: o app monta sozinho "[Cliente] Reel | assunto" (ou Carrossel, Estático, Stories, Anúncio). Se trocar o formato depois, o nome acompanha.'},
- {perm:null,icon:'edit',c:'#E07A1F',t:'O cliente edita o texto',d:'No portal, além de Aprovar e Pedir ajuste, o cliente pode tocar em "Editar o texto" e mudar a copy e a legenda direto. No conteúdo, nas abas Texto e Legenda, aparece em verde o que ele escreveu e riscado em vermelho o que ele tirou. Um botão usa a versão dele.'},
- {perm:null,icon:'msg',c:'#7A5AF8',t:'Responder o cliente',d:'Na aba Comentários do conteúdo, cada comentário do cliente tem "Responder ao cliente", e ele vê a resposta no portal. Os comentários normais da equipe agora ficam só para a equipe: o cliente não vê mais.'},
- {perm:null,icon:'bell',c:'#1A3FF5',t:'Painel de avisos',d:'Novo item "Avisos" no menu (e o sino no topo, no celular). Tudo o que chega no celular fica guardado lá. Tocar num aviso abre o painel com a mensagem completa e um botão "Abrir" que leva direto ao conteúdo.'},
- {perm:null,icon:'check',c:'#2E7D52',t:'Mensagens mais claras',d:'Os avisos agora dizem o que aconteceu, por exemplo "✅ Dra. Ana aprovou a arte e a legenda", com o nome do conteúdo e o próximo passo. Os avisos automáticos que só confundiam foram tirados.'},
- {perm:null,icon:'sun',c:'#E07A1F',t:'Tarefas do dia',d:'Em Minhas tarefas aparecem sozinhas, marcadas com "Do dia", as tarefas que os conteúdos pedem hoje. Elas se concluem sozinhas quando o conteúdo anda. E todo card da Gestão de publicação agora é da Grazi.'}
+const NEWS={id:'2026-12-10d',title:'Novidades no Baseus',sub:'Tirar a data de um conteúdo e ordenar a lista.',items:[
+ {perm:null,icon:'cal',c:'#1A3FF5',t:'Deixar conteúdo sem data',d:'Na lista, passe o mouse na data e clique no × ao lado para deixar o conteúdo sem data. Dentro do conteúdo tem o botão "Deixar sem data", e com vários selecionados dá para usar "Tirar data" de uma vez.'},
+ {perm:null,icon:'list',c:'#7A5AF8',t:'Ordenar a lista',d:'Ao lado da busca tem "Ordenar": por data de publicação, por nome de A a Z (números em ordem: 3, 5, 15…), de Z a A, ou pela ordem em que as tarefas foram criadas. O app lembra a sua escolha.'},
 ]};
 /* ---------- aviso de tarefa urgente: aparece ao abrir o app até a tarefa ser concluída ---------- */
 const urgList=()=>myTodos().filter(t=>!t.done&&t.due&&daysTo(t.due)<=0).sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
