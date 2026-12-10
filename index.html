@@ -741,7 +741,7 @@ body:has(.bulk) .fab{display:none}
 .prod-tag{background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent-ink);font-weight:600}
 .dup-btn:hover{color:var(--accent-ink);background:var(--accent-soft)}
 .todo-add{display:flex;gap:8px;padding:10px;margin-bottom:18px;flex-wrap:wrap}
-.todo-add #todoNew{flex:1 1 220px;min-width:0}.todo-add input[type=date]{flex:0 0 150px}.todo-add select{flex:0 0 150px}.todo-rep{white-space:nowrap}
+.todo-add #todoNew{flex:1 1 220px;min-width:0}.todo-add input[type=date]{flex:0 0 150px}.todo-add select{flex:0 0 150px}.todo-rep{white-space:nowrap}.todo-day{white-space:nowrap}
 .todo-g{margin-bottom:18px}.todo-g .grp-h{margin-bottom:8px}
 button.grp-h.linkish{background:none;border:0;color:inherit;font:inherit;cursor:pointer;display:flex;align-items:center;gap:8px;padding:0}
 button.grp-h.linkish svg{width:14px;height:14px}
@@ -1382,7 +1382,8 @@ S.team.forEach((u,i)=>{
   :{inicio:true,calendario:true,portal:true,campanhas:false,financeiro:false,clientes:false,stages:['criacao','design','edicao','aprov','pub']};
 });
 if(!S.v2){const NC={c1:'#E5603B',c2:'#2F7FD8',c3:'#8B5CF6',c4:'#16A34A',c5:'#E0A100'};S.clients.forEach(c=>{if(NC[c.id])c.color=NC[c.id]});S.v2=true;}
-function save(){if(ui&&ui.clientMode)return;if(CLOUD){cloudSave();return}try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>k==='mediaUrl'||k==='mediaType'||k==='mediaName'||k==='mediaSize'?undefined:v))}catch(e){}}
+function pubOwnerFix(){const po=pubOwner();if(!po)return;(S.posts||[]).forEach(p=>{if(p.stage==='pub'&&!p.archived&&p.owner!==po){p.owner=po;(p.history=p.history||[]).push({t:nowStamp(),who:'Automação',txt:`Passou para ${user(po).name} (social media)`})}})}
+function save(){if(ui&&ui.clientMode)return;try{pubOwnerFix()}catch(e){}if(CLOUD){cloudSave();return}try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>k==='mediaUrl'||k==='mediaType'||k==='mediaName'||k==='mediaSize'?undefined:v))}catch(e){}}
 const uid=p=>CLOUD?p+Date.now().toString(36)+Math.random().toString(36).slice(2,6):p+(++S.seq);
 const cl=id=>S.clients.find(c=>c.id===id)||{name:'—',short:'—',color:'#888',area:''};
 const user=id=>S.team.find(u=>u.id===id)||{name:'—'};
@@ -1626,6 +1627,7 @@ async function pushDisable(){ui.push=false;if(!('serviceWorker' in navigator))re
 async function pushCheck(){if(!pushOk()||Notification.permission!=='granted')return;try{const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();ui.push=!!sub;if(sub)pFn('subscribe',{sub:sub.toJSON(),ua:navigator.userAgent.slice(0,200)}).catch(()=>{})}catch(e){}}
 function openTarget(a){if(!a)return;const i=a.indexOf(':'),k=a.slice(0,i),id=a.slice(i+1);if(k==='post'&&S.posts.find(p=>p.id===id))openPost(id);else if(k==='todo'){location.hash='#tarefas';setTimeout(()=>todoSheet(id),150)}}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(!e.data||e.data.type!=='abrir')return;const u=new URL(e.data.url,location.origin);const a=u.searchParams.get('abrir');if(a)openTarget(a);else if(u.hash&&u.hash!==location.hash)location.hash=u.hash});
+const pubOwner=()=>{const id=(S.settings||{}).pubOwner;return id&&(S.team||[]).some(u=>u.id===id)?id:''};
 const metricsDays=()=>{const n=Number((S.settings||{}).metricsDays);return n>=1&&n<=60?Math.round(n):7};
 function vAuto(){
  const R=S.rules||[];
@@ -1640,6 +1642,11 @@ function vAuto(){
   <div class="row" style="justify-content:flex-end"><button class="btn danger sm" data-act="ruleDel" data-id="${r.id}">Excluir</button></div></article>`;
  return`<div class="page-head"><div><h1>Automações</h1><div class="sub">Regras que movem os conteúdos sozinhas. Valem quando alguém muda o status, quando o cliente aprova no portal e ao abrir o app.</div></div><button class="btn pri" data-act="ruleNew">${ic('plus')}Nova automação</button></div>
  <div class="rule-list">${R.map(card).join('')||'<div class="empty">Nenhuma automação ainda.</div>'}</div>
+ <div class="box" style="margin-top:18px;padding:14px 18px"><b>Social media</b><div class="meta" style="margin:6px 0 10px">Todo conteúdo que entra na Gestão de publicação passa a ser desta pessoa, venha de onde vier (aprovação no portal, mudança de status ou automação).</div>
+  <label class="lbl" style="display:flex;flex-direction:column;gap:4px;margin:0">Responsável pela publicação<select class="in" style="width:220px" data-chg="pubOwnerSet">${opt('','Ninguém fixo',pubOwner())}${S.team.map(u=>opt(u.id,u.name,pubOwner())).join('')}</select></label></div>
+ <div class="box" style="margin-top:18px;padding:14px 18px"><b>Tarefas do dia</b><div class="meta" style="margin-top:6px">Sempre ligadas: de hora em hora, das 7h às 19h, o app olha os conteúdos e coloca em Minhas tarefas de cada responsável o que precisa ser feito:</div>
+  <ul class="meta" style="margin:8px 0 0 18px;padding:0;line-height:1.6"><li><b>Social media:</b> agendar o que posta hoje ou amanhã e ainda está “Para agendar”.</li><li><b>Quem produz:</b> finalizar o conteúdo que posta nos próximos 3 dias e ainda não foi para o cliente.</li><li><b>Ajustes:</b> fazer o ajuste que o cliente pediu.</li><li><b>Aprovação:</b> cobrar o cliente quando o conteúdo posta em até 2 dias e ainda não foi aprovado.</li></ul>
+  <div class="meta" style="margin-top:8px">A tarefa se conclui sozinha quando o conteúdo anda. Se você marcar como feita e o conteúdo ainda precisar, ela volta no dia seguinte.</div></div>
  <div class="box" style="margin-top:18px;padding:14px 18px"><b>Lembrete de métricas</b><div class="meta" style="margin:6px 0 10px">${(()=>{const d=metricsDays();return`${d} dia${d>1?'s':''}`})()} depois de um post entrar no Banco de posts, o app cria uma tarefa urgente em Minhas tarefas e avisa a pessoa escolhida para colher os dados e preencher o Banco de posts.</div>
   <div class="row wrap" style="gap:10px;align-items:flex-end"><label class="lbl" style="display:flex;flex-direction:column;gap:4px;margin:0">Quem recebe<select class="in" style="width:220px" data-chg="metricsOwner">${opt('','Desligado',S.settings.metricsOwner||'')}${S.team.map(u=>opt(u.id,u.name,S.settings.metricsOwner||'')).join('')}</select></label>
   <label class="lbl" style="display:flex;flex-direction:column;gap:4px;margin:0">Avisar depois de<span class="row" style="gap:8px"><input class="in" type="number" min="1" max="60" step="1" inputmode="numeric" style="width:80px" value="${metricsDays()}" data-chg="metricsDays" aria-label="Dias até o lembrete"><span class="meta">dias</span></span></label></div></div>
@@ -1700,7 +1707,7 @@ function todoSheet(id){const t=S.todos.find(x=>x.id===id);if(!t)return;const own
    <div class="field" style="grid-column:1/-1"><label>Pessoas na tarefa</label><div class="row wrap" style="gap:6px">${S.team.filter(u=>u.id!==t.owner).map(u=>`<button class="chip person-chip ${sh.includes(u.id)?'on':''}" style="--c:${ucolor(u.id)}" data-act="todoShare" data-id="${t.id}" data-v="${u.id}" ${own?'':'disabled'}>${av(u.id)}${esc(u.name)}</button>`).join('')||'<span class="meta">Só você na equipe.</span>'}</div><div class="meta" style="margin-top:4px">${own?'Quem você marcar também vê e pode editar esta tarefa. Com prazo e mais de uma pessoa, ela aparece no Calendário para toda a equipe.':`Criada por ${esc(user(t.owner).name)}. Só quem criou muda as pessoas.`}</div></div>
    <div class="field" style="grid-column:1/-1"><label for="td-notes">Detalhes</label><textarea class="in" id="td-notes" rows="6" placeholder="Escreva os detalhes, links, o que precisa ser feito…" data-chg="todoNotes" data-id="${t.id}">${esc(t.notes||'')}</textarea></div>
   </div></div>
-  <div class="sheet-f">${own?`<button class="btn danger" data-act="todoDel" data-id="${t.id}">Excluir</button>`:''}<span class="grow"></span><button class="btn pri" data-act="closeModal">Pronto</button></div></div>`;
+  <div class="sheet-f">${own&&!t.daily?`<button class="btn danger" data-act="todoDel" data-id="${t.id}">Excluir</button>`:''}${t.daily?`<span class="meta">${ic('sun')} Tarefa do dia, criada pelo app.</span>`:''}<span class="grow"></span>${t.post&&S.posts.some(p=>p.id===t.post)?`<button class="btn" data-act="open" data-id="${t.post}">${ic('link')}Abrir o conteúdo</button>`:''}<button class="btn pri" data-act="closeModal">Pronto</button></div></div>`;
  m.hidden=false;document.body.classList.add('modal-open')}
 function vTarefas(){
  const L=myTodos(),open=L.filter(t=>!t.done),done=L.filter(t=>t.done).sort((a,b)=>(b.doneAt||'').localeCompare(a.doneAt||''));
@@ -1708,8 +1715,8 @@ function vTarefas(){
  const doneToday=done.filter(t=>!t.doneAt||msDay(t.doneAt)===TODAY_ISO),archived=done.filter(t=>t.doneAt&&msDay(t.doneAt)!==TODAY_ISO);
  const grp=[['Atrasadas',open.filter(t=>t.due&&t.due<TODAY_ISO),'red'],['Hoje',open.filter(t=>t.due===TODAY_ISO),'accent'],['Próximas',open.filter(t=>t.due&&t.due>TODAY_ISO),'gray'],['Sem data',open.filter(t=>!t.due),'gray']];
  const item=t=>`<div class="todo ${t.done?'done':''}"><button class="tchk ${t.done?'on':''}" data-act="todoDone" data-id="${t.id}" aria-label="${t.done?'Desmarcar':'Concluir'}">${t.done?ic('check'):''}</button>
-  <button class="todo-t" data-act="todoOpen" data-id="${t.id}"><span class="ell">${esc(t.title)}</span>${t.notes?`<span class="meta todo-n ell">${esc(t.notes.split('\n')[0])}</span>`:''}</button>${t.rep?`<span class="pill t-gray todo-rep" title="${repDesc(t)}">↻ ${repShort(t)}</span>`:''}${urgT(t)?`<span class="pill t-${urgT(t)[2]}">${urgT(t)[1]}</span>`:''}${(t.shared||[]).length||t.owner!==meId()?`<span class="todo-people">${[t.owner,...(t.shared||[])].filter(x=>x!==meId()).slice(0,3).map(av).join('')}</span>`:''}${dpick(t.due,'todoDue',t.id,!t.done&&t.due&&t.due<TODAY_ISO,'Prazo')}${t.owner===meId()?`<button class="icon-btn del-btn" data-act="todoDel" data-id="${t.id}" aria-label="Excluir">${ic('trash')}</button>`:''}</div>`;
- return`<div class="page-head"><div><h1>Minhas tarefas</h1><div class="sub">Suas tarefas internas e as que marcaram você. Não entram no fluxo de conteúdo nem ficam ligadas a cliente.</div></div></div>
+  <button class="todo-t" data-act="todoOpen" data-id="${t.id}"><span class="ell">${esc(t.title)}</span>${t.notes?`<span class="meta todo-n ell">${esc(t.notes.split('\n')[0])}</span>`:''}</button>${t.rep?`<span class="pill t-gray todo-rep" title="${repDesc(t)}">↻ ${repShort(t)}</span>`:''}${t.daily?`<span class="pill t-blue todo-day" title="Criada pelo app a partir dos conteúdos. Conclui sozinha quando o conteúdo anda.">${ic('sun')}Do dia</span>`:''}${t.post&&S.posts.some(p=>p.id===t.post)?`<button class="icon-btn" data-act="open" data-id="${t.post}" aria-label="Abrir o conteúdo" title="Abrir o conteúdo">${ic('link')}</button>`:''}${urgT(t)?`<span class="pill t-${urgT(t)[2]}">${urgT(t)[1]}</span>`:''}${(t.shared||[]).length||t.owner!==meId()?`<span class="todo-people">${[t.owner,...(t.shared||[])].filter(x=>x!==meId()).slice(0,3).map(av).join('')}</span>`:''}${dpick(t.due,'todoDue',t.id,!t.done&&t.due&&t.due<TODAY_ISO,'Prazo')}${t.owner===meId()&&!t.daily?`<button class="icon-btn del-btn" data-act="todoDel" data-id="${t.id}" aria-label="Excluir">${ic('trash')}</button>`:''}</div>`;
+ return`<div class="page-head"><div><h1>Minhas tarefas</h1><div class="sub">Suas tarefas, as que marcaram você e as <b>do dia</b>, que o app cria sozinho a partir dos conteúdos (postar, finalizar, ajustar, cobrar aprovação).</div></div></div>
  <form class="todo-add box" data-todo-form><input class="in" id="todoNew" placeholder="Adicionar tarefa… (ex.: responder orçamento)" autocomplete="off"><input class="in" type="date" id="todoNewDue" aria-label="Prazo"><select class="in" id="todoNewRep" aria-label="Repetir">${REP.map(r=>`<option value="${r[0]}">${r[0]?'↻ '+r[1]:r[1]}</option>`).join('')}</select><button class="btn pri">${ic('plus')}Adicionar</button></form>
  ${grp.filter(g=>g[1].length).map(([t,l,tone])=>`<section class="todo-g"><div class="grp-h"><span class="pill up t-${tone}">${t}</span><span class="faint">${l.length}</span></div><div class="box todo-list">${l.sort((a,b)=>(URG.findIndex(u=>u[0]===b.urg))-(URG.findIndex(u=>u[0]===a.urg))||(a.due||'9').localeCompare(b.due||'9')).map(item).join('')}</div></section>`).join('')||(done.length?'':'<div class="empty">Nada por aqui. Escreva acima a primeira tarefa.</div>')}
  ${doneToday.length?`<section class="todo-g"><div class="grp-h"><span class="pill up t-green">Concluídas hoje</span><span class="faint">${doneToday.length}</span></div><div class="box todo-list">${doneToday.map(item).join('')}</div></section>`:''}
@@ -3218,7 +3225,7 @@ function renderModal(){
      <div class="field"><label for="m-stage">Etapa</label><select class="in csel t-${STAGE_DOT[p.stage]}" id="m-stage" data-chg="stage">${STAGES.map(s=>opt(s.id,s.name,p.stage)).join('')}</select></div>
      <div class="field"><label for="m-status">Status</label><select class="in csel t-${tone(p)}" id="m-status" data-chg="status">${stOpts}</select></div>
      <div class="field"><label for="m-format">Formato</label><select class="in csel cli" style="--c:${FMT_COLOR[p.format]}" id="m-format" data-chg="pf" data-k="format">${Object.entries(FMT).map(([k,v])=>opt(k,v,p.format)).join('')}</select></div>
-     <div class="field"><label for="m-owner">Responsável</label><select class="in csel cli" style="--c:${TEAM_COLOR[p.owner]||'#888'}" id="m-owner" data-chg="pf" data-k="owner">${S.team.map(u=>opt(u.id,u.name,p.owner)).join('')}</select></div>
+     <div class="field"><label for="m-owner">Responsável</label><select class="in csel cli" style="--c:${TEAM_COLOR[p.owner]||'#888'}" id="m-owner" data-chg="pf" data-k="owner" ${p.stage==='pub'&&!p.archived&&pubOwner()?'disabled title="Na Gestão de publicação, o card é sempre da social media (Automações)"':''}>${S.team.map(u=>opt(u.id,u.name,p.owner)).join('')}</select>${p.stage==='pub'&&!p.archived&&pubOwner()?'<div class="meta">Social media, definida em Automações.</div>':''}</div>
      <div class="field"><label for="m-date">Data de publicação</label><input class="in" type="date" id="m-date" value="${p.date||''}" data-chg="pf" data-k="date"></div>
      <div class="field"><label for="m-time">Horário</label><input class="in" type="time" id="m-time" value="${p.time||''}" data-chg="pf" data-k="time"></div>
      <div class="field"><label for="m-camp">Campanha</label><select class="in ${p.campaign?'csel t-accent':''}" id="m-camp" data-chg="pf" data-k="campaign">${opt('','Nenhuma',p.campaign)}${S.campaigns.filter(k=>k.client===p.client).map(k=>opt(k.id,k.name,p.campaign)).join('')}</select></div>
@@ -3417,7 +3424,7 @@ const A={
  todoOpen:el=>todoSheet(el.dataset.id),
  todoUrg:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);t.urg=t.urg===el.dataset.v?'':el.dataset.v;save();render();todoSheet(t.id)},
  todoShare:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);if(t.owner!==meId())return;const sh=t.shared=t.shared||[];const i=sh.indexOf(el.dataset.v);if(i>=0)sh.splice(i,1);else sh.push(el.dataset.v);save();render();todoSheet(t.id)},
- todoDel:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);if(!t||t.owner!==meId())return;S.todos=S.todos.filter(x=>x.id!==t.id);save();if(ui.modal==='__todo')closeModal();render()},
+ todoDel:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);if(!t||t.owner!==meId()||t.daily)return;S.todos=S.todos.filter(x=>x.id!==t.id);save();if(ui.modal==='__todo')closeModal();render()},
  todoFocus:()=>{const i=document.getElementById('todoNew');if(i){i.scrollIntoView({block:'center'});i.focus()}},
  finFocus:()=>{const i=document.getElementById('fin-desc');if(i){i.scrollIntoView({block:'center'});i.focus()}},
  todoShowDone:()=>{ui.todoDone=!ui.todoDone;render()},
@@ -3640,6 +3647,7 @@ const C={
   toast(W.length?`${W.length} ${W.length>1?'tarefas':'tarefa'} ${n>0?'adiada':'antecipada'}${W.length>1?'s':''} em ${dd}.`+(L.length>W.length?` ${L.length-W.length} sem data ficou como estava.`.replace('ficou',L.length-W.length>1?'ficaram':'ficou'):''):'Nenhuma das selecionadas tem data.')},
  bulkOwner:el=>{if(!el.value)return;const u=el.value;bulkApply(p=>{p.owner=u;hist(p,`Passou para ${user(u).name}`)},`Responsável alterado em {n} tarefas.`)},
  metricsDays:el=>{const n=Math.round(Number(el.value));if(!(n>=1&&n<=60)){toast('Escolha de 1 a 60 dias.');render();return}S.settings.metricsDays=n;save();toast(`Lembrete de métricas sai ${n} dia${n>1?'s':''} depois do post entrar no Banco.`);render()},
+ pubOwnerSet:el=>{S.settings.pubOwner=el.value;save();toast(el.value?`Cards da Gestão de publicação agora são de ${user(el.value).name}.`:'Gestão de publicação sem responsável fixo.');render()},
  metricsOwner:el=>{S.settings.metricsOwner=el.value;save();toast(el.value?`Lembrete de métricas vai para ${user(el.value).name}.`:'Lembrete de métricas desligado.')},
  adStatus:el=>{const p=S.posts.find(x=>x.id===el.dataset.id);if(!p||p.status===el.value)return;setStatus(p,el.value);save();render()},
  adF:el=>{ui.ad[el.dataset.k]=el.value;render()},
@@ -3749,6 +3757,7 @@ async function enter(session){
  if(isAdmin(me)&&!S.rules.length&&!S.settings.rulesSeeded){S.rules=DEFAULT_RULES();S.settings.rulesSeeded=true;save()}
  if(isAdmin(me)&&!S.settings.titleMig3){const n=migrateTitles();S.settings.titleMig1=true;S.settings.titleMig2=true;S.settings.titleMig3=true;save();if(n)setTimeout(()=>toast(`${n} títulos de tarefas organizados.`),1200)}
  if(isAdmin(me)&&!S.settings.adsRuleMig){const r=S.rules.find(x=>x.when&&x.when.stage==='copy'&&(x.when.formats||[]).includes('carrossel'));if(r&&!r.when.formats.includes('anuncio'))r.when.formats.push('anuncio');S.settings.adsRuleMig=true;save()}
+ if(isAdmin(me)&&S.settings.pubOwner===undefined){const g=S.team.find(u=>/grazi/i.test(u.name));S.settings.pubOwner=g?g.id:'';save()}
  if(isAdmin(me)&&S.settings.metricsOwner===undefined){const g=S.team.find(u=>/grazi/i.test(u.name));S.settings.metricsOwner=g?g.id:'';save()}
  S.posts.forEach(p=>applyRules(p,true));ensureCodes();
  setTimeout(()=>{try{const mid=realId;(S.todos||[]).filter(t=>t.auto&&!t.done&&t.owner===mid).slice(0,3).forEach(t=>notify({who:'Lembrete',text:t.title,sub:'Pendente em Minhas tarefas',todo:t.id}))}catch(e){}},1500);
@@ -3838,9 +3847,9 @@ async function clientBoot(){
  }catch(e){showAuth('erro',String(e.message||e))}};
  sc.onerror=()=>showAuth('erro');document.head.appendChild(sc)}
 /* ---------- novidades: aparece uma vez por versão ---------- */
-const NEWS={id:'2026-12-07i',title:'Novidades no Baseus',sub:'Calendário no fluxo de conteúdo e um lugar só para os freelas.',items:[
- {perm:null,icon:'cal',c:'#1A3FF5',t:'Calendário no fluxo',d:'Nas telas de produção agora tem a aba "Calendário", ao lado de Lista e Quadro. Arraste cada conteúdo para o dia certo; os sem data ficam numa faixa no topo, prontos para arrastar.'},
- {perm:'freelas',icon:'wallet',c:'#2E7D52',t:'Freelas',d:'Novo menu em Gestão para os jobs avulsos: o que é, cliente, prazo, valor e se já foi pago. Clientes marcados como "Freela" saem do fluxo de conteúdo e do calendário.'}
+const NEWS={id:'2026-12-10a',title:'Novidades no Baseus',sub:'O app agora monta a lista do dia de cada um.',items:[
+ {perm:null,icon:'sun',c:'#1A3FF5',t:'Tarefas do dia',d:'Em Minhas tarefas aparecem sozinhas, marcadas com "Do dia", as coisas que os conteúdos pedem hoje: postar, finalizar o que posta nos próximos dias, fazer ajuste do cliente e cobrar aprovação. Elas se concluem sozinhas quando o conteúdo anda.'},
+ {perm:null,icon:'send',c:'#2E7D52',t:'Publicação é da social media',d:'Todo card que entra na Gestão de publicação passa a ser da Grazi, venha do portal ou de qualquer etapa. Dá para trocar a pessoa em Automações.'}
 ]};
 /* ---------- aviso de tarefa urgente: aparece ao abrir o app até a tarefa ser concluída ---------- */
 const urgList=()=>myTodos().filter(t=>!t.done&&t.urg==='urgente').sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
