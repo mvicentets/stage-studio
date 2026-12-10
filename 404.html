@@ -2104,9 +2104,10 @@ function media(p,cls=''){
 }
 function sortDate(a,b){return(a.date||'9999').localeCompare(b.date||'9999')}
 /* ordenação da lista: data de publicação, nome (A–Z com números em ordem natural) ou criação */
-const SORTS=[['data','Data de publicação'],['az','Nome (A–Z, 1–9)'],['za','Nome (Z–A, 9–1)'],['novas','Criadas por último'],['antigas','Criadas primeiro']];
+const SORTS=[['data','Data de publicação'],['az','Nome (A–Z, 1–9)'],['za','Nome (Z–A, 9–1)'],['formato','Formato (Reels, Carrossel…)'],['novas','Criadas por último'],['antigas','Criadas primeiro']];
 const sortName=p=>String(p.title||'').replace(/^\[[^\]]*\]\s*/,'').replace(/^(Reel|Reels|Carrossel|Estático|Stories|Anúncio)\s*\|\s*/i,'');
 function sortFn(){const k=ui.sort||'data';if(k==='data')return sortDate;
+ if(k==='formato'){const fo=Object.keys(FMT);const o=f=>{const i=fo.indexOf(f);return i<0?99:i};return(a,b)=>o(a.format)-o(b.format)||sortDate(a,b)}
  if(k==='az'||k==='za'){const d=k==='az'?1:-1;return(a,b)=>d*sortName(a).localeCompare(sortName(b),'pt-BR',{numeric:true,sensitivity:'base'})}
  const ix=new Map(S.posts.map((p,i)=>[p.id,i]));const d=k==='novas'?-1:1;return(a,b)=>d*(ix.get(a.id)-ix.get(b.id))}
 const isFreelaCli=id=>cl(id).product==='Freela';
@@ -3986,7 +3987,7 @@ async function clientBoot(){
 /* ---------- novidades: aparece uma vez por versão ---------- */
 const NEWS={id:'2026-12-10d',title:'Novidades no Baseus',sub:'Tirar a data de um conteúdo e ordenar a lista.',items:[
  {perm:null,icon:'cal',c:'#1A3FF5',t:'Deixar conteúdo sem data',d:'Na lista, passe o mouse na data e clique no × ao lado para deixar o conteúdo sem data. Dentro do conteúdo tem o botão "Deixar sem data", e com vários selecionados dá para usar "Tirar data" de uma vez.'},
- {perm:null,icon:'list',c:'#7A5AF8',t:'Ordenar a lista',d:'Ao lado da busca tem "Ordenar": por data de publicação, por nome de A a Z (números em ordem: 3, 5, 15…), de Z a A, ou pela ordem em que as tarefas foram criadas. O app lembra a sua escolha.'},
+ {perm:null,icon:'list',c:'#7A5AF8',t:'Ordenar a lista',d:'Ao lado da busca tem "Ordenar": por data de publicação, por formato (Reels, Carrossel, Estático…), por nome de A a Z (números em ordem: 3, 5, 15…), de Z a A, ou pela ordem em que as tarefas foram criadas. O app lembra a sua escolha.'},
 ]};
 /* ---------- aviso de tarefa urgente: aparece ao abrir o app até a tarefa ser concluída ---------- */
 const urgList=()=>myTodos().filter(t=>!t.done&&t.due&&daysTo(t.due)<=0).sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
