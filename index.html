@@ -1424,7 +1424,7 @@ S.team.forEach((u,i)=>{
 if(!S.v2){const NC={c1:'#E5603B',c2:'#2F7FD8',c3:'#8B5CF6',c4:'#16A34A',c5:'#E0A100'};S.clients.forEach(c=>{if(NC[c.id])c.color=NC[c.id]});S.v2=true;}
 /* exceção: conteúdos do próprio cliente Stage (Stage | Interno) ficam com quem foi escolhido */
 const pubKeepOwner=p=>/^stage\b/i.test(cl(p.client).name||'');
-function pubOwnerFix(){const po=pubOwner();if(!po)return;(S.posts||[]).forEach(p=>{if(p.stage==='pub'&&!p.archived&&p.owner!==po&&!pubKeepOwner(p)){p.owner=po;(p.history=p.history||[]).push({t:nowStamp(),who:'Automação',txt:`Passou para ${user(po).name} (social media)`})}})}
+function pubOwnerFix(){(S.posts||[]).forEach(p=>{if(p.pubManual&&p.stage!=='pub')delete p.pubManual});const po=pubOwner();if(!po)return;(S.posts||[]).forEach(p=>{if(p.stage==='pub'&&!p.archived&&!p.pubManual&&p.owner!==po&&!pubKeepOwner(p)){p.owner=po;(p.history=p.history||[]).push({t:nowStamp(),who:'Automação',txt:`Passou para ${user(po).name} (social media)`})}})}
 function save(){if(ui&&ui.clientMode)return;try{pubOwnerFix()}catch(e){}if(CLOUD){cloudSave();return}try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>k==='mediaUrl'||k==='mediaType'||k==='mediaName'||k==='mediaSize'?undefined:v))}catch(e){}}
 const uid=p=>CLOUD?p+Date.now().toString(36)+Math.random().toString(36).slice(2,6):p+(++S.seq);
 const cl=id=>S.clients.find(c=>c.id===id)||{name:'—',short:'—',color:'#888',area:''};
@@ -3337,7 +3337,7 @@ function renderModal(){
      <div class="field"><label for="m-stage">Etapa</label><select class="in csel t-${STAGE_DOT[p.stage]}" id="m-stage" data-chg="stage">${STAGES.map(s=>opt(s.id,s.name,p.stage)).join('')}</select></div>
      <div class="field"><label for="m-status">Status</label><select class="in csel t-${tone(p)}" id="m-status" data-chg="status">${stOpts}</select></div>
      <div class="field"><label for="m-format">Formato</label><select class="in csel cli" style="--c:${FMT_COLOR[p.format]}" id="m-format" data-chg="pf" data-k="format">${Object.entries(FMT).map(([k,v])=>opt(k,v,p.format)).join('')}</select></div>
-     <div class="field"><label for="m-owner">Responsável</label><select class="in csel cli" style="--c:${TEAM_COLOR[p.owner]||'#888'}" id="m-owner" data-chg="pf" data-k="owner" ${p.stage==='pub'&&!p.archived&&pubOwner()&&!pubKeepOwner(p)?'disabled title="Na Gestão de publicação, o card é sempre da social media (Automações)"':''}>${S.team.map(u=>opt(u.id,u.name,p.owner)).join('')}</select>${p.stage==='pub'&&!p.archived&&pubOwner()&&!pubKeepOwner(p)?'<div class="meta">Social media, definida em Automações.</div>':''}</div>
+     <div class="field"><label for="m-owner">Responsável</label><select class="in csel cli" style="--c:${TEAM_COLOR[p.owner]||'#888'}" id="m-owner" data-chg="pf" data-k="owner">${S.team.map(u=>opt(u.id,u.name,p.owner)).join('')}</select>${p.stage==='pub'&&!p.archived&&pubOwner()&&!pubKeepOwner(p)?`<div class="meta">${p.pubManual?'Trocado à mão. Fica assim enquanto o card estiver na Gestão de publicação.':'Na Gestão de publicação vai para a social media. Você pode trocar.'}</div>`:''}</div>
      <div class="field"><label for="m-date">Data de publicação</label><input class="in" type="date" id="m-date" value="${p.date||''}" data-chg="pf" data-k="date">${p.date?`<button type="button" class="btn ghost sm" style="margin-top:4px" data-act="pDateClr">${ic('x')}Deixar sem data</button>`:''}</div>
      <div class="field"><label for="m-time">Horário</label><input class="in" type="time" id="m-time" value="${p.time||''}" data-chg="pf" data-k="time"></div>
      <div class="field"><label for="m-camp">Campanha</label><select class="in ${p.campaign?'csel t-accent':''}" id="m-camp" data-chg="pf" data-k="campaign">${opt('','Nenhuma',p.campaign)}${S.campaigns.filter(k=>k.client===p.client).map(k=>opt(k.id,k.name,p.campaign)).join('')}</select></div>
@@ -3751,7 +3751,7 @@ const C={
  as:el=>{ui.as=el.value;saveUi();applyTheme();render();toast(`Vendo como ${ME().name}`)},
  role:el=>{const u=S.team.find(x=>x.id===el.dataset.id);if(u.role==='admin'&&el.value!=='admin'&&S.team.filter(isAdmin).length<=1){toast('Precisa existir pelo menos um administrador.');render();return}u.role=el.value;save();applyTheme();render()},
  accentHex:el=>{const v=el.value.trim();if(/^#?[0-9a-f]{6}$/i.test(v)){S.settings.accent=v.startsWith('#')?v:'#'+v;save();applyTheme();render()}else toast('Use um código como #1A1A1A')},
- pf:el=>{const p=S.posts.find(x=>x.id===ui.modal);const k=el.dataset.k;const oc=capFor(p.client,p.person);p[k]=el.value;if(k==='client'){p.campaign='';p.person=''}if(k==='client'||k==='person')capSwap(p,oc);if(k==='format'){const nt=fixTitle(fmtTitle(p.title,p.format));if(nt!==p.title){p.title=nt;hist(p,`Formato mudou para ${FMT[p.format]}: título virou “${nt}”`)}}save();renderModal();render()},
+ pf:el=>{const p=S.posts.find(x=>x.id===ui.modal);const k=el.dataset.k;const oc=capFor(p.client,p.person);p[k]=el.value;if(k==='owner'&&p.stage==='pub')p.pubManual=true;if(k==='client'){p.campaign='';p.person=''}if(k==='client'||k==='person')capSwap(p,oc);if(k==='format'){const nt=fixTitle(fmtTitle(p.title,p.format));if(nt!==p.title){p.title=nt;hist(p,`Formato mudou para ${FMT[p.format]}: título virou “${nt}”`)}}save();renderModal();render()},
  stage:el=>{const p=S.posts.find(x=>x.id===ui.modal);move(p,el.value);renderModal();render()},
  status:el=>{const p=S.posts.find(x=>x.id===ui.modal);setStatus(p,el.value);renderModal();render()},
  media:el=>{const p=S.posts.find(x=>x.id===ui.modal);const fs=[...(el.files||[])];if(!fs.length)return;const imgs=fs.filter(f=>f.type.startsWith('image/')),vids=fs.filter(f=>f.type.startsWith('video/'));if(imgs.length&&(IMG_FMT.includes(p.format)||p.format==='anuncio'||imgs.length>1)){addImages(p,imgs)}if(vids.length){if(GDRIVE)driveQueue(p,vids);else startUpload(p,vids[0])}else if(!imgs.length)toast('Escolha imagens ou vídeos.')},
@@ -3760,7 +3760,7 @@ const C={
  rule:el=>{const r=S.rules.find(x=>x.id===el.dataset.id);const k=el.dataset.k;if(k==='name'){r.name=el.value;save();return}const [g,f2]=k.split('.');r[g][f2]=el.value;if(f2==='stage')r[g].status=g==='when'?'':ST[el.value].statuses[0];save();render()},
  rowStatus:el=>{const p=S.posts.find(x=>x.id===el.dataset.id);if(!p||p.status===el.value)return;setStatus(p,el.value);save();render()},
  rowStage:el=>{const p=S.posts.find(x=>x.id===el.dataset.id);if(!p||p.stage===el.value)return;move(p,el.value);save();render()},
- rowOwner:el=>{const p=S.posts.find(x=>x.id===el.dataset.id);if(!p)return;p.owner=el.value;hist(p,`Passou para ${user(el.value).name}`);render()},
+ rowOwner:el=>{const p=S.posts.find(x=>x.id===el.dataset.id);if(!p)return;p.owner=el.value;if(p.stage==='pub')p.pubManual=true;hist(p,`Passou para ${user(el.value).name}`);render()},
  rowDate:el=>{const p=S.posts.find(x=>x.id===el.dataset.id);if(!p||!el.value)return;p.date=el.value;hist(p,`Mudou a data para ${fmtD(p.date)}`);render()},
  todoTitle:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);const v=el.value.trim();if(!v){el.value=t.title;return}t.title=v;save();render()},
  todoDue:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);t.due=el.value;if(t.rep){if(!t.due)t.due=TODAY_ISO;t.repDay=+t.due.slice(8,10);if(t.rep==='semanal'&&(t.repDays||[]).length<=1)t.repDays=[wdOf(t.due)]}save();render();if(ui.modal==='__todo'&&el.id==='td-due')todoSheet(t.id)},
@@ -3784,7 +3784,7 @@ const C={
  bulkShift:el=>{const n=+el.value;if(!n)return;const a=Math.abs(n),dd=`${a} dia${a>1?'s':''}`;const L=S.posts.filter(p=>SEL.has(p.id));const W=L.filter(p=>p.date);
   W.forEach(p=>{p.date=isoAdd(p.date,x=>x.setUTCDate(x.getUTCDate()+n));hist(p,`${n>0?'Adiou':'Antecipou'} ${dd}: ${fmtD(p.date)}`)});save();render();
   toast(W.length?`${W.length} ${W.length>1?'tarefas':'tarefa'} ${n>0?'adiada':'antecipada'}${W.length>1?'s':''} em ${dd}.`+(L.length>W.length?` ${L.length-W.length} sem data ficou como estava.`.replace('ficou',L.length-W.length>1?'ficaram':'ficou'):''):'Nenhuma das selecionadas tem data.')},
- bulkOwner:el=>{if(!el.value)return;const u=el.value;bulkApply(p=>{p.owner=u;hist(p,`Passou para ${user(u).name}`)},`Responsável alterado em {n} tarefas.`)},
+ bulkOwner:el=>{if(!el.value)return;const u=el.value;bulkApply(p=>{p.owner=u;if(p.stage==='pub')p.pubManual=true;hist(p,`Passou para ${user(u).name}`)},`Responsável alterado em {n} tarefas.`)},
  metricsDays:el=>{const n=Math.round(Number(el.value));if(!(n>=1&&n<=60)){toast('Escolha de 1 a 60 dias.');render();return}S.settings.metricsDays=n;save();toast(`Lembrete de métricas sai ${n} dia${n>1?'s':''} depois do post entrar no Banco.`);render()},
  bkRestore:el=>{const f=el.files&&el.files[0];el.value='';if(f)bkRestore(f)},
  pubOwnerSet:el=>{S.settings.pubOwner=el.value;save();toast(el.value?`Cards da Gestão de publicação agora são de ${user(el.value).name}.`:'Gestão de publicação sem responsável fixo.');render()},
@@ -3987,9 +3987,8 @@ async function clientBoot(){
  }catch(e){showAuth('erro',String(e.message||e))}};
  sc.onerror=()=>showAuth('erro');document.head.appendChild(sc)}
 /* ---------- novidades: aparece uma vez por versão ---------- */
-const NEWS={id:'2026-12-10d',title:'Novidades no Baseus',sub:'Tirar a data de um conteúdo e ordenar a lista.',items:[
- {perm:null,icon:'cal',c:'#1A3FF5',t:'Deixar conteúdo sem data',d:'Na lista, passe o mouse na data e clique no × ao lado para deixar o conteúdo sem data. Dentro do conteúdo tem o botão "Deixar sem data", e com vários selecionados dá para usar "Tirar data" de uma vez.'},
- {perm:null,icon:'list',c:'#7A5AF8',t:'Ordenar a lista',d:'Ao lado da busca tem "Ordenar": por data de publicação, por formato (Reels, Carrossel, Estático…), por nome de A a Z (números em ordem: 3, 5, 15…), de Z a A, ou pela ordem em que as tarefas foram criadas. O app lembra a sua escolha.'},
+const NEWS={id:'2026-12-11a',title:'Novidades no Baseus',sub:'Responsável na Gestão de publicação.',items:[
+ {perm:null,icon:'user',c:'#1A3FF5',t:'Trocar o responsável na Gestão de publicação',d:'Quando um conteúdo entra na Gestão de publicação, ele continua indo automaticamente para a Grazi. Agora dá para trocar o responsável de um card específico (na lista, dentro do conteúdo ou com vários selecionados) e a troca fica. Se o card sair da publicação e voltar, cai de novo na Grazi.'},
 ]};
 /* ---------- aviso de tarefa urgente: aparece ao abrir o app até a tarefa ser concluída ---------- */
 const urgList=()=>myTodos().filter(t=>!t.done&&t.due&&daysTo(t.due)<=0).sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
