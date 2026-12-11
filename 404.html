@@ -1422,7 +1422,9 @@ S.team.forEach((u,i)=>{
   :{inicio:true,calendario:true,portal:true,campanhas:false,financeiro:false,clientes:false,stages:['criacao','design','edicao','aprov','pub']};
 });
 if(!S.v2){const NC={c1:'#E5603B',c2:'#2F7FD8',c3:'#8B5CF6',c4:'#16A34A',c5:'#E0A100'};S.clients.forEach(c=>{if(NC[c.id])c.color=NC[c.id]});S.v2=true;}
-function pubOwnerFix(){const po=pubOwner();if(!po)return;(S.posts||[]).forEach(p=>{if(p.stage==='pub'&&!p.archived&&p.owner!==po){p.owner=po;(p.history=p.history||[]).push({t:nowStamp(),who:'Automação',txt:`Passou para ${user(po).name} (social media)`})}})}
+/* exceção: conteúdos do próprio cliente Stage (Stage | Interno) ficam com quem foi escolhido */
+const pubKeepOwner=p=>/^stage\b/i.test(cl(p.client).name||'');
+function pubOwnerFix(){const po=pubOwner();if(!po)return;(S.posts||[]).forEach(p=>{if(p.stage==='pub'&&!p.archived&&p.owner!==po&&!pubKeepOwner(p)){p.owner=po;(p.history=p.history||[]).push({t:nowStamp(),who:'Automação',txt:`Passou para ${user(po).name} (social media)`})}})}
 function save(){if(ui&&ui.clientMode)return;try{pubOwnerFix()}catch(e){}if(CLOUD){cloudSave();return}try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>k==='mediaUrl'||k==='mediaType'||k==='mediaName'||k==='mediaSize'?undefined:v))}catch(e){}}
 const uid=p=>CLOUD?p+Date.now().toString(36)+Math.random().toString(36).slice(2,6):p+(++S.seq);
 const cl=id=>S.clients.find(c=>c.id===id)||{name:'—',short:'—',color:'#888',area:''};
@@ -3335,7 +3337,7 @@ function renderModal(){
      <div class="field"><label for="m-stage">Etapa</label><select class="in csel t-${STAGE_DOT[p.stage]}" id="m-stage" data-chg="stage">${STAGES.map(s=>opt(s.id,s.name,p.stage)).join('')}</select></div>
      <div class="field"><label for="m-status">Status</label><select class="in csel t-${tone(p)}" id="m-status" data-chg="status">${stOpts}</select></div>
      <div class="field"><label for="m-format">Formato</label><select class="in csel cli" style="--c:${FMT_COLOR[p.format]}" id="m-format" data-chg="pf" data-k="format">${Object.entries(FMT).map(([k,v])=>opt(k,v,p.format)).join('')}</select></div>
-     <div class="field"><label for="m-owner">Responsável</label><select class="in csel cli" style="--c:${TEAM_COLOR[p.owner]||'#888'}" id="m-owner" data-chg="pf" data-k="owner" ${p.stage==='pub'&&!p.archived&&pubOwner()?'disabled title="Na Gestão de publicação, o card é sempre da social media (Automações)"':''}>${S.team.map(u=>opt(u.id,u.name,p.owner)).join('')}</select>${p.stage==='pub'&&!p.archived&&pubOwner()?'<div class="meta">Social media, definida em Automações.</div>':''}</div>
+     <div class="field"><label for="m-owner">Responsável</label><select class="in csel cli" style="--c:${TEAM_COLOR[p.owner]||'#888'}" id="m-owner" data-chg="pf" data-k="owner" ${p.stage==='pub'&&!p.archived&&pubOwner()&&!pubKeepOwner(p)?'disabled title="Na Gestão de publicação, o card é sempre da social media (Automações)"':''}>${S.team.map(u=>opt(u.id,u.name,p.owner)).join('')}</select>${p.stage==='pub'&&!p.archived&&pubOwner()&&!pubKeepOwner(p)?'<div class="meta">Social media, definida em Automações.</div>':''}</div>
      <div class="field"><label for="m-date">Data de publicação</label><input class="in" type="date" id="m-date" value="${p.date||''}" data-chg="pf" data-k="date">${p.date?`<button type="button" class="btn ghost sm" style="margin-top:4px" data-act="pDateClr">${ic('x')}Deixar sem data</button>`:''}</div>
      <div class="field"><label for="m-time">Horário</label><input class="in" type="time" id="m-time" value="${p.time||''}" data-chg="pf" data-k="time"></div>
      <div class="field"><label for="m-camp">Campanha</label><select class="in ${p.campaign?'csel t-accent':''}" id="m-camp" data-chg="pf" data-k="campaign">${opt('','Nenhuma',p.campaign)}${S.campaigns.filter(k=>k.client===p.client).map(k=>opt(k.id,k.name,p.campaign)).join('')}</select></div>
