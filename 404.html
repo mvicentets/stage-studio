@@ -612,6 +612,10 @@ select.csel option{background:var(--surface);color:var(--fg);font-weight:500}
 .clip{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;min-width:0}.clip.fin{border-color:color-mix(in srgb,var(--green) 50%,var(--line))}
 .clip-i{width:28px;height:28px;border-radius:8px;background:var(--hover);display:grid;place-items:center;flex:none}.clip-i svg{width:14px;height:14px}
 .dz-sm{padding:10px;margin-top:8px}
+.att-list{display:flex;flex-direction:column;gap:6px;margin-top:12px}.att{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 10px}
+.att-ext{flex:none;width:40px;height:40px;border-radius:8px;background:var(--surface-2);display:grid;place-items:center;font-size:10.5px;font-weight:700;letter-spacing:.03em;color:var(--muted)}
+.att-nm{display:block;font-weight:600;color:inherit;text-decoration:none}.att-nm:hover{text-decoration:underline}
+.cli-start{border-top:1px solid var(--line);padding-top:10px;font-size:13px;display:flex;flex-direction:column;gap:3px}.cli-start b{font-weight:600}
 .sub-h{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin-top:12px}
 .cri-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .np-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 12px;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
@@ -1288,6 +1292,7 @@ const IC={
  wallet:'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7V6a2 2 0 0 1 2-2h11M16.5 13.5h1',
  user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 21a7 7 0 0 1 14 0', users:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3',
  sliders:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
+ clip:'M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7',
  plus:'M12 5v14M5 12h14', x:'M6 6l12 12M18 6 6 18',
  chevL:'M15 6l-6 6 6 6', chevR:'M9 6l6 6-6 6', arrowR:'M5 12h14M13 6l6 6-6 6',
  search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
@@ -1903,7 +1908,7 @@ const avImg=id=>{const a=(S.avatars||[]).find(x=>x.id===id);return a&&a.img||''}
 const av=id=>{const im=avImg(id);return`<span class="av uc${im?' img':''}" style="--c:${ucolor(id)}${im?`;background-image:url(${im})`:''}" title="${esc(user(id).name)}">${esc(initials(user(id).name))}</span>`};
 const driveId=u=>{const m=String(u||'').match(/\/d\/([\w-]{10,})|[?&]id=([\w-]{10,})/);return m?(m[1]||m[2]):''};
 const UP={},UPI={};
-const pathUsed=path=>S.posts.some(q=>(q.slides||[]).some(x=>x.path===path)||(q.video&&q.video.path===path));
+const pathUsed=path=>S.posts.some(q=>(q.slides||[]).some(x=>x.path===path)||(q.files||[]).some(x=>x.path===path)||(q.video&&q.video.path===path));
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const M=1440,k=Math.min(1,M/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);c.toBlob(b=>b?res(b):rej(new Error('img')),'image/jpeg',.86)};img.onerror=()=>rej(new Error('Imagem inválida'));img.src=URL.createObjectURL(file)})}
 const byName=(a,b)=>String(a||'').localeCompare(String(b||''),'pt-BR',{numeric:true,sensitivity:'base'});
 async function addImages(p,files){
@@ -2056,6 +2061,23 @@ async function driveUpload(p,f){
  }catch(e){delete UP[p.id];if(e.message!=='cancelado')toast(e.message||'Não foi possível enviar para o Drive.')}
  if(ui.modal===p.id)renderModal();render();
 }
+/* ---------- arquivos anexados ao conteúdo (PDF, Word, planilhas… que o cliente manda) ---------- */
+const ATT={};
+const attExt=n=>{const e=(String(n||'').split('.').pop()||'').toUpperCase();return e&&e.length<=4&&e!==String(n).toUpperCase()?e:'ARQ'};
+const attDl=f=>f.path&&/^https?:/.test(f.url)?f.url+(f.url.includes('?')?'&':'?')+'download='+encodeURIComponent(f.name||'arquivo'):f.url;
+async function attAdd(p,files){files=[...(files||[])];if(!p||!files.length)return;
+ const big=files.filter(f=>f.size>VMAX);files=files.filter(f=>f.size<=VMAX);
+ if(big.length)toast(`${big.map(f=>f.name).join(', ')} passa${big.length>1?'m':''} de 50 MB. Mande pelo Google Drive e cole o link no Briefing.`);
+ if(!files.length)return;p.files=p.files||[];
+ if(!(CLOUD&&sb)){files.forEach(f=>p.files.push({url:URL.createObjectURL(f),name:f.name,size:f.size,type:f.type,t:nowStamp(),by:ME().name}));hist(p,files.length>1?`Anexou ${files.length} arquivos`:`Anexou o arquivo ${files[0].name}`);save();if(ui.modal===p.id)renderModal();render();return}
+ ATT[p.id]=(ATT[p.id]||0)+files.length;if(ui.modal===p.id)renderModal();let ok=0;
+ for(const f of files){const ext=(f.name.includes('.')?f.name.split('.').pop():'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8)||'bin';
+  const path=`${p.client}/${p.id}/a-${Date.now().toString(36)}${Math.random().toString(36).slice(2,7)}.${ext}`;
+  let err=null;try{const{error}=await sb.storage.from('media').upload(path,f,{contentType:f.type||'application/octet-stream',cacheControl:'31536000'});err=error}catch(e){err=e}
+  ATT[p.id]--;
+  if(err){toast(`Não foi possível enviar ${f.name}${err.message?': '+err.message:'.'}`);if(ui.modal===p.id)renderModal();continue}
+  p.files.push({url:sb.storage.from('media').getPublicUrl(path).data.publicUrl,path,name:f.name,size:f.size,type:f.type,t:nowStamp(),by:ME().name});hist(p,`Anexou o arquivo ${f.name}`);ok++;save();if(ui.modal===p.id)renderModal()}
+ if(!ATT[p.id])delete ATT[p.id];if(ok)toast(ok>1?`${ok} arquivos anexados.`:'Arquivo anexado.');if(ui.modal===p.id)renderModal();render()}
 async function realUpload(p,f){
  if(!f.type.startsWith('video/')){addImages(p,[f]);return}
  if(f.size>VMAX){toast(`Vídeo de ${fsize(f.size)}: o limite é 50 MB. Exporte mais leve ou cole o link do Google Drive.`);ui.bigVideo=p.id;if(ui.modal===p.id)renderModal();return}
@@ -2836,6 +2858,11 @@ function vFinanceiro(){
 }
 
 /* ---------- CLIENTES ---------- */
+function cliStart(c){const s=c.start||{},nf=n=>Number(n).toLocaleString('pt-BR');
+ const ini=[s.followers!==''&&s.followers!=null?`<b>${nf(s.followers)}</b> seguidores`:'',s.posts!==''&&s.posts!=null?`<b>${nf(s.posts)}</b> posts`:''].filter(Boolean);
+ if(!c.since&&!ini.length&&!s.ig)return'';
+ let tempo='';if(c.since){const d=parse(c.since);let m=(TODAY.getFullYear()-d.getFullYear())*12+TODAY.getMonth()-d.getMonth();if(TODAY.getDate()<d.getDate())m--;tempo=m<1?'menos de 1 mês':m<12?`${m} ${m===1?'mês':'meses'}`:`${Math.floor(m/12)} ano${m>=24?'s':''}${m%12?` e ${m%12} ${m%12===1?'mês':'meses'}`:''}`}
+ return`<div class="cli-start"${s.notes?` title="${esc(s.notes)}"`:''}>${c.since?`<div>${ic('cal')} Cliente desde <b>${c.since.split('-').reverse().join('/')}</b> <span class="muted">· ${tempo}</span></div>`:''}${ini.length||s.ig?`<div class="muted">No início: ${[...ini,s.ig?esc(s.ig):''].filter(Boolean).join(' · ')}</div>`:''}</div>`}
 function vClientes(){
  const ym=ymOf(TODAY);
  return`<div class="page-head"><div><h1>Clientes</h1><div class="sub">${S.clients.filter(c=>cstat(c)[0]==='ativo').length} clientes ativos · ${brl(S.clients.filter(c=>!['pausado','encerrado'].includes(cstat(c)[0])).reduce((a,c)=>a+Number(c.fee||0),0))} em mensalidades</div></div>
@@ -2843,6 +2870,7 @@ function vClientes(){
   <div class="cli-grid">${S.clients.map(c=>{const P=S.posts.filter(p=>p.client===c.id);const prod=P.filter(p=>phase(p)==='producao').length,ap=P.filter(p=>phase(p)==='aprovacao').length,po=P.filter(p=>phase(p)==='postado'&&p.date.slice(0,7)===ym).length;
   return`<article class="box client"><div class="cli-head">${cavH(c)}<div class="grow"><h2 class="ell" title="${esc(c.name)}">${esc(c.name)}</h2><div class="meta" title="${esc([c.area,brl(c.fee)+'/mês'].filter(Boolean).join(' · '))}">${[c.area?esc(c.area):'',brl(c.fee)+'/mês'].filter(Boolean).join(' · ')}</div><div class="row wrap" style="gap:6px;margin-top:6px"><span class="pill t-${cstat(c)[2]}">${cstat(c)[1]}</span>${c.product?`<span class="tag prod-tag">${esc(c.product)}</span>`:''}</div>${CLOUD&&c.slug?`<div class="meta ell" style="margin-top:4px">${ic('link')} /conteudos/${esc(c.slug)}${c.portalPin?' · com senha':''}</div>`:''}</div><button class="icon-btn" data-act="editClient" data-id="${c.id}" aria-label="Editar cliente">${ic('sliders')}</button></div>
    <div class="stats"><div class="stat"><div class="v">${prod}</div><div class="k">Em produção</div></div><div class="stat"><div class="v">${ap}</div><div class="k">Aguardando</div></div><div class="stat"><div class="v">${po}</div><div class="k" title="Postados no mês">Postados (mês)</div></div></div>
+   ${cliStart(c)}
    <div class="row between cli-sw"><span class="muted">Aprova a copy antes da arte</span><button class="sw ${c.approvesCopy?'on':''}" data-act="toggleCopy" data-id="${c.id}" role="switch" aria-checked="${c.approvesCopy}" aria-label="Aprova a copy"></button></div>
    <div class="cli-btns"><button class="btn sm" data-act="clientCal" data-id="${c.id}">${ic('cal')}Calendário</button><button class="btn sm" data-act="clientPortal" data-id="${c.id}">${ic('check')}Portal</button><button class="btn sm" data-act="clientBoard" data-id="${c.id}">${ic('board')}Produção</button></div>
   </article>`}).join('')}</div>`;
@@ -3303,7 +3331,7 @@ function renderModal(){
  document.body.classList.add('modal-open');
  const st=ST[p.stage];ui.acts=actionsFor(p);
  const ids=navList().map(x=>x.id);const i=ids.indexOf(p.id);
- const tabs=[['legenda',cEdit(p)?'Legenda ✏️':'Legenda'],['texto',cEdit(p)?'Texto ✏️':hasRich(p.copyText)||urlsIn(p.clientRefs).length?'Texto •':'Texto'],['briefing','Briefing'],['comentarios',`Comentários (${p.comments.length})`],['historico','Histórico']];
+ const tabs=[['legenda',cEdit(p)?'Legenda ✏️':'Legenda'],['texto',cEdit(p)?'Texto ✏️':hasRich(p.copyText)||urlsIn(p.clientRefs).length?'Texto •':'Texto'],['briefing','Briefing'],['arquivos',(p.files||[]).length?`Arquivos (${p.files.length})`:'Arquivos'],['comentarios',`Comentários (${p.comments.length})`],['historico','Histórico']];
  let body='';
  if(ui.mtab==='legenda')body=difBox(p,'caption')+`<textarea class="in" id="m-caption" data-inp="pf" data-k="caption" aria-label="Legenda">${esc(p.caption)}</textarea><div class="row between meta" style="margin-top:6px"><span>${p.caption.length} caracteres</span>${(()=>{const cp=capFor(p.client,p.person);return cp&&!(p.caption||'').includes(cp)?`<button class="btn ghost sm" data-act="capInsert" title="${esc(cp)}">${ic('plus')}Legenda padrão</button>`:''})()}<button class="btn ghost sm" data-act="copyCaption">Copiar legenda</button></div>`;
  if(ui.mtab==='texto')body=difBox(p,'copyText')+`<div class="rte-bar" role="toolbar" aria-label="Formatação do texto" onmousedown="if(event.target.closest('button'))event.preventDefault()">
@@ -3317,6 +3345,10 @@ function renderModal(){
   <textarea class="in" id="m-crefs" data-inp="pf" data-k="clientRefs" style="min-height:70px" placeholder="Cole aqui links de reels, vídeos ou posts de referência, um por linha. O cliente vê como botões clicáveis no portal." aria-label="Referências para o cliente">${esc(p.clientRefs||'')}</textarea>
   <div class="meta" style="margin-top:6px">Aparecem no portal como links que o cliente consegue abrir.</div>`;
  if(ui.mtab==='briefing')body=`<textarea class="in" id="m-brief" data-inp="pf" data-k="briefing" placeholder="Ideia central, referências e direcionamento para copy e design" aria-label="Briefing">${esc(p.briefing)}</textarea>`;
+ if(ui.mtab==='arquivos'){const F=p.files||[];body=`<label class="dz dz-sm" style="margin-top:0" data-filedrop data-att>${ic('clip')}<b>Arraste aqui os arquivos do cliente</b><span>ou clique para escolher · pode selecionar vários</span><small>PDF, Word, Excel, PowerPoint, imagens, áudio, ZIP… até 50 MB cada</small><input type="file" multiple data-chg="attAdd"></label>
+  ${ATT[p.id]?`<div class="meta" style="margin:10px 0 0">Enviando ${ATT[p.id]} arquivo${ATT[p.id]>1?'s':''}…</div>`:''}
+  <div class="att-list">${F.map((f,i)=>`<div class="att"><span class="att-ext">${esc(attExt(f.name))}</span><div class="grow" style="min-width:0"><a class="att-nm ell" href="${esc(f.url)}" target="_blank" rel="noopener" title="${esc(f.name)}">${esc(f.name)}</a><div class="meta">${[f.size?fsize(f.size):'',f.by,f.t].filter(Boolean).map(esc).join(' · ')}</div></div><a class="icon-btn" href="${esc(attDl(f))}" download="${esc(f.name)}" title="Baixar" aria-label="Baixar ${esc(f.name)}">${ic('download')}</a><button class="icon-btn" data-act="attDel" data-i="${i}" title="Remover" aria-label="Remover ${esc(f.name)}">${ic('trash')}</button></div>`).join('')||'<div class="faint" style="padding:12px 0 4px">Nenhum arquivo ainda. Suba aqui o PDF, a planilha ou o material que o cliente mandou para este conteúdo.</div>'}</div>
+  <div class="meta" style="margin-top:8px">Só a equipe vê. O cliente não vê no portal.</div>`}
  if(ui.mtab==='comentarios')body=`${p.comments.map((c,i)=>`<div class="cmt ${c.toClient?'to-cli':''}"><span class="av">${esc(initials(c.who))}</span><div class="grow"><div class="row wrap"><b>${esc(c.who)}</b>${c.client?'<span class="pill t-amber">Cliente</span>':c.toClient?'<span class="pill t-accent">Resposta ao cliente</span>':'<span class="pill t-gray">Só a equipe</span>'}<span class="meta">${esc(c.t)}</span></div>${c.re?`<div class="meta ell">↳ “${esc(c.re)}”</div>`:''}<p>${esc(c.txt)}</p>
    ${c.client?(ui.reOpen===p.id+':'+i?`<div class="cmt-re"><textarea class="in" id="m-re" style="min-height:70px" placeholder="Sua resposta. O cliente vê no portal, neste conteúdo."></textarea><div class="row"><button class="btn sm pri" data-act="cmtReply" data-v="${i}">${ic('send')}Enviar ao cliente</button><button class="btn sm ghost" data-act="cmtReOpen" data-v="">Cancelar</button></div></div>`:`<button class="btn sm ghost" style="margin-top:6px" data-act="cmtReOpen" data-v="${i}">${ic('back')}Responder ao cliente</button>`):''}</div></div>`).join('')||'<div class="faint" style="padding:8px 0 14px">Nenhum comentário ainda.</div>'}
    <div style="margin-top:12px"><textarea class="in" id="m-cmt" style="min-height:80px" placeholder="Comentário só para a equipe (o cliente não vê)"></textarea><div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="addCmt">Comentar</button><button class="btn sm" data-act="addCmtCli" title="O cliente vê no portal">${ic('send')}Enviar ao cliente</button></div></div>`;
@@ -3465,6 +3497,12 @@ function clientForm(id,keepPhoto){
    <div class="field"><label for="kf-fee">Mensalidade (R$)</label><input class="in" id="kf-fee" type="number" min="0" value="${c.fee}"></div>
    <div class="field"><label for="kf-color">Cor de identificação</label><input class="in" id="kf-color" type="color" value="${c.color}" style="height:36px;padding:2px"></div>
    <div class="field"><label for="kf-copy">Aprova a copy antes da arte?</label><select class="in" id="kf-copy">${opt('0','Não, só a arte final',c.approvesCopy?'1':'0')}${opt('1','Sim, aprova a copy também',c.approvesCopy?'1':'0')}</select></div>
+   <div class="field" style="grid-column:1/-1"><div class="p-lbl" style="margin-top:6px">Início com a Stage</div><div class="meta">Como o perfil estava quando o cliente começou. Serve para mostrar a evolução.</div></div>
+   <div class="field"><label for="kf-since">Começou com a gente em</label><input class="in" id="kf-since" type="date" value="${esc(c.since||'')}"></div>
+   <div class="field"><label for="kf-ig">Instagram</label><input class="in" id="kf-ig" value="${esc((c.start||{}).ig||'')}" placeholder="@perfil" autocomplete="off"></div>
+   <div class="field"><label for="kf-fol0">Seguidores no início</label><input class="in" id="kf-fol0" type="number" min="0" value="${esc((c.start||{}).followers??'')}" placeholder="ex.: 1240"></div>
+   <div class="field"><label for="kf-posts0">Posts no início</label><input class="in" id="kf-posts0" type="number" min="0" value="${esc((c.start||{}).posts??'')}" placeholder="ex.: 35"></div>
+   <div class="field" style="grid-column:1/-1"><label for="kf-start-notes">Como estava quando começou (opcional)</label><textarea class="in" id="kf-start-notes" style="min-height:64px" placeholder="Ex.: postava 1x por mês, sem identidade visual, nunca tinha feito reels, objetivo era encher a agenda de consultas…">${esc((c.start||{}).notes||'')}</textarea></div>
    <div class="field" style="grid-column:1/-1"><label for="kf-people">Pessoas que gravam (opcional)</label><textarea class="in" id="kf-people" style="min-height:76px" placeholder="Para empresas com várias pessoas. Uma por linha, com a área depois do traço:&#10;Dr. João Lima - Direito Trabalhista&#10;Dra. Ana Souza - Direito de Família">${esc(peopleTxt(c.people))}</textarea><div class="meta">Ao criar uma tarefa deste cliente, você escolhe quem grava. O nome aparece no calendário e no portal.</div></div>
    <div class="field" style="grid-column:1/-1"><label for="kf-cap">Legenda padrão</label><textarea class="in" id="kf-cap" style="min-height:96px" placeholder="Entra sozinha no fim da legenda de toda tarefa nova deste cliente. Ex.:&#10;———&#10;Dra. Fulana de Tal · Psiquiatra&#10;CRM-MS 12345 · RQE 6789&#10;📍 Rua X, 100 · Campo Grande">${esc(c.cap||'')}</textarea><div class="meta">Coloque CRM, RQE, endereço, contato, hashtags fixas… Aparece no fim da legenda e a equipe escreve o texto em cima.</div></div>
    ${(c.people||[]).map(x=>`<div class="field" style="grid-column:1/-1"><label for="kf-pcap-${esc(x.id)}">Legenda padrão de ${esc(x.name)}</label><textarea class="in kf-pcap" id="kf-pcap-${esc(x.id)}" data-pid="${esc(x.id)}" style="min-height:76px" placeholder="Opcional. Se preencher, vale no lugar da legenda padrão do cliente quando ${esc(x.name)} gravar. Ex.: CRM-MS 12345">${esc(x.cap||'')}</textarea></div>`).join('')}
@@ -3574,7 +3612,7 @@ const A={
  exportDocsSel:()=>exportDocs(S.posts.filter(p=>SEL.has(p.id))),
  exportDocsOne:()=>exportDocs(S.posts.filter(p=>p.id===ui.modal)),
  bulkDel:el=>{if(!el.classList.contains('armed')){el.classList.add('armed');el.lastChild.textContent='Confirmar exclusão';setTimeout(()=>{if(el.isConnected){el.classList.remove('armed');el.lastChild.textContent='Excluir'}},3000);return}
-  const L=S.posts.filter(p=>SEL.has(p.id));S.posts=S.posts.filter(p=>!SEL.has(p.id));L.forEach(p=>[...(p.slides||[]),...(p.video?[p.video]:[])].forEach(x=>{if(x.path&&sb&&!pathUsed(x.path))sb.storage.from('media').remove([x.path]).catch(()=>{})}));SEL.clear();save();toast(`${L.length} tarefa${L.length>1?'s':''} excluída${L.length>1?'s':''}.`);render()},
+  const L=S.posts.filter(p=>SEL.has(p.id));S.posts=S.posts.filter(p=>!SEL.has(p.id));L.forEach(p=>[...(p.slides||[]),...(p.files||[]),...(p.video?[p.video]:[])].forEach(x=>{if(x.path&&sb&&!pathUsed(x.path))sb.storage.from('media').remove([x.path]).catch(()=>{})}));SEL.clear();save();toast(`${L.length} tarefa${L.length>1?'s':''} excluída${L.length>1?'s':''}.`);render()},
  rowDup:el=>{const p=S.posts.find(x=>x.id===el.dataset.id);if(!p)return;const q=JSON.parse(JSON.stringify(p));
   ['mediaUrl','mediaType','mediaName','mediaSize','postedAt','link'].forEach(k=>delete q[k]);
   Object.assign(q,{id:uid('p'),code:newCode(),title:p.title+' (cópia)',status:ST[p.stage].statuses[0],archived:false,comments:[],history:[{t:nowStamp(),who:(CLOUD?REAL():ME()).name,txt:`Duplicou de “${p.title}”`}],m:{},rank:0});
@@ -3582,11 +3620,12 @@ const A={
   S.posts.splice(S.posts.indexOf(p)+1,0,q);save();toast('Tarefa duplicada.');if(ui.modal===p.id){openPost(q.id)}render()},
  clientPhotoDel:()=>{ui.kfPhoto='';clientForm(ui.kfId,true)},
  rowDel:el=>{if(!el.classList.contains('armed')){el.classList.add('armed');el.title='Clique de novo para excluir';toast('Toque de novo na lixeira para excluir.');setTimeout(()=>{if(el.isConnected)el.classList.remove('armed')},3000);return}
-  const p=S.posts.find(x=>x.id===el.dataset.id);if(!p)return;S.posts=S.posts.filter(x=>x.id!==p.id);[...(p.slides||[]),...(p.video?[p.video]:[])].forEach(x=>{if(x.path&&sb&&!pathUsed(x.path))sb.storage.from('media').remove([x.path]).catch(()=>{})});save();toast('Tarefa excluída.');render()},
+  const p=S.posts.find(x=>x.id===el.dataset.id);if(!p)return;S.posts=S.posts.filter(x=>x.id!==p.id);[...(p.slides||[]),...(p.files||[]),...(p.video?[p.video]:[])].forEach(x=>{if(x.path&&sb&&!pathUsed(x.path))sb.storage.from('media').remove([x.path]).catch(()=>{})});save();toast('Tarefa excluída.');render()},
  download:el=>downloadPost(S.posts.find(x=>x.id===el.dataset.id),el.dataset.k),
  saveBack:()=>{const b=ui.saveBack;ui.saveBack=null;if(b&&S.posts.find(p=>p.id===b))openPost(b);else closeModal()},
  dlShareV:async el=>{const k=el.dataset.id+':v';const f=DLR[k];if(!(f instanceof File))return;try{await navigator.share({files:[f],title:'Vídeo do post'});delete DLR[k]}catch(e){if(e&&e.name!=='AbortError')toast('O celular não deixou salvar. Tente de novo.')}renderModal()},
  dlShare:async el=>{const files=DLR[el.dataset.id];if(!Array.isArray(files))return;try{await navigator.share({files,title:'Imagens do post'});delete DLR[el.dataset.id]}catch(e){if(e&&e.name!=='AbortError')toast('O celular não deixou salvar. Tente de novo.')}renderModal();render()},
+ attDel:el=>{const p=S.posts.find(x=>x.id===ui.modal);if(!p||!p.files)return;const f=p.files[+el.dataset.i];if(!f||!confirm(`Remover o arquivo ${f.name}?`))return;p.files.splice(+el.dataset.i,1);if(f.path&&sb&&!pathUsed(f.path))sb.storage.from('media').remove([f.path]).catch(()=>{});hist(p,`Removeu o arquivo ${f.name}`);save();renderModal();render()},
  slDel:el=>{const p=S.posts.find(x=>x.id===ui.modal);const [r]=p.slides.splice(Number(el.dataset.i),1);if(r&&r.path&&sb&&!pathUsed(r.path))sb.storage.from('media').remove([r.path]).catch(()=>{});save();renderModal();render()},
  slSort:()=>{const p=S.posts.find(x=>x.id===ui.modal);if(!p||!p.slides)return;p.slides.sort((a,b)=>byName(a.name,b.name));save();renderModal();render();toast('Imagens ordenadas pelo nome do arquivo.')},
  slMove:el=>{const p=S.posts.find(x=>x.id===ui.modal);const i=Number(el.dataset.i),j=i+Number(el.dataset.d);if(j<0||j>=p.slides.length)return;[p.slides[i],p.slides[j]]=[p.slides[j],p.slides[i]];save();renderModal();render()},
@@ -3713,7 +3752,7 @@ const A={
   S.campaigns=S.campaigns.filter(k=>k.id!==el.dataset.id);S.posts.forEach(p=>{if(p.campaign===el.dataset.id)p.campaign=''});save();closeModal()},
  editClient:el=>clientForm(el.dataset.id),
  saveClient:el=>{const id=el.dataset.id;const name=val('kf-name').trim();if(!name){toast('Coloque o nome do cliente.');return}
-  const d={name,short:name.replace(/^(Dra?\.?|Clínica)\s+/i,'').split(' ')[0],area:val('kf-area'),fee:Number(val('kf-fee'))||0,color:val('kf-color'),approvesCopy:val('kf-copy')==='1',status:val('kf-status'),product:val('kf-prod'),social:val('kf-social')};if(ui.kfPhoto!==undefined)d.photo=ui.kfPhoto;{const cur0=S.clients.find(c=>c.id===id);d.people=parsePeople(val('kf-people'),cur0&&cur0.people);d.cap=val('kf-cap');document.querySelectorAll('.kf-pcap').forEach(e=>{const pe=d.people.find(x=>x.id===e.dataset.pid);if(pe)pe.cap=e.value})}
+  const d={name,short:name.replace(/^(Dra?\.?|Clínica)\s+/i,'').split(' ')[0],area:val('kf-area'),fee:Number(val('kf-fee'))||0,color:val('kf-color'),approvesCopy:val('kf-copy')==='1',status:val('kf-status'),product:val('kf-prod'),social:val('kf-social')};if(ui.kfPhoto!==undefined)d.photo=ui.kfPhoto;{const cur0=S.clients.find(c=>c.id===id);d.people=parsePeople(val('kf-people'),cur0&&cur0.people);d.cap=val('kf-cap');d.since=val('kf-since');{const n=k=>{const x=val(k).trim();return x===''?'':Math.max(0,Math.round(Number(x)))||0};d.start={ig:val('kf-ig').trim(),followers:n('kf-fol0'),posts:n('kf-posts0'),notes:val('kf-start-notes').trim()}}document.querySelectorAll('.kf-pcap').forEach(e=>{const pe=d.people.find(x=>x.id===e.dataset.pid);if(pe)pe.cap=e.value})}
   if(CLOUD&&document.getElementById('kf-slug')){const sl=slugify(val('kf-slug'));if(sl&&S.clients.some(c=>c.id!==id&&c.slug===sl)){toast('Esse link já é de outro cliente.');return}if(['admin','app','login','api','conteudo','conteudos'].includes(sl)){toast('Escolha outro nome para o link.');return}d.slug=sl;d.portalPin=val('kf-pin').trim();const cur=S.clients.find(c=>c.id===id);if(sl&&!(cur&&cur.token))d.token=newTok()}
   if(id)Object.assign(S.clients.find(c=>c.id===id),d);else S.clients.push({id:uid('c'),...d});save();toast('Cliente salvo.');closeModal()},
  leadF:el=>{ui.leadF=el.dataset.k;render()},
@@ -3768,6 +3807,7 @@ const C={
  todoDue:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);t.due=el.value;if(t.rep){if(!t.due)t.due=TODAY_ISO;t.repDay=+t.due.slice(8,10);if(t.rep==='semanal'&&(t.repDays||[]).length<=1)t.repDays=[wdOf(t.due)]}save();render();if(ui.modal==='__todo'&&el.id==='td-due')todoSheet(t.id)},
  todoRepDay:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);t.repDay=+el.value;if(!t.done)t.due=repFirst(t);save();render();todoSheet(t.id)},
  todoNotes:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);t.notes=el.value;save();render()},
+ attAdd:el=>{const p=S.posts.find(x=>x.id===ui.modal);attAdd(p,el.files);el.value=''},
  clientPhoto:el=>{const f=el.files&&el.files[0];if(!f||!f.type.startsWith('image/')){toast('Escolha uma imagem.');return}const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=200;const s2=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-s2)/2,(img.height-s2)/2,s2,s2,0,0,200,200);URL.revokeObjectURL(img.src);ui.kfPhoto=c.toDataURL('image/jpeg',.85);
   const keep={n:val('kf-name'),a:val('kf-area'),fe:val('kf-fee'),co:val('kf-color'),cp:val('kf-copy'),st:val('kf-status'),pr:val('kf-prod'),so:val('kf-social'),pe:val('kf-people'),ca:val('kf-cap'),pc:[...document.querySelectorAll('.kf-pcap')].map(e=>[e.id,e.value])};clientForm(ui.kfId,true);
   const set=(i,v)=>{const e=document.getElementById(i);if(e)e.value=v};set('kf-name',keep.n);set('kf-area',keep.a);set('kf-fee',keep.fe);set('kf-color',keep.co);set('kf-copy',keep.cp);set('kf-status',keep.st);set('kf-prod',keep.pr);set('kf-social',keep.so);set('kf-people',keep.pe);set('kf-cap',keep.ca);keep.pc.forEach(([i,v])=>set(i,v))};img.src=URL.createObjectURL(f)},
@@ -3835,7 +3875,7 @@ document.addEventListener('submit',e=>{if(e.target.closest('[data-newpost]')){e.
 document.addEventListener('scroll',e=>{const t=e.target;if(!t.classList||!t.classList.contains('car-t'))return;const n=t.closest('.car').querySelector('.car-n');if(n)n.textContent=`${Math.round(t.scrollLeft/t.clientWidth)+1}/${t.children.length}`},true);
 document.addEventListener('dragover',e=>{const z=e.target.closest('[data-filedrop]');if(z&&[...(e.dataTransfer.types||[])].includes('Files')){e.preventDefault();z.classList.add('over')}},true);
 document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('[data-filedrop]');if(z&&!z.contains(e.relatedTarget))z.classList.remove('over')});
-document.addEventListener('drop',e=>{const z=e.target.closest('[data-filedrop]');if(!z)return;e.preventDefault();e.stopPropagation();z.classList.remove('over');const fs=e.dataTransfer.files;if(!fs||!fs.length||!ui.modal)return;const p=S.posts.find(x=>x.id===ui.modal);if(!p)return;const arr=[...fs],imgs=arr.filter(f=>f.type.startsWith('image/')),vids=arr.filter(f=>f.type.startsWith('video/'));if(imgs.length&&(IMG_FMT.includes(p.format)||p.format==='anuncio'))addImages(p,imgs);if(vids.length){if(GDRIVE)driveQueue(p,vids);else startUpload(p,vids[0])}},true);
+document.addEventListener('drop',e=>{const z=e.target.closest('[data-filedrop]');if(!z)return;e.preventDefault();e.stopPropagation();z.classList.remove('over');const fs=e.dataTransfer.files;if(!fs||!fs.length||!ui.modal)return;const p=S.posts.find(x=>x.id===ui.modal);if(!p)return;if(z.hasAttribute('data-att')){attAdd(p,fs);return}const arr=[...fs],imgs=arr.filter(f=>f.type.startsWith('image/')),vids=arr.filter(f=>f.type.startsWith('video/'));if(imgs.length&&(IMG_FMT.includes(p.format)||p.format==='anuncio'))addImages(p,imgs);if(vids.length){if(GDRIVE)driveQueue(p,vids);else startUpload(p,vids[0])}},true);
 document.addEventListener('dragover',e=>{const t=e.target.closest('[data-drop],[data-dropdate],[data-dropstatus],[data-dropnodate]');if(!t)return;e.preventDefault();document.querySelectorAll('.over').forEach(x=>x!==t&&x.classList.remove('over'));t.classList.add('over')});
 document.addEventListener('drop',e=>{const t=e.target.closest('[data-drop],[data-dropdate],[data-dropstatus],[data-dropnodate]');if(!t)return;e.preventDefault();const p=S.posts.find(x=>x.id===e.dataTransfer.getData('text/plain'));if(!p)return;
  if(t.dataset.dropstatus){if(p.status!==t.dataset.dropstatus&&setStatus(p,t.dataset.dropstatus)){toast(`Status: ${p.status}`)}}
@@ -3989,9 +4029,9 @@ async function clientBoot(){
  }catch(e){showAuth('erro',String(e.message||e))}};
  sc.onerror=()=>showAuth('erro');document.head.appendChild(sc)}
 /* ---------- novidades: aparece uma vez por versão ---------- */
-const NEWS={id:'2026-12-11b',title:'Novidades no Baseus',sub:'Responsável na Gestão de publicação.',items:[
- {perm:null,icon:'users',c:'#7A5AF8',t:'Social media de cada cliente',d:'Em Clientes, no cadastro de cada cliente, tem o campo "Social media". Por padrão é a Grazi, mas dá para escolher outra pessoa da equipe. Os conteúdos desse cliente que entrarem na Gestão de publicação vão para quem estiver escolhido ali.'},
- {perm:null,icon:'user',c:'#1A3FF5',t:'Trocar o responsável de um card',d:'Na Gestão de publicação dá para trocar o responsável de um card específico (na lista, dentro do conteúdo ou com vários selecionados) e a troca fica. Se o card sair da publicação e voltar, cai de novo na social media do cliente.'},
+const NEWS={id:'2026-12-15a',title:'Novidades no Baseus',sub:'Arquivos nos conteúdos e início do cliente.',items:[
+ {perm:null,icon:'clip',c:'#1A3FF5',t:'Arquivos dentro do conteúdo',d:'Abra qualquer conteúdo e vá na aba "Arquivos". Dá para subir o PDF, a planilha, o Word ou o material que o cliente mandou (até 50 MB cada). Fica guardado ali junto da tarefa, só para a equipe.'},
+ {perm:'clientes',icon:'user',c:'#16A34A',t:'Início do cliente com a Stage',d:'No cadastro de cada cliente agora dá para colocar o dia em que ele começou, o Instagram, quantos seguidores e quantos posts tinha no início. Aparece no card do cliente, com há quanto tempo ele está com a gente.'},
 ]};
 /* ---------- aviso de tarefa urgente: aparece ao abrir o app até a tarefa ser concluída ---------- */
 const urgList=()=>myTodos().filter(t=>!t.done&&t.due&&daysTo(t.due)<=0).sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9')));
