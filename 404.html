@@ -752,6 +752,22 @@ body:has(.bulk) .fab{display:none}
 @media (max-width:760px){.cred{grid-template-columns:minmax(0,1fr) auto}.cred-s{grid-column:1}.cred-a{grid-column:2;grid-row:1}.cred-f{grid-column:1/-1}}
 .gdz{cursor:default}
 .cav.img{background-size:cover;background-position:center;color:transparent}
+.kf-top{display:flex;gap:16px;align-items:center;margin-bottom:10px}.kf-av{position:relative;flex:none}.kf-av .cav{width:76px;height:76px;font-size:24px;border-radius:20px}
+.kf-av-btn{position:absolute;right:-6px;bottom:-6px;width:30px;height:30px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow-sm);color:var(--fg)}.kf-av-btn:hover{background:var(--hover)}.kf-av-btn input{display:none}.kf-av-btn .i{width:15px;height:15px}
+.kf-id{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.kf-id input{width:100%;font:inherit;border:0;background:none;color:var(--fg);border-radius:6px;padding:3px 6px;margin-left:-6px;outline:none}.kf-id input:hover{background:var(--hover)}.kf-id input:focus{background:var(--surface-2);box-shadow:0 0 0 2px var(--accent-soft)}
+.kf-id .kf-name{font-size:21px;font-weight:700;letter-spacing:-.01em}.kf-id .kf-area{font-size:14px;color:var(--muted)}.kf-link{border:0;background:none;color:var(--muted);font:inherit;font-size:12px;padding:2px 0;cursor:pointer;text-decoration:underline}
+.kf-row{display:flex;align-items:center;gap:12px;padding:7px 0}.kf-lbl{width:48px;flex:none;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.kf-chips{display:flex;flex-wrap:wrap;gap:6px}.kf-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 12px;font:inherit;font-size:12.5px;color:var(--muted);cursor:pointer}.kf-chip::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--k);opacity:.45}.kf-chip:hover{background:var(--hover)}
+.kf-chip.on{border-color:var(--k);color:var(--k);background:color-mix(in srgb,var(--k) 11%,var(--surface));font-weight:600}.kf-chip.on::before{opacity:1}
+.kf-sws{display:flex;flex-wrap:wrap;gap:9px;padding:2px}.kf-sw{width:24px;height:24px;border-radius:50%;background:var(--c);border:0;padding:0;cursor:pointer;flex:none;transition:transform .1s}.kf-sw:hover{transform:scale(1.1)}.kf-sw.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--c)}
+.kf-sw-more{position:relative;display:grid;place-items:center;font-size:15px;color:var(--muted);background:var(--surface-2);border:1px dashed var(--line-2)}.kf-sw-more input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.kf-sec{border:1px solid var(--line);border-radius:14px;padding:14px 16px 16px;margin-top:14px;background:var(--surface)}.kf-sec h3{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700;margin:0 0 12px}.kf-sec h3 .i{width:17px;height:17px;color:var(--accent)}
+.kf-g3{display:grid;grid-template-columns:1fr .8fr 1fr;gap:10px}.kf-g4{display:grid;grid-template-columns:1.15fr 1fr .85fr .7fr;gap:10px}
+.kf-swrow{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.kf-swrow b{font-size:13.5px;font-weight:600}
+.kf-slug{display:flex;gap:8px;align-items:stretch}.kf-since{display:inline-flex;font-size:12.5px;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);border-radius:99px;padding:4px 11px;margin:-4px 0 12px}.kf-since[hidden]{display:none}
+.kf-det summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;min-width:0}.kf-det summary::-webkit-details-marker{display:none}.kf-det summary h3{margin:0;flex:none}.kf-det summary .meta{min-width:0}.kf-det:not([open]){padding-bottom:14px}.kf-det[open] summary{margin-bottom:14px}
+.kf-chev{margin-left:auto;display:grid;color:var(--muted);transition:transform .15s}.kf-det[open] .kf-chev{transform:rotate(180deg)}
+@media(max-width:560px){.kf-g3{grid-template-columns:1fr 1fr}.kf-g3>:last-child{grid-column:1/-1}.kf-g4{grid-template-columns:1fr 1fr}.kf-det summary .meta{display:none}}
 .kf-photo{display:flex;align-items:center;gap:14px;margin-bottom:16px}.kf-photo .cav{width:64px;height:64px;font-size:20px;border-radius:16px}.kf-photo input{display:none}
 .prod-tag{background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent-ink);font-weight:600}
 .dup-btn:hover{color:var(--accent-ink);background:var(--accent-soft)}
@@ -2861,7 +2877,7 @@ function vFinanceiro(){
 function cliStart(c){const s=c.start||{},nf=n=>Number(n).toLocaleString('pt-BR');
  const ini=[s.followers!==''&&s.followers!=null?`<b>${nf(s.followers)}</b> seguidores`:'',s.posts!==''&&s.posts!=null?`<b>${nf(s.posts)}</b> posts`:''].filter(Boolean);
  if(!c.since&&!ini.length&&!s.ig)return'';
- let tempo='';if(c.since){const d=parse(c.since);let m=(TODAY.getFullYear()-d.getFullYear())*12+TODAY.getMonth()-d.getMonth();if(TODAY.getDate()<d.getDate())m--;tempo=m<1?'menos de 1 mês':m<12?`${m} ${m===1?'mês':'meses'}`:`${Math.floor(m/12)} ano${m>=24?'s':''}${m%12?` e ${m%12} ${m%12===1?'mês':'meses'}`:''}`}
+ const tempo=cliTempo(c.since);
  return`<div class="cli-start"${s.notes?` title="${esc(s.notes)}"`:''}>${c.since?`<div>${ic('cal')} Cliente desde <b>${c.since.split('-').reverse().join('/')}</b> <span class="muted">· ${tempo}</span></div>`:''}${ini.length||s.ig?`<div class="muted">No início: ${[...ini,s.ig?esc(s.ig):''].filter(Boolean).join(' · ')}</div>`:''}</div>`}
 function vClientes(){
  const ym=ymOf(TODAY);
@@ -3479,37 +3495,68 @@ function campForm(id){
   <div class="sheet-f">${id?`<button class="btn danger" data-act="delCamp" data-id="${id}">Excluir</button>`:''}<span class="grow"></span><button class="btn ghost" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="saveCamp" data-id="${id||''}">Salvar</button></div></div>`;
  m.hidden=false;
 }
+const KF_COLORS=['#E5603B','#E0A100','#16A34A','#0E9F8E','#2F7FD8','#1A3FF5','#8B5CF6','#D6408B','#A0611B','#64748B'];
+const KF_TONE={green:'#16A34A',blue:'#2F7FD8',amber:'#D08700',gray:'#64748B'};
+function cliTempo(since){if(!since)return'';const d=parse(since);let m=(TODAY.getFullYear()-d.getFullYear())*12+TODAY.getMonth()-d.getMonth();if(TODAY.getDate()<d.getDate())m--;if(m<0)return'começa em '+since.split('-').reverse().join('/');return m<1?'menos de 1 mês':m<12?`${m} ${m===1?'mês':'meses'}`:`${Math.floor(m/12)} ano${m>=24?'s':''}${m%12?` e ${m%12} ${m%12===1?'mês':'meses'}`:''}`}
+const kfSincePv=v=>{const t=cliTempo(v);return t?(t.startsWith('começa')?t[0].toUpperCase()+t.slice(1):`Há ${t} com a Stage`):''};
 function clientForm(id,keepPhoto){
  const c0=S.clients.find(x=>x.id===id)||{id:'',name:'',area:'',fee:3000,color:'#3B78B8',approvesCopy:false,status:'ativo',product:''};
  if(!keepPhoto)ui.kfPhoto=undefined;ui.kfId=id||'';
  const c=Object.assign({},c0,ui.kfPhoto!==undefined?{photo:ui.kfPhoto}:{});
+ const s=c.start||{},st=c.status||'ativo',col=String(c.color||'#3B78B8');
+ const cols=KF_COLORS.some(x=>x.toLowerCase()===col.toLowerCase())?KF_COLORS:[...KF_COLORS,col];
+ const people=c.people||[];const gravSum=[people.length?`${people.length} pessoa${people.length>1?'s':''} que grava${people.length>1?'m':''}`:'',c.cap?'legenda padrão preenchida':''].filter(Boolean).join(' · ')||'Opcional · para empresas com várias pessoas';
  const m=document.getElementById('modal');
- m.innerHTML=`<div class="backdrop" data-act="closeModal"></div><div class="sheet narrow" role="dialog" aria-modal="true" aria-label="Cliente">
+ m.innerHTML=`<div class="backdrop" data-act="closeModal"></div><div class="sheet narrow kf" role="dialog" aria-modal="true" aria-label="Cliente">
   <div class="sheet-h"><h2 class="grow">${id?'Editar cliente':'Novo cliente'}</h2><button class="icon-btn" data-act="closeModal" aria-label="Fechar">${ic('x')}</button></div>
-  <div class="sheet-b one"><div class="kf-photo">${cavH(c)}<div class="row wrap"><label class="btn sm">${ic('upload')}${c.photo?'Trocar foto':'Foto de perfil'}<input type="file" accept="image/*" data-chg="clientPhoto"></label>${c.photo?'<button class="btn sm ghost" data-act="clientPhotoDel">Remover</button>':''}</div></div><div class="form-grid">
-   <div class="field"><label for="kf-name">Nome</label><input class="in" id="kf-name" value="${esc(c.name)}" placeholder="Dra. Fulana de Tal"></div>
-   <div class="field"><label for="kf-status">Status do cliente</label><select class="in" id="kf-status">${CSTATUS.map(x=>opt(x[0],x[1],c.status||'ativo')).join('')}</select></div>
-   ${CLOUD?`<div class="field" style="grid-column:1/-1"><label for="kf-slug">Link do portal do cliente</label><div class="slug-in"><span>${esc(location.host)}/conteudos/</span><input class="in" id="kf-slug" value="${esc(c.slug||'')}" placeholder="${esc(slugify(c.short||c.name||'rafael'))}" autocomplete="off" data-inp="slugTyping"></div><div class="meta">Só letras minúsculas, números e hífen. Quem souber o link abre o portal, por isso vale usar a senha abaixo.</div></div>
-   <div class="field"><label for="kf-pin">Senha do portal (opcional)</label><input class="in" id="kf-pin" value="${esc(c.portalPin||'')}" placeholder="ex.: 6 números" autocomplete="off"></div>`:''}
-   <div class="field"><label for="kf-prod">Produto contratado</label><select class="in" id="kf-prod">${opt('','—',c.product||'')}${CPROD.map(x=>opt(x,x,c.product||'')).join('')}</select></div>
-   <div class="field"><label for="kf-social">Social media</label><select class="in" id="kf-social">${opt('',`Padrão (${pubOwner()?user(pubOwner()).name:'ninguém fixo'})`,c.social||'')}${S.team.map(u=>opt(u.id,u.name,c.social||'')).join('')}</select><div class="meta">Quem recebe os conteúdos deste cliente na Gestão de publicação.</div></div>
-   <div class="field"><label for="kf-area">Especialidade / área</label><input class="in" id="kf-area" value="${esc(c.area)}"></div>
-   <div class="field"><label for="kf-fee">Mensalidade (R$)</label><input class="in" id="kf-fee" type="number" min="0" value="${c.fee}"></div>
-   <div class="field"><label for="kf-color">Cor de identificação</label><input class="in" id="kf-color" type="color" value="${c.color}" style="height:36px;padding:2px"></div>
-   <div class="field"><label for="kf-copy">Aprova a copy antes da arte?</label><select class="in" id="kf-copy">${opt('0','Não, só a arte final',c.approvesCopy?'1':'0')}${opt('1','Sim, aprova a copy também',c.approvesCopy?'1':'0')}</select></div>
-   <div class="field" style="grid-column:1/-1"><div class="p-lbl" style="margin-top:6px">Início com a Stage</div><div class="meta">Como o perfil estava quando o cliente começou. Serve para mostrar a evolução.</div></div>
-   <div class="field"><label for="kf-since">Começou com a gente em</label><input class="in" id="kf-since" type="date" value="${esc(c.since||'')}"></div>
-   <div class="field"><label for="kf-ig">Instagram</label><input class="in" id="kf-ig" value="${esc((c.start||{}).ig||'')}" placeholder="@perfil" autocomplete="off"></div>
-   <div class="field"><label for="kf-fol0">Seguidores no início</label><input class="in" id="kf-fol0" type="number" min="0" value="${esc((c.start||{}).followers??'')}" placeholder="ex.: 1240"></div>
-   <div class="field"><label for="kf-posts0">Posts no início</label><input class="in" id="kf-posts0" type="number" min="0" value="${esc((c.start||{}).posts??'')}" placeholder="ex.: 35"></div>
-   <div class="field" style="grid-column:1/-1"><label for="kf-start-notes">Como estava quando começou (opcional)</label><textarea class="in" id="kf-start-notes" style="min-height:64px" placeholder="Ex.: postava 1x por mês, sem identidade visual, nunca tinha feito reels, objetivo era encher a agenda de consultas…">${esc((c.start||{}).notes||'')}</textarea></div>
-   <div class="field" style="grid-column:1/-1"><label for="kf-people">Pessoas que gravam (opcional)</label><textarea class="in" id="kf-people" style="min-height:76px" placeholder="Para empresas com várias pessoas. Uma por linha, com a área depois do traço:&#10;Dr. João Lima - Direito Trabalhista&#10;Dra. Ana Souza - Direito de Família">${esc(peopleTxt(c.people))}</textarea><div class="meta">Ao criar uma tarefa deste cliente, você escolhe quem grava. O nome aparece no calendário e no portal.</div></div>
-   <div class="field" style="grid-column:1/-1"><label for="kf-cap">Legenda padrão</label><textarea class="in" id="kf-cap" style="min-height:96px" placeholder="Entra sozinha no fim da legenda de toda tarefa nova deste cliente. Ex.:&#10;———&#10;Dra. Fulana de Tal · Psiquiatra&#10;CRM-MS 12345 · RQE 6789&#10;📍 Rua X, 100 · Campo Grande">${esc(c.cap||'')}</textarea><div class="meta">Coloque CRM, RQE, endereço, contato, hashtags fixas… Aparece no fim da legenda e a equipe escreve o texto em cima.</div></div>
-   ${(c.people||[]).map(x=>`<div class="field" style="grid-column:1/-1"><label for="kf-pcap-${esc(x.id)}">Legenda padrão de ${esc(x.name)}</label><textarea class="in kf-pcap" id="kf-pcap-${esc(x.id)}" data-pid="${esc(x.id)}" style="min-height:76px" placeholder="Opcional. Se preencher, vale no lugar da legenda padrão do cliente quando ${esc(x.name)} gravar. Ex.: CRM-MS 12345">${esc(x.cap||'')}</textarea></div>`).join('')}
-  </div></div>
+  <div class="sheet-b one">
+   <div class="kf-top">
+    <div class="kf-av">${cavH(c)}<label class="kf-av-btn" title="${c.photo?'Trocar foto':'Colocar foto de perfil'}">${ic('upload')}<input type="file" accept="image/*" data-chg="clientPhoto" aria-label="Foto de perfil"></label></div>
+    <div class="kf-id"><input class="kf-name" id="kf-name" value="${esc(c.name)}" placeholder="Nome do cliente" aria-label="Nome" autocomplete="off"><input class="kf-area" id="kf-area" value="${esc(c.area||'')}" placeholder="Especialidade ou área" aria-label="Especialidade / área" autocomplete="off">${c.photo?'<button type="button" class="kf-link" data-act="clientPhotoDel">Remover foto</button>':''}</div>
+   </div>
+   <div class="kf-row"><span class="kf-lbl">Status</span><div class="kf-chips">${CSTATUS.map(([k,l,t])=>`<button type="button" class="kf-chip${k===st?' on':''}" style="--k:${KF_TONE[t]||'#64748B'}" data-act="kfPick" data-f="kf-status" data-v="${k}">${l}</button>`).join('')}</div><input type="hidden" id="kf-status" value="${esc(st)}"></div>
+   <div class="kf-row"><span class="kf-lbl">Cor</span><div class="kf-sws">${cols.map(x=>`<button type="button" class="kf-sw${x.toLowerCase()===col.toLowerCase()?' on':''}" style="--c:${esc(x)}" data-act="kfPick" data-f="kf-color" data-v="${esc(x)}" aria-label="Cor ${esc(x)}"></button>`).join('')}<label class="kf-sw kf-sw-more" title="Escolher outra cor" style="--c:var(--line-2)">+<input type="color" value="${esc(col)}" data-inp="kfColor" aria-label="Outra cor"></label></div><input type="hidden" id="kf-color" value="${esc(col)}"></div>
+
+   <section class="kf-sec"><h3>${ic('wallet')}Contrato</h3><div class="kf-g3">
+    <div class="field"><label for="kf-prod">Produto</label><select class="in" id="kf-prod">${opt('','—',c.product||'')}${CPROD.map(x=>opt(x,x,c.product||'')).join('')}</select></div>
+    <div class="field"><label for="kf-fee">Mensalidade (R$)</label><input class="in" id="kf-fee" type="number" min="0" value="${esc(c.fee??'')}"></div>
+    <div class="field"><label for="kf-social">Social media</label><select class="in" id="kf-social" title="Quem recebe os conteúdos deste cliente na Gestão de publicação">${opt('',`Padrão (${pubOwner()?user(pubOwner()).name:'ninguém'})`,c.social||'')}${S.team.map(u=>opt(u.id,u.name,c.social||'')).join('')}</select></div>
+   </div>
+   <div class="kf-swrow"><div><b>Aprova a copy antes da arte</b><div class="meta">Se ligado, o cliente aprova o texto antes de a arte ser feita.</div></div><button type="button" class="sw ${c.approvesCopy?'on':''}" data-act="kfSw" role="switch" aria-checked="${!!c.approvesCopy}" aria-label="Aprova a copy antes da arte"></button><input type="hidden" id="kf-copy" value="${c.approvesCopy?'1':'0'}"></div></section>
+
+   <section class="kf-sec"><h3>${ic('link')}Portal do cliente</h3>
+    <div class="field"><label for="kf-slug">Link</label><div class="kf-slug"><div class="slug-in grow"><span>${esc(location.host||'app.stagemed.com.br')}/conteudos/</span><input class="in" id="kf-slug" value="${esc(c.slug||'')}" placeholder="${esc(slugify(c.short||c.name||'nome-do-cliente'))}" autocomplete="off" data-inp="slugTyping"></div>${id&&c.slug?`<button type="button" class="btn" data-act="copyPortal" data-id="${id}">${ic('copy')}Copiar</button>`:''}</div></div>
+    <div class="field" style="margin-top:10px;max-width:240px"><label for="kf-pin">Senha (opcional)</label><input class="in" id="kf-pin" value="${esc(c.portalPin||'')}" placeholder="ex.: 6 números" autocomplete="off"></div>
+    <div class="meta" style="margin-top:8px">Só letras minúsculas, números e hífen. Quem souber o link abre o portal, por isso vale usar senha.</div></section>
+
+   <section class="kf-sec"><h3>${ic('trend')}Início com a Stage</h3>
+    <div class="kf-since" id="kf-since-pv"${c.since?'':' hidden'}>${esc(kfSincePv(c.since))}</div>
+    <div class="kf-g4">
+     <div class="field"><label for="kf-since">Começou em</label><input class="in" id="kf-since" type="date" value="${esc(c.since||'')}" data-inp="kfSince"></div>
+     <div class="field"><label for="kf-ig">Instagram</label><input class="in" id="kf-ig" value="${esc(s.ig||'')}" placeholder="@perfil" autocomplete="off"></div>
+     <div class="field"><label for="kf-fol0">Seguidores</label><input class="in" id="kf-fol0" type="number" min="0" value="${esc(s.followers??'')}" placeholder="ex.: 1240"></div>
+     <div class="field"><label for="kf-posts0">Posts</label><input class="in" id="kf-posts0" type="number" min="0" value="${esc(s.posts??'')}" placeholder="ex.: 35"></div>
+    </div>
+    <div class="field" style="margin-top:10px"><label for="kf-start-notes">Como estava quando começou</label><textarea class="in" id="kf-start-notes" style="min-height:60px" placeholder="Ex.: postava 1x por mês, sem identidade visual, nunca tinha feito reels…">${esc(s.notes||'')}</textarea></div>
+    <div class="meta" style="margin-top:6px">Seguidores e posts de quando o cliente chegou. Serve para mostrar a evolução.</div></section>
+
+   <details class="kf-sec kf-det"><summary><h3>${ic('user')}Gravação e legendas</h3><span class="meta ell">${esc(gravSum)}</span><span class="kf-chev">${ic('chevD')}</span></summary>
+    <div class="field"><label for="kf-people">Pessoas que gravam</label><textarea class="in" id="kf-people" style="min-height:72px" placeholder="Uma por linha, com a área depois do traço:&#10;Dr. João Lima - Direito Trabalhista&#10;Dra. Ana Souza - Direito de Família">${esc(peopleTxt(c.people))}</textarea><div class="meta">Ao criar uma tarefa deste cliente, você escolhe quem grava.</div></div>
+    <div class="field" style="margin-top:12px"><label for="kf-cap">Legenda padrão</label><textarea class="in" id="kf-cap" style="min-height:90px" placeholder="Entra sozinha no fim da legenda de toda tarefa nova. Ex.:&#10;———&#10;Dra. Fulana de Tal · Psiquiatra&#10;CRM-MS 12345 · RQE 6789">${esc(c.cap||'')}</textarea><div class="meta">CRM, RQE, endereço, contato, hashtags fixas…</div></div>
+    ${people.map(x=>`<div class="field" style="margin-top:12px"><label for="kf-pcap-${esc(x.id)}">Legenda padrão de ${esc(x.name)}</label><textarea class="in kf-pcap" id="kf-pcap-${esc(x.id)}" data-pid="${esc(x.id)}" style="min-height:70px" placeholder="Opcional. Vale no lugar da legenda do cliente quando ${esc(x.name)} gravar.">${esc(x.cap||'')}</textarea></div>`).join('')}
+   </details>
+  </div>
   <div class="sheet-f"><span class="grow"></span><button class="btn ghost" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="saveClient" data-id="${id||''}">Salvar</button></div></div>`;
  m.hidden=false;
 }
+function kfRe(){const keep=[...document.querySelectorAll('#modal input[id^="kf-"],#modal select[id^="kf-"],#modal textarea[id^="kf-"]')].map(e=>[e.id,e.value]);const det=document.querySelector('#modal .kf-det');const open=det&&det.open;
+ clientForm(ui.kfId,true);keep.forEach(([i,v])=>{const e=document.getElementById(i);if(e)e.value=v});
+ const g=i=>(document.getElementById(i)||{}).value;
+ document.querySelectorAll('#modal [data-f="kf-status"]').forEach(b=>b.classList.toggle('on',b.dataset.v===g('kf-status')));
+ document.querySelectorAll('#modal [data-f="kf-color"]').forEach(b=>b.classList.toggle('on',b.dataset.v.toLowerCase()===String(g('kf-color')).toLowerCase()));kfAv(g('kf-color'));
+ const sw=document.querySelector('#modal [data-act="kfSw"]');if(sw){sw.classList.toggle('on',g('kf-copy')==='1');sw.setAttribute('aria-checked',g('kf-copy')==='1')}
+ I.kfSince(document.getElementById('kf-since'));if(open)document.querySelector('#modal .kf-det').open=true}
+const kfAv=v=>{const a=document.querySelector('#modal .kf-av .cav');if(a&&v)a.style.setProperty('--c',v)};
 const val=id=>document.getElementById(id).value;
 
 /* ---------- toast ---------- */
@@ -3618,7 +3665,9 @@ const A={
   Object.assign(q,{id:uid('p'),code:newCode(),title:p.title+' (cópia)',status:ST[p.stage].statuses[0],archived:false,comments:[],history:[{t:nowStamp(),who:(CLOUD?REAL():ME()).name,txt:`Duplicou de “${p.title}”`}],m:{},rank:0});
   if(q.stage==='pub'&&q.status!=='Para agendar')q.status='Para agendar';
   S.posts.splice(S.posts.indexOf(p)+1,0,q);save();toast('Tarefa duplicada.');if(ui.modal===p.id){openPost(q.id)}render()},
- clientPhotoDel:()=>{ui.kfPhoto='';clientForm(ui.kfId,true)},
+ clientPhotoDel:()=>{ui.kfPhoto='';kfRe()},
+ kfPick:el=>{const f=document.getElementById(el.dataset.f);if(!f)return;f.value=el.dataset.v;el.parentElement.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));el.classList.add('on');if(el.dataset.f==='kf-color')kfAv(el.dataset.v)},
+ kfSw:el=>{const h=document.getElementById('kf-copy');const on=h.value!=='1';h.value=on?'1':'0';el.classList.toggle('on',on);el.setAttribute('aria-checked',on)},
  rowDel:el=>{if(!el.classList.contains('armed')){el.classList.add('armed');el.title='Clique de novo para excluir';toast('Toque de novo na lixeira para excluir.');setTimeout(()=>{if(el.isConnected)el.classList.remove('armed')},3000);return}
   const p=S.posts.find(x=>x.id===el.dataset.id);if(!p)return;S.posts=S.posts.filter(x=>x.id!==p.id);[...(p.slides||[]),...(p.files||[]),...(p.video?[p.video]:[])].forEach(x=>{if(x.path&&sb&&!pathUsed(x.path))sb.storage.from('media').remove([x.path]).catch(()=>{})});save();toast('Tarefa excluída.');render()},
  download:el=>downloadPost(S.posts.find(x=>x.id===el.dataset.id),el.dataset.k),
@@ -3809,8 +3858,7 @@ const C={
  todoNotes:el=>{const t=S.todos.find(x=>x.id===el.dataset.id);t.notes=el.value;save();render()},
  attAdd:el=>{const p=S.posts.find(x=>x.id===ui.modal);attAdd(p,el.files);el.value=''},
  clientPhoto:el=>{const f=el.files&&el.files[0];if(!f||!f.type.startsWith('image/')){toast('Escolha uma imagem.');return}const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=200;const s2=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-s2)/2,(img.height-s2)/2,s2,s2,0,0,200,200);URL.revokeObjectURL(img.src);ui.kfPhoto=c.toDataURL('image/jpeg',.85);
-  const keep={n:val('kf-name'),a:val('kf-area'),fe:val('kf-fee'),co:val('kf-color'),cp:val('kf-copy'),st:val('kf-status'),pr:val('kf-prod'),so:val('kf-social'),pe:val('kf-people'),ca:val('kf-cap'),pc:[...document.querySelectorAll('.kf-pcap')].map(e=>[e.id,e.value])};clientForm(ui.kfId,true);
-  const set=(i,v)=>{const e=document.getElementById(i);if(e)e.value=v};set('kf-name',keep.n);set('kf-area',keep.a);set('kf-fee',keep.fe);set('kf-color',keep.co);set('kf-copy',keep.cp);set('kf-status',keep.st);set('kf-prod',keep.pr);set('kf-social',keep.so);set('kf-people',keep.pe);set('kf-cap',keep.ca);keep.pc.forEach(([i,v])=>set(i,v))};img.src=URL.createObjectURL(f)},
+  kfRe()};img.src=URL.createObjectURL(f)},
  vaultQ:el=>{VAULT.q=el.value;render()},
  rowSel:el=>{if(el.checked)SEL.add(el.dataset.id);else SEL.delete(el.dataset.id);render()},
  grpSel:el=>{const ids=el.dataset.ids.split(',').filter(Boolean);ids.forEach(i=>el.checked?SEL.add(i):SEL.delete(i));render()},
@@ -3840,6 +3888,8 @@ const C={
 const I={
  bcTxt:el=>{ui.bc[el.dataset.k]=el.value},
  repTxt:el=>{const c=S.clients.find(x=>x.id===ui.repCli);if(!c)return;repSet(c,ui.repYm,{[el.dataset.k]:el.value.slice(0,3000)});save();clearTimeout(ui.repT);ui.repT=setTimeout(()=>{const d=document.querySelector('#view>.rep-doc');if(d&&ui.view==='relatorios')d.innerHTML=repHtml(repBuild(c.id,ui.repYm),c)},300)},
+ kfColor:el=>{document.getElementById('kf-color').value=el.value;const w=el.closest('.kf-sws');w.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));const l=el.parentElement;l.classList.add('on');l.style.setProperty('--c',el.value);kfAv(el.value)},
+ kfSince:el=>{const pv=document.getElementById('kf-since-pv');if(!pv||!el)return;const t=kfSincePv(el.value);pv.textContent=t;pv.hidden=!t},
  slugTyping:el=>{const v=slugify(el.value);if(v!==el.value&&!/-$/.test(el.value))el.value=v},
  srch:el=>{const r=document.getElementById('srchRes');if(r)r.innerHTML=searchRes(el.value)},
  search:el=>{ui.f.q=el.value;document.getElementById('boardArea').innerHTML=areaHtml()},
@@ -4029,8 +4079,9 @@ async function clientBoot(){
  }catch(e){showAuth('erro',String(e.message||e))}};
  sc.onerror=()=>showAuth('erro');document.head.appendChild(sc)}
 /* ---------- novidades: aparece uma vez por versão ---------- */
-const NEWS={id:'2026-12-15a',title:'Novidades no Baseus',sub:'Arquivos nos conteúdos e início do cliente.',items:[
+const NEWS={id:'2026-12-15b',title:'Novidades no Baseus',sub:'Arquivos nos conteúdos e cadastro do cliente novo.',items:[
  {perm:null,icon:'clip',c:'#1A3FF5',t:'Arquivos dentro do conteúdo',d:'Abra qualquer conteúdo e vá na aba "Arquivos". Dá para subir o PDF, a planilha, o Word ou o material que o cliente mandou (até 50 MB cada). Fica guardado ali junto da tarefa, só para a equipe.'},
+ {perm:'clientes',icon:'sliders',c:'#8B5CF6',t:'Cadastro do cliente de cara nova',d:'O "Editar cliente" foi reorganizado em blocos: Contrato, Portal do cliente, Início com a Stage e Gravação e legendas. Status e cor agora é só clicar.'},
  {perm:'clientes',icon:'user',c:'#16A34A',t:'Início do cliente com a Stage',d:'No cadastro de cada cliente agora dá para colocar o dia em que ele começou, o Instagram, quantos seguidores e quantos posts tinha no início. Aparece no card do cliente, com há quanto tempo ele está com a gente.'},
 ]};
 /* ---------- aviso de tarefa urgente: aparece ao abrir o app até a tarefa ser concluída ---------- */
