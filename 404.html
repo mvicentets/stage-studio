@@ -453,9 +453,14 @@ select.csel option{background:var(--surface);color:var(--fg);font-weight:500}
 .pp-sheet{position:relative;width:min(960px,100%);max-height:calc(100dvh - 48px);overflow-y:auto;overflow-x:hidden;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:18px 20px 0;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .pp-x{position:absolute;top:12px;right:12px;z-index:2}
 .pp-sheet .pp-top{padding-right:44px}
+@media (max-width:640px){.pp-foot{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;gap:8px;padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));margin-top:16px}
+ .pp-foot .pp-prev,.pp-foot .pp-next{padding:0;width:36px;height:36px;justify-content:center}.pp-nt{display:none}
+ .pp-acts{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}.pp-acts>.btn{justify-content:center;padding-inline:8px;font-size:13px}.pp-acts>.btn.pri{grid-column:1/-1;order:3;min-height:44px;font-size:15px}.pp-acts>:only-child{grid-column:1/-1;justify-self:center}}
 @media (max-width:640px){.pp-pop{padding:10px}.pp-sheet{max-height:calc(100dvh - 20px);padding:14px 14px 0;border-radius:14px}}
 .pp-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:18px}
-.pp-grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;margin-top:16px}
+.pp-grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;margin-top:16px}.pp-grid.only-copy,.p-item.only-copy{grid-template-columns:minmax(0,1fr)}
+.cp-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}.cp-2>div{display:flex;flex-direction:column;min-width:0}.cp-2 .copytext,.cp-2 .caption{flex:1;margin:6px 0 0}.cp-2 .rte,.cp-2 textarea{flex:1;min-height:260px}
+@media (max-width:860px){.cp-2{grid-template-columns:minmax(0,1fr)}.cp-2 .rte,.cp-2 textarea{min-height:120px;flex:none}.cp-2 textarea{min-height:200px}}
 .pp-grid .caption{margin:0;font-size:14px}
 .crv-pt{display:inline-flex;align-items:center;gap:4px;flex:none;white-space:nowrap}.crv-pt .i{width:12px;height:12px}.crv-pa{background:var(--surface);border:1px solid var(--line-2);color:inherit;font-weight:600}.crv-pa .i{color:var(--accent)}
 .crv-per{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 10px;border-radius:99px;background:var(--surface-2);font-size:13px}.crv-per .i{width:14px;height:14px;color:var(--accent)}.crv-per span{color:var(--muted)}.np-per label{display:flex;align-items:center;gap:6px}.np-per label .i{width:14px;height:14px}
@@ -582,6 +587,7 @@ select.csel option{background:var(--surface);color:var(--fg);font-weight:500}
 .media.dposter video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:1}
 .media{isolation:isolate}
 .pp-foot{z-index:5}
+.btn.ed-btn{background:var(--amber-bg);color:var(--amber);border-color:color-mix(in srgb,var(--amber) 35%,transparent);font-weight:600}.btn.ed-btn:hover{background:color-mix(in srgb,var(--amber) 20%,var(--surface))}.btn.ed-btn .i{color:inherit}
 .media.dposter:has(.dframe){aspect-ratio:4/5!important;width:100%!important;max-width:420px!important;margin-left:auto;margin-right:auto}
 .media .dframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1;background:#000}
 .media.dposter{background:linear-gradient(160deg,#2a2a2e,#111114)}.media.dposter img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -653,7 +659,16 @@ select.csel option{background:var(--surface);color:var(--fg);font-weight:500}
 .news-f .btn{min-width:140px;justify-content:center;padding:9px 16px}.news-f .btn:disabled{opacity:.55;cursor:not-allowed}
 @keyframes nfade{from{opacity:0}}@keyframes npop{from{opacity:0;transform:scale(.94) translateY(10px)}}@keyframes nslide{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){.news-wrap,.news-card,.news-i{animation:none}}
-.np-form{display:flex;flex-direction:column;gap:16px}
+.np-form{display:flex;flex-direction:column;gap:14px}
+.med-off{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:-4px 0 12px}.med-off span{display:inline-flex;align-items:center;gap:6px}.med-off .i{width:14px;height:14px}
+.np-head{display:flex;flex-direction:column}.ed-in{position:relative;display:flex;align-items:center}.ed-in>.i{position:absolute;right:12px;width:16px;height:16px;color:var(--faint);pointer-events:none;transition:color .15s}
+.ed-in input{width:100%;font:inherit;color:var(--fg);background:var(--surface);border:1.5px solid var(--line-2);border-radius:10px;padding:9px 38px 9px 12px;outline:none;transition:border-color .15s,box-shadow .15s}.ed-in input:hover{border-color:var(--muted)}.ed-in input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}.ed-in:focus-within>.i{color:var(--accent)}
+.ed-in .np-title{font-size:19px;font-weight:700;letter-spacing:-.01em}.ed-in .np-title::placeholder{color:var(--faint);font-weight:500}
+.np-head .np-prev{margin-top:4px}.np-fmt{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.np-fmt .kf-lbl{width:auto}
+.np-box{margin-top:0}.np-box h3{margin:0}.np-box>h3{margin-bottom:12px}.np-box .np-sec-h{margin-bottom:12px}
+.np-one{display:grid;grid-template-columns:1fr;gap:10px}.np-one.has-per{grid-template-columns:1fr 1fr}
+.np-g4{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(min-width:700px){.np-g4{grid-template-columns:1.1fr 1fr 1fr .75fr}.np-sheet{width:min(640px,100%)}}
+@media(max-width:560px){.np-one.has-per{grid-template-columns:1fr}}
 .np-prev{font-size:12.5px;color:var(--muted);margin-top:6px;min-height:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.np-prev b{color:var(--fg);font-weight:600}
 .np-sec{display:flex;flex-direction:column;gap:8px}.np-sec-h{gap:10px;flex-wrap:wrap}
 .np-mode button{font-size:12.5px;padding:4px 10px}.np-mode button .i{width:13px;height:13px}
@@ -754,11 +769,11 @@ body:has(.bulk) .fab{display:none}
 .cav.img{background-size:cover;background-position:center;color:transparent}
 .kf-top{display:flex;gap:16px;align-items:center;margin-bottom:10px}.kf-av{position:relative;flex:none}.kf-av .cav{width:76px;height:76px;font-size:24px;border-radius:20px}
 .kf-av-btn{position:absolute;right:-6px;bottom:-6px;width:30px;height:30px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow-sm);color:var(--fg)}.kf-av-btn:hover{background:var(--hover)}.kf-av-btn input{display:none}.kf-av-btn .i{width:15px;height:15px}
-.kf-id{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}.kf-id input{width:100%;font:inherit;border:0;background:none;color:var(--fg);border-radius:6px;padding:3px 6px;margin-left:-6px;outline:none}.kf-id input:hover{background:var(--hover)}.kf-id input:focus{background:var(--surface-2);box-shadow:0 0 0 2px var(--accent-soft)}
-.kf-id .kf-name{font-size:21px;font-weight:700;letter-spacing:-.01em}.kf-id .kf-area{font-size:14px;color:var(--muted)}.kf-link{border:0;background:none;color:var(--muted);font:inherit;font-size:12px;padding:2px 0;cursor:pointer;text-decoration:underline}
+.kf-id{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:6px}.kf-id .ed-in input{padding-top:6px;padding-bottom:6px}
+.kf-id .kf-name{font-size:18px;font-weight:700;letter-spacing:-.01em}.kf-id .kf-area{font-size:14px}.kf-link{align-self:flex-start;border:0;background:none;color:var(--muted);font:inherit;font-size:12px;padding:2px 0;cursor:pointer;text-decoration:underline}
 .kf-row{display:flex;align-items:center;gap:12px;padding:7px 0}.kf-lbl{width:48px;flex:none;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .kf-chips{display:flex;flex-wrap:wrap;gap:6px}.kf-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 12px;font:inherit;font-size:12.5px;color:var(--muted);cursor:pointer}.kf-chip::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--k);opacity:.45}.kf-chip:hover{background:var(--hover)}
-.kf-chip.on{border-color:var(--k);color:var(--k);background:color-mix(in srgb,var(--k) 11%,var(--surface));font-weight:600}.kf-chip.on::before{opacity:1}
+.kf-chip.on{border-color:var(--k);color:color-mix(in srgb,var(--k) 62%,var(--fg));background:color-mix(in srgb,var(--k) 11%,var(--surface));font-weight:600}.kf-chip.on::before{opacity:1}
 .kf-sws{display:flex;flex-wrap:wrap;gap:9px;padding:2px}.kf-sw{width:24px;height:24px;border-radius:50%;background:var(--c);border:0;padding:0;cursor:pointer;flex:none;transition:transform .1s}.kf-sw:hover{transform:scale(1.1)}.kf-sw.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--c)}
 .kf-sw-more{position:relative;display:grid;place-items:center;font-size:15px;color:var(--muted);background:var(--surface-2);border:1px dashed var(--line-2)}.kf-sw-more input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .kf-sec{border:1px solid var(--line);border-radius:14px;padding:14px 16px 16px;margin-top:14px;background:var(--surface)}.kf-sec h3{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700;margin:0 0 12px}.kf-sec h3 .i{width:17px;height:17px;color:var(--accent)}
@@ -2653,10 +2668,10 @@ function vPortal(){
 function portalItem(p,tab){
  const isCopy=p.stage==='copy';
  const lastC=[...p.comments].reverse().find(x=>x.client);
- return`<article class="box p-item">
-  <div>${isCopy?`<div class="media ph" style="--c:${cl(p.client).color};--ar:4/5"><span class="m-fmt">Só a copy</span><span class="m-title">A arte será feita depois que você aprovar o texto.</span></div>`:media(p)}</div>
+ return`<article class="box p-item${isCopy?' only-copy':''}">
+  ${isCopy?'':`<div>${media(p)}</div>`}
   <div style="min-width:0">
-   <div class="kind">${isCopy?'Aprovação da copy':'Arte final + legenda'}</div>
+   <div class="kind">${isCopy?'Aprovação da copy · a arte é feita depois que você aprovar o texto':'Arte final + legenda'}</div>
    <h2 style="font-size:18px;margin-top:4px">${esc(p.title)}</h2>${perTag(p)}
    <div class="row meta wrap" style="margin-top:6px">${ftag(p.format)}<span>Postagem prevista: ${fmtD(p.date)}${p.time?' às '+p.time:''}</span></div>
    ${hasRich(p.copyText)?`<div class="p-lbl">Texto</div><div class="copytext richtext">${cleanRich(p.copyText)}</div>${p.caption?'<div class="p-lbl">Legenda</div>':''}`:''}
@@ -2745,12 +2760,13 @@ function pPostView(p){
   <div class="pp-top"><button class="btn ghost sm" data-act="pBack">${ic('chevL')}Voltar</button><span class="pill t-${PTONE[ph]}">${p.status==='Copy aprovada'?'Copy aprovada':PCL[ph]}</span><span class="grow"></span><span class="tag row" style="gap:6px">${ic('cal')}${fmtD(p.date)}${p.time?' às '+p.time:''}</span></div>
   <div class="lbl">${isCopy?'Aprovação da copy':'Tema'}</div>
   <div class="row between wrap"><h1>${esc(p.title)}</h1>${ftag(p.format)}</div>${perTag(p)}
-  <div class="pp-grid"><div>${left}</div><div style="min-width:0">
+  <div class="pp-grid${isCopy?' only-copy':''}">${isCopy?'':`<div>${left}</div>`}<div style="min-width:0">
    ${editing?`<div class="cedit"><div class="note" style="margin-top:0">Mude o que quiser direto no texto. A equipe vai ver, em outra cor, tudo o que você alterou.</div>
-     ${hasRich(p.copyText)||isCopy?`<div class="p-lbl">Texto</div><div class="in rte richtext" id="ce-txt" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto">${cleanRich(p.copyText)}</div>`:''}
-     <div class="p-lbl">Legenda</div><textarea class="in" id="ce-cap" aria-label="Legenda">${esc(p.caption||'')}</textarea>
+     <div class="${isCopy?'cp-2':''}">${hasRich(p.copyText)||isCopy?`<div><div class="p-lbl">Texto</div><div class="in rte richtext" id="ce-txt" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto">${cleanRich(p.copyText)}</div></div>`:''}
+     <div><div class="p-lbl">Legenda</div><textarea class="in" id="ce-cap" aria-label="Legenda">${esc(p.caption||'')}</textarea></div></div>
      <div class="row wrap" style="margin-top:10px"><button class="btn pri" data-act="editSend" data-id="${p.id}">${ic('send')}Enviar minha versão</button><button class="btn ghost" data-act="editCancel">Cancelar</button></div></div>`
    :myEd?`<div class="note" style="margin-top:0">Você editou este texto em ${esc(myEd.t||'')}. Esta é a versão que você enviou; a equipe já está ajustando.</div>${hasRich(myEd.copyText)?`<div class="p-lbl">Texto</div><div class="copytext richtext">${cleanRich(myEd.copyText)}</div>`:''}<div class="p-lbl">Legenda</div><div class="caption">${esc(myEd.caption||'')}</div>`
+   :isCopy&&hasRich(p.copyText)?`<div class="cp-2"><div><div class="p-lbl" style="margin-top:0">Texto</div><div class="copytext richtext">${cleanRich(p.copyText)}</div></div><div><div class="p-lbl" style="margin-top:0">Legenda</div><div class="caption">${esc(p.caption)||'<span class="faint">A legenda ainda não foi escrita.</span>'}</div></div></div>`
    :`${hasRich(p.copyText)?`<div class="p-lbl" style="margin-top:0">Texto</div><div class="copytext richtext">${cleanRich(p.copyText)}</div>${p.caption?'<div class="p-lbl">Legenda</div>':''}`:''}
    ${p.caption||!hasRich(p.copyText)?`<div class="caption">${esc(p.caption)||'<span class="faint">A legenda ainda não foi escrita.</span>'}</div>`:''}`}
    ${crefsHtml(p)}
@@ -2760,9 +2776,9 @@ function pPostView(p){
     <div class="row" style="margin-top:10px;align-items:flex-end"><textarea class="in" id="pc-${p.id}" style="min-height:56px" placeholder="Escreva um comentário"></textarea><button class="btn" data-act="pComment" data-id="${p.id}">Enviar</button></div></div>
   </div></div>
   <div class="pp-foot">
-   <button class="btn ghost" data-act="pOpen" data-id="${prev?prev.id:''}" ${prev?'':'disabled'}>${ic('chevL')}Anterior</button>
-   <div class="row wrap">${pend&&ui.adjOpen!==p.id&&!editing?`<button class="btn" data-act="adjOpen" data-id="${p.id}">${ic('back')}Pedir ajuste</button><button class="btn" data-act="editOpen" data-id="${p.id}">${ic('edit')}Editar o texto</button><button class="btn pri" data-act="approve" data-id="${p.id}">${ic('check')}Aprovar</button>`:`<span class="pill t-${PTONE[ph]}">${p.status==='Copy aprovada'?'Copy aprovada':PCL[ph]}</span>`}</div>
-   <button class="btn ghost" data-act="pOpen" data-id="${next?next.id:''}" ${next?'':'disabled'}>Próximo${ic('chevR')}</button>
+   <button class="btn ghost pp-prev" data-act="pOpen" data-id="${prev?prev.id:''}" ${prev?'':'disabled'} aria-label="Anterior">${ic('chevL')}<span class="pp-nt">Anterior</span></button>
+   <div class="row wrap pp-acts">${pend&&ui.adjOpen!==p.id&&!editing?`<button class="btn" data-act="adjOpen" data-id="${p.id}">${ic('back')}Pedir ajuste</button><button class="btn ed-btn" data-act="editOpen" data-id="${p.id}">${ic('edit')}Editar o texto</button><button class="btn pri" data-act="approve" data-id="${p.id}">${ic('check')}Aprovar</button>`:`<span class="pill t-${PTONE[ph]}">${p.status==='Copy aprovada'?'Copy aprovada':PCL[ph]}</span>`}</div>
+   <button class="btn ghost pp-next" data-act="pOpen" data-id="${next?next.id:''}" ${next?'':'disabled'} aria-label="Próximo"><span class="pp-nt">Próximo</span>${ic('chevR')}</button>
   </div></div>`;
 }
 function pMsgs(c){
@@ -3371,16 +3387,18 @@ function renderModal(){
    <div style="margin-top:12px"><textarea class="in" id="m-cmt" style="min-height:80px" placeholder="Comentário só para a equipe (o cliente não vê)"></textarea><div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="addCmt">Comentar</button><button class="btn sm" data-act="addCmtCli" title="O cliente vê no portal">${ic('send')}Enviar ao cliente</button></div></div>`;
  if(ui.mtab==='historico')body=[...p.history].reverse().map(h=>`<div class="hist"><time>${esc(h.t||'—')}</time><span><b>${esc(h.who)}</b> ${esc(h.txt)}</span></div>`).join('');
  const stOpts=st.statuses.map(s=>opt(s,s,p.status)).join('');
+ const hasMed=(p.slides||[]).some(x=>x&&x.url)||p.video||p.mediaUrl||p.driveUrl||UP[p.id]||(p.clips||[]).length;
+ const noMed=['ideia','copy'].includes(p.stage)&&!hasMed&&ui.medOpen!==p.id;
  const SCR='.sheet,.sheet-b,.sheet-b>*';const keepScroll=m.getAttribute('data-pid')===p.id&&!m.hidden?[...m.querySelectorAll(SCR)].map(e=>e.scrollTop):null;m.setAttribute('data-pid',p.id);
  m.innerHTML=`<div class="backdrop" data-act="closeModal"></div>
  <div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(p.title)}">
   <div class="sheet-h">${cchip(p.client)}${codeTag(p)}<input class="title-in" id="m-title" value="${esc(p.title)}" data-inp="pf" data-k="title" data-chg="titleFix" aria-label="Título"><button class="icon-btn" data-act="closeModal" aria-label="Fechar">${ic('x')}</button></div>
-  <div class="sheet-b">
-   <div>${media(p)}${dlBtn(p)}${upHtml(p)}
+  <div class="sheet-b${noMed?' one':''}">
+   ${noMed?'':`<div>${media(p)}${dlBtn(p)}${upHtml(p)}
     ${p.mediaUrl||p.video||UP[p.id]||(GDRIVE&&p.driveUrl)?'':`<div class="drv"><label for="m-drive">ou cole o link do Google Drive</label><input class="in" id="m-drive" placeholder="https://drive.google.com/file/d/…" value="${esc(p.driveUrl||'')}" data-chg="drive"></div>`}
-    ${CLOUD?'':'<div class="note">Nesta prévia o envio é simulado e o arquivo some ao recarregar.</div>'}</div>
+    ${CLOUD?'':'<div class="note">Nesta prévia o envio é simulado e o arquivo some ao recarregar.</div>'}</div>`}
    <div style="min-width:0">
-    ${stepsBar(p)}
+    ${stepsBar(p)}${noMed?`<div class="med-off"><span>${ic('eye')}Arte e vídeo ficam escondidos na fase de texto.</span><button class="linkbtn" data-act="medOpen">Mostrar e enviar arquivo</button></div>`:''}
     <div class="fields">
      <div class="field"><label for="m-client">Cliente</label><select class="in csel cli" style="--c:${cl(p.client).color}" id="m-client" data-chg="pf" data-k="client">${S.clients.map(c=>opt(c.id,c.name,p.client)).join('')}</select></div>
      ${ppl(p.client).length?`<div class="field"><label for="m-person">Quem ${perVerb(p.format)}</label><select class="in ${pname(p)?'csel t-accent':''}" id="m-person" data-chg="pf" data-k="person">${opt('','Geral da empresa',pperson(p)?p.person:'')}${ppl(p.client).map(x=>opt(x.id,x.name+(x.area?' · '+x.area:''),p.person)).join('')}</select></div>`:''}
@@ -3417,26 +3435,24 @@ function needClient(){if(S.clients.length)return true;toast('Cadastre um cliente
 function newPost(date,pre){if(!needClient())return;ui.npLink=pre&&pre.link||null;
  const cli=pre&&pre.client||(ui.f.client!=='all'?ui.f.client:(ui.calClient!=='all'?ui.calClient:S.clients[0].id)),stg=pre&&pre.stage||curStage()||'ideia';if(pre&&pre.format)ui.newFmt=pre.format;
  const m=document.getElementById('modal');ui.modal='__new';
- m.innerHTML=`<div class="backdrop" data-act="closeModal"></div><div class="sheet narrow" role="dialog" aria-modal="true" aria-label="Nova tarefa">
+ m.innerHTML=`<div class="backdrop" data-act="closeModal"></div><div class="sheet narrow np-sheet" role="dialog" aria-modal="true" aria-label="Nova tarefa">
   <div class="sheet-h"><h2 class="grow">Nova tarefa</h2><button class="icon-btn" data-act="closeModal" aria-label="Fechar">${ic('x')}</button></div>
   <form class="sheet-b one np-form" data-newpost>
-   <div class="field"><label for="np-title">Título</label><input class="in" id="np-title" required placeholder="Ex.: 3 sinais de artrite (o formato entra sozinho)" autocomplete="off" data-inp="npPrev"><div class="np-prev" id="np-prev"></div></div>
-   <div class="np-sec"><div class="row between np-sec-h"><span class="lbl" style="margin:0">Cliente</span><div class="seg np-mode"><button type="button" class="on" data-act="npMode" data-v="0">Um cliente</button><button type="button" data-act="npMode" data-v="1">${ic('users')}Vários clientes</button></div></div>
+   <div class="np-head"><label class="lbl" for="np-title" style="margin:0 0 6px">Título</label><div class="ed-in">${ic('edit')}<input class="np-title" id="np-title" required placeholder="Escreva o título do conteúdo" autocomplete="off" data-inp="npPrev"></div><div class="np-prev" id="np-prev"></div></div>
+   <div class="np-fmt"><span class="kf-lbl">Formato</span><div class="kf-chips" role="radiogroup" aria-label="Formato">${Object.keys(FMT).map(k=>`<button type="button" role="radio" class="kf-chip${k===(ui.newFmt||(stg==='design'?'carrossel':'reels'))?' on':''}" style="--k:${FMT_COLOR[k]}" data-act="npFmt" data-v="${k}" aria-checked="${k===(ui.newFmt||(stg==='design'?'carrossel':'reels'))}">${FMT[k]}</button>`).join('')}</div><input type="hidden" id="np-format" value="${ui.newFmt||(stg==='design'?'carrossel':'reels')}"></div>
+   <section class="kf-sec np-box"><div class="row between np-sec-h"><h3>${ic('users')}Cliente</h3><div class="seg np-mode"><button type="button" class="on" data-act="npMode" data-v="0">Um cliente</button><button type="button" data-act="npMode" data-v="1">Vários clientes</button></div></div>
     <input type="checkbox" id="np-multi" hidden>
-    <div id="np-one"><select class="in" id="np-client" aria-label="Cliente" data-chg="npCount">${S.clients.map(c=>opt(c.id,c.name,cli)).join('')}</select>
-     <div class="field np-per" id="np-per-f" hidden style="margin-top:10px"><label for="np-person">${ic('user')}<span id="np-per-lbl">Quem grava</span></label><select class="in" id="np-person"></select></div></div>
+    <div id="np-one" class="np-one"><div class="field"><label for="np-client">Cliente</label><select class="in csel cli" id="np-client" data-chg="npCount">${S.clients.map(c=>opt(c.id,c.name,cli)).join('')}</select></div>
+     <div class="field np-per" id="np-per-f" hidden><label for="np-person"><span id="np-per-lbl">Quem grava</span></label><select class="in" id="np-person"></select></div></div>
     <div id="np-many" hidden><div class="np-chips">${[...S.clients].sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<button type="button" class="pc-tag np-chip ${['ativo','onboarding'].includes(c.status||'ativo')?'on':''}" data-act="npChip" data-id="${esc(c.id)}" style="--c:${c.color}"><i></i><span>${esc(c.name)}</span>${ic('check')}</button>`).join('')}</div>
      <div class="np-tools"><span class="faint" id="np-count"></span><span class="grow"></span><button type="button" class="linkbtn" data-act="npAll" data-v="1">Marcar todos</button><button type="button" class="linkbtn" data-act="npAll" data-v="0">Limpar</button></div></div>
-   </div>
-   <div class="form-grid np-g2">
-    <div class="field"><label for="np-format">Formato</label><select class="in" id="np-format" data-chg="npCount">${Object.keys(FMT).map(k=>opt(k,FMT[k],ui.newFmt||(stg==='design'?'carrossel':'reels'))).join('')}</select></div>
+   </section>
+   <section class="kf-sec np-box"><h3>${ic('cal')}Produção</h3><div class="np-g4">
     <div class="field"><label for="np-stage">Etapa</label><select class="in" id="np-stage">${STAGES.filter(x=>allowedStages().includes(x.id)).map(x=>opt(x.id,x.name,ui.newFmt==='anuncio'&&allowedStages().includes('design')?'design':stg)).join('')}</select></div>
-   </div>
-   <div class="form-grid np-g3">
     <div class="field"><label for="np-owner">Responsável</label><select class="in" id="np-owner">${S.team.map(u=>opt(u.id,u.name,ME().id)).join('')}</select></div>
     <div class="field"><label for="np-date">Publicação</label><input class="in" type="date" id="np-date" value="${date||iso(addDays(TODAY,7))}"></div>
     <div class="field"><label for="np-time">Horário</label><input class="in" type="time" id="np-time" value="11:00"></div>
-   </div>
+   </div></section>
   <button type="submit" hidden></button></form>
   <div class="sheet-f"><span class="grow"></span><button class="btn ghost" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="newPostOk" id="np-ok">${ic('check')}<span>Criar tarefa</span></button></div></div>`;
  if(pre&&pre.format)ui.newFmt=null;if(pre&&pre.title)document.getElementById('np-title').value=pre.title;
@@ -3454,6 +3470,7 @@ const withClient=(title,cid,force)=>{const t=title.trim();return fixTitle(!force
 function npChecked(){return[...document.querySelectorAll('#np-many .np-chip.on')].map(x=>x.dataset.id)}
 function npSync(){const mEl=document.getElementById('np-multi');if(!mEl)return;const multi=mEl.checked;document.getElementById('np-one').hidden=multi;document.getElementById('np-many').hidden=!multi;
  {const cs=document.getElementById('np-client'),pf=document.getElementById('np-per-f'),ps=document.getElementById('np-person');if(cs&&pf&&ps&&ps.dataset.cid!==cs.value){const L=ppl(cs.value);ps.dataset.cid=cs.value;ps.innerHTML=opt('','Escolha quem grava','')+L.map(x=>opt(x.id,x.name+(x.area?' · '+x.area:''),'')).join('')+opt('geral','Geral da empresa (sem pessoa)','');pf.hidden=!L.length}}
+ {const cs=document.getElementById('np-client');if(cs)cs.style.setProperty('--c',cl(cs.value).color);const po=document.getElementById('np-one');if(po)po.classList.toggle('has-per',!document.getElementById('np-per-f').hidden)}
  {const vb=perVerb((document.getElementById('np-format')||{}).value),lb=document.getElementById('np-per-lbl'),o0=document.querySelector('#np-person option[value=""]');if(lb)lb.textContent='Quem '+vb;if(o0)o0.textContent='Escolha quem '+vb}
  document.querySelectorAll('.np-mode button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===multi));
  const ids=npChecked(),n=ids.length;const c=document.getElementById('np-count');if(c)c.textContent=`${n} de ${S.clients.length} selecionado${n===1?'':'s'}`;
@@ -3514,7 +3531,7 @@ function clientForm(id,keepPhoto){
   <div class="sheet-b one">
    <div class="kf-top">
     <div class="kf-av">${cavH(c)}<label class="kf-av-btn" title="${c.photo?'Trocar foto':'Colocar foto de perfil'}">${ic('upload')}<input type="file" accept="image/*" data-chg="clientPhoto" aria-label="Foto de perfil"></label></div>
-    <div class="kf-id"><input class="kf-name" id="kf-name" value="${esc(c.name)}" placeholder="Nome do cliente" aria-label="Nome" autocomplete="off"><input class="kf-area" id="kf-area" value="${esc(c.area||'')}" placeholder="Especialidade ou área" aria-label="Especialidade / área" autocomplete="off">${c.photo?'<button type="button" class="kf-link" data-act="clientPhotoDel">Remover foto</button>':''}</div>
+    <div class="kf-id"><div class="ed-in">${ic('edit')}<input class="kf-name" id="kf-name" value="${esc(c.name)}" placeholder="Nome do cliente" aria-label="Nome" autocomplete="off"></div><div class="ed-in">${ic('edit')}<input class="kf-area" id="kf-area" value="${esc(c.area||'')}" placeholder="Especialidade ou área" aria-label="Especialidade / área" autocomplete="off"></div>${c.photo?'<button type="button" class="kf-link" data-act="clientPhotoDel">Remover foto</button>':''}</div>
    </div>
    <div class="kf-row"><span class="kf-lbl">Status</span><div class="kf-chips">${CSTATUS.map(([k,l,t])=>`<button type="button" class="kf-chip${k===st?' on':''}" style="--k:${KF_TONE[t]||'#64748B'}" data-act="kfPick" data-f="kf-status" data-v="${k}">${l}</button>`).join('')}</div><input type="hidden" id="kf-status" value="${esc(st)}"></div>
    <div class="kf-row"><span class="kf-lbl">Cor</span><div class="kf-sws">${cols.map(x=>`<button type="button" class="kf-sw${x.toLowerCase()===col.toLowerCase()?' on':''}" style="--c:${esc(x)}" data-act="kfPick" data-f="kf-color" data-v="${esc(x)}" aria-label="Cor ${esc(x)}"></button>`).join('')}<label class="kf-sw kf-sw-more" title="Escolher outra cor" style="--c:var(--line-2)">+<input type="color" value="${esc(col)}" data-inp="kfColor" aria-label="Outra cor"></label></div><input type="hidden" id="kf-color" value="${esc(col)}"></div>
@@ -3668,6 +3685,8 @@ const A={
   if(q.stage==='pub'&&q.status!=='Para agendar')q.status='Para agendar';
   S.posts.splice(S.posts.indexOf(p)+1,0,q);save();toast('Tarefa duplicada.');if(ui.modal===p.id){openPost(q.id)}render()},
  clientPhotoDel:()=>{ui.kfPhoto='';kfRe()},
+ medOpen:()=>{ui.medOpen=ui.modal;renderModal()},
+ npFmt:el=>{const h=document.getElementById('np-format');h.value=el.dataset.v;el.parentElement.querySelectorAll('.on').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-checked','false')});el.classList.add('on');el.setAttribute('aria-checked','true');npSync()},
  kfPick:el=>{const f=document.getElementById(el.dataset.f);if(!f)return;f.value=el.dataset.v;el.parentElement.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));el.classList.add('on');if(el.dataset.f==='kf-color')kfAv(el.dataset.v)},
  kfSw:el=>{const h=document.getElementById('kf-copy');const on=h.value!=='1';h.value=on?'1':'0';el.classList.toggle('on',on);el.setAttribute('aria-checked',on)},
  rowDel:el=>{if(!el.classList.contains('armed')){el.classList.add('armed');el.title='Clique de novo para excluir';toast('Toque de novo na lixeira para excluir.');setTimeout(()=>{if(el.isConnected)el.classList.remove('armed')},3000);return}
@@ -4081,7 +4100,9 @@ async function clientBoot(){
  }catch(e){showAuth('erro',String(e.message||e))}};
  sc.onerror=()=>showAuth('erro');document.head.appendChild(sc)}
 /* ---------- novidades: aparece uma vez por versão ---------- */
-const NEWS={id:'2026-12-15b',title:'Novidades no Baseus',sub:'Arquivos nos conteúdos e cadastro do cliente novo.',items:[
+const NEWS={id:'2026-12-15c',title:'Novidades no Baseus',sub:'Nova tarefa, copy sem distração e arquivos nos conteúdos.',items:[
+ {perm:null,icon:'plus',c:'#F07C2A',t:'Nova tarefa de cara nova',d:'O formato agora é escolhido em etiquetas logo abaixo do título. Em Reels aparece "Quem grava"; em carrossel, estático, stories e anúncio, "Quem aprova".'},
+ {perm:null,icon:'eye',c:'#0E9F8E',t:'Copy ocupando a tela toda',d:'Na idealização e no copywriting, o quadro de arte e vídeo some e o texto fica com a tela toda, na equipe e no portal do cliente. Se precisar enviar um arquivo nessa fase, clique em "Mostrar e enviar arquivo".'},
  {perm:null,icon:'clip',c:'#1A3FF5',t:'Arquivos dentro do conteúdo',d:'Abra qualquer conteúdo e vá na aba "Arquivos". Dá para subir o PDF, a planilha, o Word ou o material que o cliente mandou (até 50 MB cada). Fica guardado ali junto da tarefa, só para a equipe.'},
  {perm:'clientes',icon:'sliders',c:'#8B5CF6',t:'Cadastro do cliente de cara nova',d:'O "Editar cliente" foi reorganizado em blocos: Contrato, Portal do cliente, Início com a Stage e Gravação e legendas. Status e cor agora é só clicar.'},
  {perm:'clientes',icon:'user',c:'#16A34A',t:'Início do cliente com a Stage',d:'No cadastro de cada cliente agora dá para colocar o dia em que ele começou, o Instagram, quantos seguidores e quantos posts tinha no início. Aparece no card do cliente, com há quanto tempo ele está com a gente.'},
