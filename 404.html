@@ -3317,6 +3317,7 @@ function pubWarnNext(){const it=PW.shift();if(!it)return;const[p,ok]=it;
  d.querySelector('#pwNo').addEventListener('click',done);
  okB.addEventListener('click',()=>{d.remove();ok();setTimeout(pubWarnNext,50)});ck.focus()}
 const IMG_FMT=['carrossel','estatico','stories'];
+const perVerb=f=>f==='reels'?'grava':'aprova';
 function DEFAULT_RULES(){return[
  {id:'r1',name:'Copy aprovada de imagem vai para Design',on:true,when:{stage:'copy',status:'Copy aprovada',formats:['carrossel','estatico','stories','anuncio'],client:'all'},then:{stage:'design',status:'Para fazer',owner:''}},
  {id:'r2',name:'Copy aprovada de vídeo vai para Criação',on:true,when:{stage:'copy',status:'Copy aprovada',formats:['reels'],client:'all'},then:{stage:'criacao',status:'Para fazer',owner:''}}]}
@@ -3382,7 +3383,7 @@ function renderModal(){
     ${stepsBar(p)}
     <div class="fields">
      <div class="field"><label for="m-client">Cliente</label><select class="in csel cli" style="--c:${cl(p.client).color}" id="m-client" data-chg="pf" data-k="client">${S.clients.map(c=>opt(c.id,c.name,p.client)).join('')}</select></div>
-     ${ppl(p.client).length?`<div class="field"><label for="m-person">Quem grava</label><select class="in ${pname(p)?'csel t-accent':''}" id="m-person" data-chg="pf" data-k="person">${opt('','Geral da empresa',pperson(p)?p.person:'')}${ppl(p.client).map(x=>opt(x.id,x.name+(x.area?' · '+x.area:''),p.person)).join('')}</select></div>`:''}
+     ${ppl(p.client).length?`<div class="field"><label for="m-person">Quem ${perVerb(p.format)}</label><select class="in ${pname(p)?'csel t-accent':''}" id="m-person" data-chg="pf" data-k="person">${opt('','Geral da empresa',pperson(p)?p.person:'')}${ppl(p.client).map(x=>opt(x.id,x.name+(x.area?' · '+x.area:''),p.person)).join('')}</select></div>`:''}
      <div class="field"><label for="m-stage">Etapa</label><select class="in csel t-${STAGE_DOT[p.stage]}" id="m-stage" data-chg="stage">${STAGES.map(s=>opt(s.id,s.name,p.stage)).join('')}</select></div>
      <div class="field"><label for="m-status">Status</label><select class="in csel t-${tone(p)}" id="m-status" data-chg="status">${stOpts}</select></div>
      <div class="field"><label for="m-format">Formato</label><select class="in csel cli" style="--c:${FMT_COLOR[p.format]}" id="m-format" data-chg="pf" data-k="format">${Object.entries(FMT).map(([k,v])=>opt(k,v,p.format)).join('')}</select></div>
@@ -3423,7 +3424,7 @@ function newPost(date,pre){if(!needClient())return;ui.npLink=pre&&pre.link||null
    <div class="np-sec"><div class="row between np-sec-h"><span class="lbl" style="margin:0">Cliente</span><div class="seg np-mode"><button type="button" class="on" data-act="npMode" data-v="0">Um cliente</button><button type="button" data-act="npMode" data-v="1">${ic('users')}Vários clientes</button></div></div>
     <input type="checkbox" id="np-multi" hidden>
     <div id="np-one"><select class="in" id="np-client" aria-label="Cliente" data-chg="npCount">${S.clients.map(c=>opt(c.id,c.name,cli)).join('')}</select>
-     <div class="field np-per" id="np-per-f" hidden style="margin-top:10px"><label for="np-person">${ic('user')}Quem grava</label><select class="in" id="np-person"></select></div></div>
+     <div class="field np-per" id="np-per-f" hidden style="margin-top:10px"><label for="np-person">${ic('user')}<span id="np-per-lbl">Quem grava</span></label><select class="in" id="np-person"></select></div></div>
     <div id="np-many" hidden><div class="np-chips">${[...S.clients].sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<button type="button" class="pc-tag np-chip ${['ativo','onboarding'].includes(c.status||'ativo')?'on':''}" data-act="npChip" data-id="${esc(c.id)}" style="--c:${c.color}"><i></i><span>${esc(c.name)}</span>${ic('check')}</button>`).join('')}</div>
      <div class="np-tools"><span class="faint" id="np-count"></span><span class="grow"></span><button type="button" class="linkbtn" data-act="npAll" data-v="1">Marcar todos</button><button type="button" class="linkbtn" data-act="npAll" data-v="0">Limpar</button></div></div>
    </div>
@@ -3453,6 +3454,7 @@ const withClient=(title,cid,force)=>{const t=title.trim();return fixTitle(!force
 function npChecked(){return[...document.querySelectorAll('#np-many .np-chip.on')].map(x=>x.dataset.id)}
 function npSync(){const mEl=document.getElementById('np-multi');if(!mEl)return;const multi=mEl.checked;document.getElementById('np-one').hidden=multi;document.getElementById('np-many').hidden=!multi;
  {const cs=document.getElementById('np-client'),pf=document.getElementById('np-per-f'),ps=document.getElementById('np-person');if(cs&&pf&&ps&&ps.dataset.cid!==cs.value){const L=ppl(cs.value);ps.dataset.cid=cs.value;ps.innerHTML=opt('','Escolha quem grava','')+L.map(x=>opt(x.id,x.name+(x.area?' · '+x.area:''),'')).join('')+opt('geral','Geral da empresa (sem pessoa)','');pf.hidden=!L.length}}
+ {const vb=perVerb((document.getElementById('np-format')||{}).value),lb=document.getElementById('np-per-lbl'),o0=document.querySelector('#np-person option[value=""]');if(lb)lb.textContent='Quem '+vb;if(o0)o0.textContent='Escolha quem '+vb}
  document.querySelectorAll('.np-mode button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===multi));
  const ids=npChecked(),n=ids.length;const c=document.getElementById('np-count');if(c)c.textContent=`${n} de ${S.clients.length} selecionado${n===1?'':'s'}`;
  const b=document.querySelector('#np-ok span');if(b)b.textContent=multi?`Criar ${n} tarefa${n===1?'':'s'}`:'Criar tarefa';
@@ -3462,7 +3464,7 @@ function createPost(){
  const v=id=>document.getElementById(id).value;const title=v('np-title').trim();if(!title){toast('Dê um título para a tarefa.');document.getElementById('np-title').focus();return}
  const stg=v('np-stage')||'ideia';const multi=document.getElementById('np-multi').checked;
  const ids=multi?npChecked():[v('np-client')];if(!ids.length){toast('Marque pelo menos um cliente.');return}
- const per=multi?'':v('np-person');if(!multi&&ppl(ids[0]).length&&!per){toast('Escolha quem grava este conteúdo.');document.getElementById('np-person').focus();return}
+ const per=multi?'':v('np-person');if(!multi&&ppl(ids[0]).length&&!per){toast(`Escolha quem ${perVerb(v('np-format'))} este conteúdo.`);document.getElementById('np-person').focus();return}
  const made=ids.map(cid=>{const p={id:uid('p'),code:newCode(),client:cid,person:per==='geral'?'':per,title:withClient(fmtTitle(title,v('np-format')),cid,multi),format:v('np-format'),stage:stg,status:ST[stg].statuses[0],
   date:v('np-date')||iso(addDays(TODAY,7)),time:v('np-time')||'11:00',owner:v('np-owner')||ME().id,caption:capStart(capFor(cid,per==='geral'?'':per)),briefing:'',campaign:'',funnel:'Topo',link:'',comments:[],history:[{t:nowStamp(),who:ME().name,txt:multi?`Criou o conteúdo (junto com mais ${ids.length-1} cliente${ids.length===2?'':'s'})`:'Criou o conteúdo'}]};
   S.posts.push(p);return p});
@@ -3505,7 +3507,7 @@ function clientForm(id,keepPhoto){
  const c=Object.assign({},c0,ui.kfPhoto!==undefined?{photo:ui.kfPhoto}:{});
  const s=c.start||{},st=c.status||'ativo',col=String(c.color||'#3B78B8');
  const cols=KF_COLORS.some(x=>x.toLowerCase()===col.toLowerCase())?KF_COLORS:[...KF_COLORS,col];
- const people=c.people||[];const gravSum=[people.length?`${people.length} pessoa${people.length>1?'s':''} que grava${people.length>1?'m':''}`:'',c.cap?'legenda padrão preenchida':''].filter(Boolean).join(' · ')||'Opcional · para empresas com várias pessoas';
+ const people=c.people||[];const gravSum=[people.length?`${people.length} pessoa${people.length>1?'s':''}`:'',c.cap?'legenda padrão preenchida':''].filter(Boolean).join(' · ')||'Opcional · para empresas com várias pessoas';
  const m=document.getElementById('modal');
  m.innerHTML=`<div class="backdrop" data-act="closeModal"></div><div class="sheet narrow kf" role="dialog" aria-modal="true" aria-label="Cliente">
   <div class="sheet-h"><h2 class="grow">${id?'Editar cliente':'Novo cliente'}</h2><button class="icon-btn" data-act="closeModal" aria-label="Fechar">${ic('x')}</button></div>
@@ -3540,8 +3542,8 @@ function clientForm(id,keepPhoto){
     <div class="field" style="margin-top:10px"><label for="kf-start-notes">Como estava quando começou</label><textarea class="in" id="kf-start-notes" style="min-height:60px" placeholder="Ex.: postava 1x por mês, sem identidade visual, nunca tinha feito reels…">${esc(s.notes||'')}</textarea></div>
     <div class="meta" style="margin-top:6px">Seguidores e posts de quando o cliente chegou. Serve para mostrar a evolução.</div></section>
 
-   <details class="kf-sec kf-det"><summary><h3>${ic('user')}Gravação e legendas</h3><span class="meta ell">${esc(gravSum)}</span><span class="kf-chev">${ic('chevD')}</span></summary>
-    <div class="field"><label for="kf-people">Pessoas que gravam</label><textarea class="in" id="kf-people" style="min-height:72px" placeholder="Uma por linha, com a área depois do traço:&#10;Dr. João Lima - Direito Trabalhista&#10;Dra. Ana Souza - Direito de Família">${esc(peopleTxt(c.people))}</textarea><div class="meta">Ao criar uma tarefa deste cliente, você escolhe quem grava.</div></div>
+   <details class="kf-sec kf-det"><summary><h3>${ic('user')}Pessoas e legendas</h3><span class="meta ell">${esc(gravSum)}</span><span class="kf-chev">${ic('chevD')}</span></summary>
+    <div class="field"><label for="kf-people">Pessoas da empresa</label><textarea class="in" id="kf-people" style="min-height:72px" placeholder="Uma por linha, com a área depois do traço:&#10;Dr. João Lima - Direito Trabalhista&#10;Dra. Ana Souza - Direito de Família">${esc(peopleTxt(c.people))}</textarea><div class="meta">Ao criar uma tarefa deste cliente, você escolhe quem grava (Reels) ou quem aprova (carrossel, estático, stories).</div></div>
     <div class="field" style="margin-top:12px"><label for="kf-cap">Legenda padrão</label><textarea class="in" id="kf-cap" style="min-height:90px" placeholder="Entra sozinha no fim da legenda de toda tarefa nova. Ex.:&#10;———&#10;Dra. Fulana de Tal · Psiquiatra&#10;CRM-MS 12345 · RQE 6789">${esc(c.cap||'')}</textarea><div class="meta">CRM, RQE, endereço, contato, hashtags fixas…</div></div>
     ${people.map(x=>`<div class="field" style="margin-top:12px"><label for="kf-pcap-${esc(x.id)}">Legenda padrão de ${esc(x.name)}</label><textarea class="in kf-pcap" id="kf-pcap-${esc(x.id)}" data-pid="${esc(x.id)}" style="min-height:70px" placeholder="Opcional. Vale no lugar da legenda do cliente quando ${esc(x.name)} gravar.">${esc(x.cap||'')}</textarea></div>`).join('')}
    </details>
